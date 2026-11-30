@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.3.119] - 2026-11-26
+
+### Analytics Page Shape-Guard Fix
+
+- **Bug (found by the admin-analytics Cypress refresh)**: `RetentionTable` coerced its query data with `data || []`, so any non-array retention response (error envelope, backend shape drift) crashed `.reduce()` through the page error boundary and took the entire `/analytics` page down — including masking the platform query's own error state. `BoostAnalytics` had the same class of crash on `recent_purchases`.
+- **Fix**: `Array.isArray` guard in `RetentionTable`, nullish guards in `BoostAnalytics`. The page now degrades per-section instead of dying whole.
+- Test-only alongside: Cypress batch 3 refreshes (messaging-flow, nearby-users, critical-flow, moderation, admin-analytics, and more in TODO).
+
 ## [2.3.118] - 2026-11-24
 
 ### Gamification: Achievements v2 (tiers, progress, levels)
