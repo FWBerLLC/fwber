@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.3.121] - 2026-11-30
+
+### Face-Reveal Progress Wiring
+
+- **Bug (found by the face-reveal Cypress refresh)**: progressive photo reveal could never progress — both `ProfileViewModal` call sites (`/messages`, `/matches`) hardcode `messagesExchanged={0}`, freezing the gate at 0% no matter how long a thread ran.
+- **Fix**: the modal now falls back to the live socket chat store for that user (shared with `RealTimeChat`) when the prop is 0, so reveal progress reflects the actual conversation.
+- Test-only alongside: face-blur and face-reveal Cypress refreshes (both feature flags are build-time env, so specs branch on what the prod build renders instead of stubbing flags at runtime).
+
 ## [2.3.120] - 2026-11-26
 
 ### Event Invite Modal Envelope Fix

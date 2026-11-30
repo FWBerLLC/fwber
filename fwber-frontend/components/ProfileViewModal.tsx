@@ -19,6 +19,7 @@ import { blockUser, reportUser } from '@/lib/api/safety'
 import { useConfirmDialog } from '@/components/ConfirmDialog'
 import ReportModal from '@/components/ReportModal'
 import { useAuth } from '@/lib/auth-context'
+import { useWebSocketChat } from '@/lib/hooks/use-websocket'
 
 interface ProfileViewModalProps {
   isOpen: boolean
@@ -51,6 +52,11 @@ export default function ProfileViewModal({ isOpen, onClose, user, messagesExchan
   const [isUnlockedViaShare, setIsUnlockedViaShare] = useState(false)
   const [locallyUnlockedPhotos, setLocallyUnlockedPhotos] = useState<Set<number>>(new Set())
   const { isEnabled: faceRevealEnabled } = useFeatureFlag('face_reveal')
+  // Both call sites hardcode messagesExchanged={0}, which froze the
+  // reveal gate at 0% forever. Fall back to the live socket chat store
+  // (shared with RealTimeChat) so progress reflects the actual thread.
+  const { messages: liveThreadMessages } = useWebSocketChat(String(user.id))
+  const effectiveMessagesExchanged = messagesExchanged || liveThreadMessages.length
   const { onlineUsers } = usePresenceContext()
   const { showSuccess, showError, addToast } = useToast()
 const { confirmAction, ConfirmDialog } = useConfirmDialog()
@@ -501,7 +507,7 @@ if (!isVisible && !isOpen) return null
               <PhotoRevealGate
                 photos={photos}
                 currentTier={currentTier || RelationshipTier.MATCHED} 
-                messagesExchanged={messagesExchanged}
+                messagesExchanged={effectiveMessagesExchanged}
                 daysConnected={1} // Mock
                 isUnlockedViaShare={isUnlockedViaShare}
                 onTokenUnlock={handleTokenUnlock}
