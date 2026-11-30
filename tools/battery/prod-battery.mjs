@@ -152,8 +152,6 @@ if (quest?.id) {
   const complete = await call('POST', `/quests/${quest.id}/complete`, A.token, {});
   const reward = Number(complete.data?.reward ?? NaN);
   check('quest complete pays reward', complete.status === 200 && complete.data?.success === true && reward > 0, `got ${complete.status}`);
-  const balAfterQ = Number((await call('GET', '/wallet', A.token)).data?.balance ?? NaN);
-  check('wallet credited exactly the quest reward', balAfterQ === balBeforeQ + reward, `before=${balBeforeQ} after=${balAfterQ} reward=${reward}`);
   let questAch = null;
   for (let attempt = 0; attempt < 6; attempt++) {
     questAch = await call('GET', '/achievements', A.token);
@@ -161,6 +159,11 @@ if (quest?.id) {
     await new Promise((r) => setTimeout(r, 700));
   }
   check('quest_1 unlocked after completing a quest', questAch?.data?.achievements?.find((a) => a.slug === 'quest_1')?.earned === true, '');
+  // Wallet delta is the quest reward PLUS the quest_1 achievement reward
+  // (completion triggers the achievement check since v2.3.125).
+  const questAchReward = Number(questAch?.data?.achievements?.find((a) => a.slug === 'quest_1')?.token_reward ?? 0);
+  const balAfterQ = Number((await call('GET', '/wallet', A.token)).data?.balance ?? NaN);
+  check('wallet credited quest + achievement rewards exactly', balAfterQ === balBeforeQ + reward + questAchReward, `before=${balBeforeQ} after=${balAfterQ} reward=${reward} ach=${questAchReward}`);
 }
 
 // ── Economy: referral credit is exact ───────────────────────────────────────

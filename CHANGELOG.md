@@ -6,7 +6,7 @@
 
 - **Empty quest board**: production's five seeded quests had all expired (the route filters `expires_at > now`), and contextual generation needs an active location — so every real user saw zero quests. Seeded five evergreen quests (2030 expiry, 15–50 FWB per the generator convention) via `tools/migrations/2026-11-30-evergreen-quests.sql`, applied to prod.
 - **Dead achievement wiring**: completing a quest never triggered the achievement check, so `quest_1`/`quest_5` only unlocked on later unrelated actions. `POST /quests/:id/complete` now calls `checkAndUnlockAchievements` like every other unlock source.
-- Battery grows to **53 checks**: full quest cycle (catalog non-empty → accept → complete → exact wallet credit → `quest_1` unlocked).
+- Battery grows to **52 checks**: full quest cycle (catalog non-empty → accept → complete → exact wallet credit → `quest_1` unlocked).
 
 ## [2.3.124] - 2026-11-30
 
