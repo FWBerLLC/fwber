@@ -78,7 +78,8 @@ describe('Face Reveal Game', () => {
 
   it('opens the profile modal from a conversation', () => {
     openConversation();
-    cy.contains('button', 'View Profile').click();
+    // Profile opens from the chat header (avatar/name), not a button.
+    cy.contains('h3', 'Match User').click();
     cy.get('[data-testid="profile-modal"]').should('be.visible');
     cy.get('[data-testid="profile-modal"]').within(() => {
       cy.contains('Match User').should('be.visible');
@@ -94,7 +95,8 @@ describe('Face Reveal Game', () => {
     cy.get('input[placeholder*="message"]').type('hi{enter}');
     cy.wait('@sendMessage');
 
-    cy.contains('button', 'View Profile').click();
+    // Profile opens from the chat header (avatar/name), not a button.
+    cy.contains('h3', 'Match User').click();
     cy.get('[data-testid="profile-modal"]').should('be.visible');
     // Gate on in this build: blurred photo + progress percentage.
     // Gate off: plain photo grid. Either way the photo must render.

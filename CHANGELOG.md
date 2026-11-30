@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.3.122] - 2026-11-30
+
+### Merchant Promotions Shape Guard
+
+- **Bug (found by the nfc-tap-to-pay Cypress refresh)**: `getPromotions` returned `result.data || result`, so a non-array promotions body became `{}` in state and the merchant dashboard crashed on `.filter` through the error boundary. Same shape-drift class as the v2.3.119 analytics guards.
+- **Fix**: `getPromotions` now degrades to `[]` unless the body (or its `data`) is actually an array.
+- Test-only alongside: Cypress batch 4 (face-blur, ml-content-generation, nfc-tap-to-pay, onboarding-flow, optional-attributes, presence-stability refreshes; proximity-feed passed as-is).
+
 ## [2.3.121] - 2026-11-30
 
 ### Face-Reveal Progress Wiring

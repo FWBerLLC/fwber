@@ -1,83 +1,94 @@
 describe('NFC Tap-to-Pay Physical Redemption Flow', () => {
-    beforeEach(() => {
-      // Mock authentication
-      cy.intercept('POST', '/api/auth/login', {
-        statusCode: 200,
-        body: { token: 'mock-token', user: { id: 1, name: 'Test User', token_balance: 500 } }
-      }).as('login');
-      
-      cy.intercept('GET', '/api/auth/me', {
-        statusCode: 200,
-        body: { id: 1, name: 'Test User', token_balance: 500 }
-      }).as('getMe');
-  
-      // Mock Marketplace Inventory
-      cy.intercept('GET', '/api/marketplace/1', {
-        statusCode: 200,
-        body: {
-          items: [
-            {
-              id: 101,
-              merchant_profile_id: 1,
-              name: 'Detroit Dark Roast',
-              description: 'Fresh artisanal coffee.',
-              price_tokens: 15,
-              stock_count: 50,
-              is_available: true
-            }
-          ]
-        }
-      }).as('getInventory');
-  
-      // Mock Purchase
-      cy.intercept('POST', '/api/marketplace/purchase/101', {
-        statusCode: 201,
-        body: {
-          success: true,
-          message: 'Purchase successful!',
-          redemption_code: 'FWB-TEST-1234',
-          remaining_balance: 485
-        }
-      }).as('purchaseItem');
-      
-      cy.visit('/login');
-      cy.get('input[type="email"]').type('test@example.com');
-      cy.get('input[type="password"]').type('password123');
-      cy.get('button[type="submit"]').click();
-      cy.wait('@login');
-    });
-  
-    it('should trigger the payment modal when receiving a native NFC payment request', () => {
-      cy.visit('/dashboard'); // Dashboards usually hold the physical interaction hub
-  
-      // 1. Simulate a native NFC message being posted from the app container
-      const paymentRequest = {
-        type: 'fwber_payment_request',
-        itemId: 101,
-        itemName: 'Detroit Dark Roast',
-        price: 15,
-        merchantId: 1,
-        timestamp: Date.now()
-      };
-  
-      // Directly call the global bridge callback we established in useNfc
-      cy.window().then((win) => {
-        if (win.handleNativeNFC) {
-          win.handleNativeNFC(JSON.stringify(paymentRequest));
-        }
-      });
-  
-      // 2. Verify payment modal appears
-      cy.contains('Pay with Tokens').should('be.visible');
-      cy.contains('Detroit Dark Roast').should('be.visible');
-      cy.contains('15 FWB').should('be.visible');
-  
-      // 3. Confirm payment
-      cy.contains('Pay Now').click();
-  
-      // 4. Verify API call and success state
-      cy.wait('@purchaseItem');
-      cy.contains('Confirmed').should('be.visible');
-      cy.contains('Successfully paid 15 FWB to merchant').should('be.visible');
-    });
+  const merchantUser = {
+    id: 1,
+    name: 'Test User',
+    email: 'test@example.com',
+    role: 'merchant',
+    token_balance: 500,
+    emailVerifiedAt: new Date().toISOString(),
+    onboarding_completed_at: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    profile: {
+      displayName: 'Test User',
+      dateOfBirth: '1990-01-01',
+      gender: 'non-binary',
+      pronouns: 'they/them',
+      sexualOrientation: 'pansexual',
+      relationshipStyle: 'polyamorous',
+      bio: 'Merchant',
+      preferences: {},
+      avatarUrl: '/images/test-avatar.svg',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    }
+  };
+
+  // The old spec assumed a buyer-side "Pay with Tokens" modal driven by
+  // the native bridge. That modal no longer exists: the shipped flow is
+  // the merchant-side Quick POS in MerchantPOS, which writes an
+  // fwber_payment_request payload through Web NFC (NDEFReader).
+  beforeEach(() => {
+    // Fallback beneath the specifics (see friends-full.cy.js).
+    cy.intercept('**/api/**', { statusCode: 200, body: {} }).as('apiFallback');
+    cy.intercept('GET', '**/api/auth/me', { statusCode: 200, body: merchantUser }).as('getMe');
+    cy.intercept('GET', '**/api/user', { statusCode: 200, body: { data: merchantUser } }).as('getUser');
+    cy.intercept('GET', '**/api/merchant-portal/profile', {
+      statusCode: 200,
+      body: { id: 1, business_name: "Joe's Pizza", category: 'Restaurant', verification_status: 'verified' }
+    }).as('getMerchantProfile');
+    cy.intercept('GET', '**/api/merchant-portal/promotions', { statusCode: 200, body: { data: [] } }).as('getPromotions');
+    cy.intercept('GET', '**/api/merchant-portal/inventory', {
+      statusCode: 200,
+      body: {
+        items: [
+          { id: 101, merchant_profile_id: 1, name: 'Detroit Dark Roast', description: 'Fresh artisanal coffee.', price_tokens: 15, stock_count: 50, is_available: true }
+        ]
+      }
+    }).as('getInventory');
   });
+
+  function seedVisit(path) {
+    // Middleware cookie before navigation (see notifications.cy.js).
+    cy.visit('/login');
+    cy.setCookie('fwber_auth', '1');
+    cy.visit(path, {
+      onBeforeLoad: (win) => {
+        win.localStorage.setItem('fwber_token', 'fake-token');
+        win.localStorage.setItem('fwber_user', JSON.stringify(merchantUser));
+        // Electron has no Web NFC; stub the reader so the broadcast
+        // state machine runs (payload construction is the app logic).
+        win.NDEFReader = class {
+          async write() { return Promise.resolve(); }
+        };
+      }
+    });
+  }
+
+  it('broadcasts a tap-to-pay request from the merchant Quick POS', () => {
+    seedVisit('/merchant/dashboard');
+    cy.wait('@getInventory');
+
+    cy.contains('Quick POS (Tap-to-Pay)').should('be.visible');
+    cy.contains('Detroit Dark Roast').should('be.visible');
+    cy.contains('50 in stock').should('be.visible');
+
+    cy.contains('button', 'Detroit Dark Roast').click();
+
+    // Broadcasting overlay with the charge summary.
+    cy.contains('Ready for Tap').should('be.visible');
+    cy.contains('15 FWB').should('be.visible');
+
+    // Cancel returns the POS to idle.
+    cy.contains('button', 'Cancel Transaction').click();
+    cy.contains('Ready for Tap').should('not.exist');
+    cy.contains('Detroit Dark Roast').should('be.visible');
+  });
+
+  it('shows the empty state without inventory', () => {
+    cy.intercept('GET', '**/api/merchant-portal/inventory', { statusCode: 200, body: { items: [] } }).as('getEmptyInventory');
+    seedVisit('/merchant/dashboard');
+    cy.wait('@getEmptyInventory');
+    cy.contains('No inventory items found').should('be.visible');
+  });
+});

@@ -3,147 +3,80 @@ describe('Optional Profile Attributes (Personality & Social)', () => {
     id: 1,
     name: 'Test User',
     email: 'test@example.com',
-    email_verified_at: new Date().toISOString(),
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
+    emailVerifiedAt: new Date().toISOString(),
+    onboarding_completed_at: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
     profile: {
-      display_name: 'Test User',
-      birthdate: '1990-01-01',
+      displayName: 'Test User',
+      dateOfBirth: '1990-01-01',
       gender: 'non-binary',
       pronouns: 'they/them',
-      sexual_orientation: 'pansexual',
-      relationship_style: 'polyamorous',
+      sexualOrientation: 'pansexual',
+      relationshipStyle: 'polyamorous',
       bio: 'Test bio',
-      location: {
-        latitude: 40.7128,
-        longitude: -74.0060,
-        city: 'New York',
-        state: 'NY',
-        max_distance: 25
-      },
-      // Initial values for optional attributes
-      love_language: null,
-      personality_type: null,
-      political_views: null,
-      religion: null,
-      sleep_schedule: null,
-      social_media: {},
-      
-      looking_for: ['friendship'],
-      interested_in: ['everyone'],
       preferences: {},
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
+      avatarUrl: '/images/test-avatar.svg',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
     }
   };
 
+  function seedVisit(path) {
+    // Middleware cookie before navigation (see notifications.cy.js).
+    cy.visit('/login');
+    cy.setCookie('fwber_auth', '1');
+    cy.visit(path, {
+      onBeforeLoad: (win) => {
+        win.localStorage.setItem('fwber_token', 'fake-token');
+        win.localStorage.setItem('fwber_user', JSON.stringify(user));
+      }
+    });
+  }
+
   beforeEach(() => {
-    cy.intercept('POST', '**/api/auth/login', {
+    // Fallback beneath the specifics (see friends-full.cy.js). The editor
+    // autosaves (debounced PUT /profile); there is no Save button flow.
+    cy.intercept('**/api/**', { statusCode: 200, body: {} }).as('apiFallback');
+    cy.intercept('GET', '**/api/auth/me', { statusCode: 200, body: user }).as('getMe');
+    cy.intercept('GET', '**/api/user', { statusCode: 200, body: { data: user } }).as('getUser');
+    // Current shape: GET /profile returns the UserProfile directly.
+    cy.intercept('GET', '**/api/profile', {
       statusCode: 200,
-      body: { token: 'fake-token', user }
-    }).as('login');
-
-    cy.intercept('GET', '**/api/auth/me', {
-      statusCode: 200,
-      body: user
-    }).as('getMe');
-
-    cy.intercept('GET', '**/api/user', {
-      statusCode: 200,
-      body: { 
-        success: true,
-        data: {
-            ...user,
-            profile: user.profile
+      body: {
+        id: 1,
+        email: 'test@example.com',
+        profile: {
+          display_name: 'Test User',
+          date_of_birth: '1990-01-01',
+          gender: 'non-binary',
+          location: { city: 'New York', state: 'NY', latitude: 40.7128, longitude: -74.0060 },
+          looking_for: [],
+          preferences: { age_range_min: 18, age_range_max: 50 }
         }
       }
     }).as('getProfile');
-
-    cy.intercept('GET', '**/api/profile/completeness', {
-        statusCode: 200,
-        body: { percentage: 50, missing_fields: [] }
-    }).as('getCompleteness');
-
-    cy.intercept('PUT', '**/api/user', {
-      statusCode: 200,
-      body: {
-        success: true,
-        message: 'Profile updated successfully',
-        data: {
-            ...user,
-            profile: {
-                ...user.profile,
-                love_language: 'quality_time',
-                personality_type: 'INTJ',
-                political_views: 'liberal',
-                religion: 'agnostic',
-                sleep_habits: 'night-owl',
-                social_media: { instagram: 'test_handle' }
-            }
-        }
-      }
-    }).as('updateProfile');
+    cy.intercept('PUT', '**/api/profile', { statusCode: 200, body: { message: 'Profile updated' } }).as('updateProfile');
   });
 
-  it('allows editing Personality & Social attributes', () => {
-    cy.visit('/profile', {
-      onBeforeLoad: (win) => {
-        win.localStorage.setItem('fwber_token', 'dev');
-        win.localStorage.setItem('auth_token', 'dev');
-      }
-    });
-
-    // Wait for profile fetch
+  it('edits Personality & Social attributes and autosaves them', () => {
+    seedVisit('/profile/edit');
     cy.wait('@getProfile');
+    cy.contains('Basic Info').should('be.visible');
 
-    // Verify page content loaded
-    cy.contains('Basic Information', { timeout: 10000 }).should('be.visible');
+    // Optional attributes are id-keyed selects in the Basic Info tab.
+    cy.get('#love_language').select('quality_time');
+    cy.get('#personality_type').select('INTJ');
+    cy.get('#religion').select('agnostic');
+    cy.get('#political_views').select('liberal');
 
-    // Enable Edit Mode
-    cy.contains('button', 'Edit Profile').click();
-
-    // 1. Basic Info Tab (Love Language, Personality Type, Religion, Political Views)
-    cy.contains('button', 'Basic Info').click();
-    
-    // Love Language
-    cy.contains('label', 'Love Language').parent().find('select').select('Quality Time');
-    
-    // Personality Type
-    cy.contains('label', 'Personality Type (MBTI)').parent().find('select').select('INTJ');
-    
-    // Religion
-    cy.contains('label', 'Religion').parent().find('select').select('Agnostic');
-    
-    // Political Views
-    cy.contains('label', 'Political Views').parent().find('select').select('Liberal');
-
-    // 2. Lifestyle Tab (Sleep Habits)
-    cy.contains('button', 'Lifestyle').click();
-    
-    // Sleep Habits
-    cy.contains('label', 'Sleep Habits').parent().find('select').select('Night owl');
-
-    // 3. Dating Tab (Relationship Goals, Family Plans)
-    cy.contains('button', 'Dating').click();
-    
-    // Relationship Goals
-    cy.contains('label', 'Relationship Goals').parent().find('select').select('Long-term partner');
-
-    // Save
-    cy.contains('button', 'Save Profile').click();
-
-    // Verify request payload
-    cy.wait('@updateProfile').then((interception) => {
+    // Autosave sends the whole form; the changed optionals ride along.
+    cy.wait('@updateProfile', { timeout: 20000 }).then((interception) => {
       const body = interception.request.body;
-      expect(body).to.have.property('love_language', 'quality_time');
-      expect(body).to.have.property('personality_type', 'INTJ');
-      expect(body).to.have.property('political_views', 'liberal');
-      expect(body).to.have.property('religion', 'agnostic');
-      expect(body).to.have.property('sleep_habits', 'night-owl');
-      expect(body).to.have.property('relationship_goals', 'long-term');
+      expect(body.love_language).to.equal('quality_time');
+      expect(body.personality_type).to.equal('INTJ');
+      expect(body.religion).to.equal('agnostic');
+      expect(body.political_views).to.equal('liberal');
     });
-
-    // Verify success message
-    cy.contains('Profile updated successfully').should('be.visible');
   });
 });

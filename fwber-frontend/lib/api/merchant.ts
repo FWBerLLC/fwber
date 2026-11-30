@@ -133,7 +133,9 @@ export async function getPromotions(token: string): Promise<Promotion[]> {
   });
 
   const result: any = response.data;
-  return result.data || result; // Assuming Laravel Resource returns { data: [...] }
+  // Guard the shape: callers .filter() the result, so a non-array body
+  // (error envelope, shape drift) must degrade to [], not the envelope.
+  return Array.isArray(result?.data) ? result.data : Array.isArray(result) ? result : [];
 }
 
 /**
