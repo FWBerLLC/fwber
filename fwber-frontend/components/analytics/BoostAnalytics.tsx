@@ -78,14 +78,14 @@ export default function BoostAnalytics() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 bg-card dark:bg-card">
-              {stats.recent_purchases.length === 0 ? (
+              {(stats.recent_purchases ?? []).length === 0 ? (
                 <tr>
                   <td colSpan={4} className="px-6 py-4 text-center text-sm text-muted-foreground">
                     No recent purchases found.
                   </td>
                 </tr>
               ) : (
-                stats.recent_purchases.map((purchase) => (
+                (stats.recent_purchases ?? []).map((purchase) => (
                   <tr key={purchase.id}>
                     <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-foreground dark:text-foreground">
                       {purchase.user?.name || 'Unknown User'}

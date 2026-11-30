@@ -40,7 +40,10 @@ export function RetentionTable() {
     );
   }
 
-  const cohorts = data || [];
+  // Guard the shape, not just presence: a non-array body (error envelope,
+  // schema drift) is truthy and would crash .reduce through the page's
+  // error boundary, taking the whole analytics page down with it.
+  const cohorts = Array.isArray(data) ? data : [];
 
   // Find the maximum number of months to display
   const maxMonths = cohorts.reduce((max, cohort) => {
