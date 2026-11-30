@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.126] - 2026-11-30
+
+### Achievement Trigger Audit
+
+- Audited every route that produces an achievement metric for the unlock call. Three more dead wires (same class as the v2.3.125 quest fix): **photo uploads** (`first_photo`/`photo_5`), **matching answers** (`answers_10/50/105`), and **email verification** (`profile_verified`/`verified_email`) never triggered `checkAndUnlockAchievements`, so those achievements only unlocked on later unrelated actions. All three now fire it on success. Already-wired sources re-verified: matches, messages, gifts, friends, journals, quests, check-in, onboarding, profile.
+- Battery grows to **55 checks**: answer 10 matching questions → `answers_10` unlocked, live against prod.
+
 ## [2.3.125] - 2026-11-30
 
 ### Evergreen Quests + Quest Achievement Wiring

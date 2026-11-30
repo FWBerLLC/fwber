@@ -7,6 +7,7 @@ import sharp from 'sharp';
 import { authenticate } from '../middleware/auth.js';
 import prisma from '../lib/prisma.js';
 import { filePathToUrl, thumbPathToUrl } from '../lib/photos.js';
+import { checkAndUnlockAchievements } from '../lib/achievements.js';
 
 const router = Router();
 
@@ -203,6 +204,9 @@ router.post('/', authenticate, uploadSinglePhoto, async (req: any, res: Response
         console.warn('[photos] Failed to sync avatar_url:', e);
       }
     }
+
+    // Photo-count achievements (first_photo/photo_5) key off this table.
+    checkAndUnlockAchievements(userId).catch(() => {});
 
     res.json({ success: true, data: serialize(photo) });
   } catch (err) {

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authenticate } from '../middleware/auth.js';
 import prisma from '../lib/prisma.js';
+import { checkAndUnlockAchievements } from '../lib/achievements.js';
 
 const router = Router();
 router.use(authenticate);
@@ -108,6 +109,9 @@ router.post('/answer', async (req: any, res) => {
         explanation: explanation
       }
     });
+
+    // Answer-count achievements (answers_10/50/105) key off this table.
+    checkAndUnlockAchievements(userId).catch(() => {});
 
     res.json({ success: true, answer_id: answer.id.toString() });
   } catch (err: any) {

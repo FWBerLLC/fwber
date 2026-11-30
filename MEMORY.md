@@ -1,6 +1,6 @@
 # MEMORY.md — fwber Internal Architectural Observations
 
-## Current Version: 2.3.125 "Evergreen quests + quest achievement wiring"
+## Current Version: 2.3.126 "Achievement trigger audit"
 **Last Updated:** 2026-11-15
 
 ### Observations (2026-11-15 session, v2.3.98)

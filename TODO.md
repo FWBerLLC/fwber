@@ -1,6 +1,6 @@
 # TODO — fwber Immediate Action Items
 
-> **Version:** 2.3.125
+> **Version:** 2.3.126
 > **Last Updated:** 2026-11-16
 
 ---
@@ -8,6 +8,7 @@
 ## 🔧 Open & Recently Closed Items (2026-11-06 – 2026-11-15, v2.3.55–v2.3.98)
 
 ### High Priority
+- [x] **Achievement trigger audit (SHIPPED 2026-11-30, v2.3.126)**: every metric-producing route audited for the unlock call — photos, matching answers, and email verification were dead-wired (achievements only unlocked via later unrelated actions); all three now fire `checkAndUnlockAchievements`. Battery 52 → 55 with a live answers_10 cycle.
 - [x] **Evergreen quests + quest achievement wiring (SHIPPED 2026-11-30, v2.3.125)**: prod's seeded quests had all expired (empty board for every user) — seeded 5 evergreen quests (2030, 15–50 FWB, `tools/migrations/2026-11-30-evergreen-quests.sql`, applied); `POST /quests/:id/complete` now triggers `checkAndUnlockAchievements` (quest achievements previously only unlocked via unrelated actions). Battery 48 → 52 with the full accept/complete/exact-credit/unlock cycle.
 - [x] **Battery: journal lifecycle + quest catalog checks (2026-11-30)**: prod battery 42 → 48 checks (journal create/list/unlock-achievement/delete/gone + quests catalog array; unlock polled since it runs fire-and-forget). No standing quest catalog exists in prod — active quests are generated contextually by the vibe service, so the battery asserts the catalog shape rather than a seeded quest.
 - [x] **lib/api shape sweep + dashboard achievements widget (SHIPPED 2026-11-30, v2.3.124)**: 21 array-typed API functions guarded against non-array returns (the v2.3.119–123 crash class); `AchievementsList` mounted in the dashboard sidebar (was dead code) with top-5 unlocked/closest-first order. Route contract test added (backend suite 244).

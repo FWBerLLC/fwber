@@ -3,6 +3,7 @@ import { authenticate } from '../middleware/auth.js';
 import prisma from '../lib/prisma.js';
 import { sendVerificationEmail } from '../lib/email.js';
 import { createVerificationToken, consumeVerificationToken } from '../lib/verification-store.js';
+import { checkAndUnlockAchievements } from '../lib/achievements.js';
 
 const router = Router();
 
@@ -69,6 +70,9 @@ router.post('/verify', async (req, res) => {
       where: { id: stored.userId },
       data: { email_verified_at: new Date() },
     });
+
+    // Verified-email achievements key off email_verified_at.
+    checkAndUnlockAchievements(stored.userId).catch(() => {});
 
     console.log('[Email Route] Email verified for user', stored.userId.toString());
     res.json({ success: true, message: 'Email verified successfully' });

@@ -178,6 +178,28 @@ if (code) {
   check('referrer credited exactly +50', balAfter === balBefore + 50, `before=${balBefore} after=${balAfter}`);
 }
 
+// ── Matching answers -> answers_10 achievement ──────────────────────────────
+// Answering questions only unlocked its achievements via later unrelated
+// actions until the /answer handler was wired (v2.3.126).
+const questionsRes = await call('GET', '/matching/questions', A.token);
+const questionList = questionsRes.data?.questions || questionsRes.data || [];
+const answerable = (Array.isArray(questionList) ? questionList : []).filter((q) => (q.matching_options || q.options || []).length > 0).slice(0, 10);
+check('matching questions answerable (10)', answerable.length >= 10, `got ${answerable.length}`);
+let answered = 0;
+for (const q of answerable) {
+  const opt = (q.matching_options || q.options)[0];
+  const r = await call('POST', '/matching/answer', A.token, { question_id: q.id, chosen_option_id: opt.id, importance: 1 });
+  if (r.status === 200) answered++;
+}
+check('10 answers recorded', answered >= 10, `answered=${answered}`);
+let ansAch = null;
+for (let attempt = 0; attempt < 6; attempt++) {
+  ansAch = await call('GET', '/achievements', A.token);
+  if (ansAch.data?.achievements?.find((a) => a.slug === 'answers_10')?.earned) break;
+  await new Promise((r) => setTimeout(r, 700));
+}
+check('answers_10 unlocked by answering', ansAch?.data?.achievements?.find((a) => a.slug === 'answers_10')?.earned === true, '');
+
 // ── Lifecycles: audio room, safety walk ─────────────────────────────────────
 const room = await call('POST', '/audio-rooms', A.token, { name: `Battery Room ${stamp}` });
 const roomId = room.data?.id || room.data?.room?.id || room.data?.data?.id;
