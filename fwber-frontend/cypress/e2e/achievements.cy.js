@@ -55,6 +55,16 @@ describe('Achievements (gamification v2)', () => {
     cy.intercept('GET', '**/api/achievements', { statusCode: 200, body: payload }).as('getAchievements');
   });
 
+  it('shows the achievements widget on the dashboard', () => {
+    seedVisit('/dashboard');
+    // Dashboard sidebar mounts the top-5 achievements widget.
+    cy.contains('Achievements').should('be.visible');
+    cy.contains('a', 'View all').should('have.attr', 'href', '/achievements');
+    cy.contains('Verified Human').should('be.visible');
+    cy.contains('Centurion of Chat').should('be.visible');
+    cy.contains('40/100').should('be.visible');
+  });
+
   it('shows level, XP, earned state and progress toward locked achievements', () => {
     seedVisit('/achievements');
     cy.wait('@getAchievements');

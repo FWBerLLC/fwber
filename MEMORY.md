@@ -1,6 +1,6 @@
 # MEMORY.md — fwber Internal Architectural Observations
 
-## Current Version: 2.3.123 "Vibe history shape guard"
+## Current Version: 2.3.124 "API shape sweep + dashboard achievements"
 **Last Updated:** 2026-11-15
 
 ### Observations (2026-11-15 session, v2.3.98)

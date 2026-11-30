@@ -150,7 +150,8 @@ export async function leaveGroup(id: number): Promise<{ message: string }> {
 
 export async function getGroupPosts(groupId: number): Promise<GroupPost[]> {
   const response = await apiClient.get<GroupPost[]>(`/groups/${groupId}/posts`);
-  return response.data;
+  const body: any = response.data;
+  return Array.isArray(body) ? body : Array.isArray(body?.data) ? body.data : [];
 }
 
 export async function createGroupPost(groupId: number, data: CreateGroupPostRequest): Promise<GroupPost> {
@@ -197,7 +198,7 @@ export async function getGroupMatchRequests(groupId: number): Promise<{ incoming
 
 export async function getConnectedGroups(groupId: number): Promise<Group[]> {
     const response = await apiClient.get<{ connected: Group[] }>(`/groups/${groupId}/matches/connected`);
-    return response.data.connected;
+    return Array.isArray(response.data?.connected) ? response.data.connected : [];
 }
 
 export async function acceptGroupMatchRequest(groupId: number, matchId: number): Promise<{ message: string }> {
@@ -212,5 +213,5 @@ export async function rejectGroupMatchRequest(groupId: number, matchId: number):
 
 export async function getGroupEvents(groupId: number): Promise<any[]> {
     const response = await apiClient.get<{ events: any[] }>(`/groups/${groupId}/events`);
-    return response.data.events;
+    return Array.isArray(response.data?.events) ? response.data.events : [];
 }

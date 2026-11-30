@@ -44,6 +44,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import ProfileCompletenessWidget from '@/components/ProfileCompletenessWidget'
+import { AchievementsList } from '@/components/dashboard/AchievementsList'
 import AppHeader from '@/components/AppHeader'
 import { ActivityFeed } from '@/components/ActivityFeed'
 import { DailyStreakModal } from '@/components/gamification/DailyStreakModal'
@@ -282,6 +283,22 @@ export default function DashboardPage() {
               {/* Right Sidebar */}
               <div className="space-y-4">
                 <ProfileCompletenessWidget />
+
+                {/* Achievements (gamification): was built but never mounted */}
+                <div className="rounded-xl border border-border bg-card p-5 dark:border-border dark:bg-card">
+                  <div className="mb-3 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Trophy className="h-4 w-4 text-amber-500" />
+                      <span className="text-sm font-medium text-foreground dark:text-foreground">
+                        Achievements
+                      </span>
+                    </div>
+                    <Link href="/achievements" className="text-xs text-blue-600 hover:underline">
+                      View all
+                    </Link>
+                  </div>
+                  <AchievementsList limit={5} />
+                </div>
 
                 {/* Streak & Account Card (Unified Live Socket Status) */}
                 <div className="rounded-xl border border-border bg-card p-5 dark:border-border dark:bg-card">

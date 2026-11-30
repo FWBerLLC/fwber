@@ -479,7 +479,8 @@ export async function unpinProximityMessage(chatroomId: number, messageId: numbe
  */
 export async function getPinnedProximityMessages(chatroomId: number): Promise<ProximityChatroomMessage[]> {
   const response = await apiClient.get<ProximityChatroomMessage[]>(`/proximity-chatrooms/${chatroomId}/messages/pinned`);
-  return response.data;
+  const body: any = response.data;
+  return Array.isArray(body) ? body : Array.isArray(body?.data) ? body.data : [];
 }
 
 /**
@@ -503,7 +504,8 @@ export async function getSocialMessages(chatroomId: number): Promise<MessageResp
  */
 export async function getProximityMessageReplies(chatroomId: number, messageId: number): Promise<ProximityChatroomMessage[]> {
   const response = await apiClient.get<ProximityChatroomMessage[]>(`/proximity-chatrooms/${chatroomId}/messages/${messageId}/replies`);
-  return response.data;
+  const body: any = response.data;
+  return Array.isArray(body) ? body : Array.isArray(body?.data) ? body.data : [];
 }
 
 // Conference Pulse types

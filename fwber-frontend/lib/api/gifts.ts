@@ -24,7 +24,7 @@ export interface UserGift {
 
 export async function getGifts(): Promise<Gift[]> {
   const response = await apiClient.get<{ data: Gift[] }>('/gifts');
-  return response.data.data;
+  return Array.isArray(response.data?.data) ? response.data.data : [];
 }
 
 export async function sendGift(receiverId: number, giftId: number, message?: string): Promise<{ message: string }> {
@@ -38,5 +38,6 @@ export async function sendGift(receiverId: number, giftId: number, message?: str
 
 export async function getReceivedGifts(): Promise<UserGift[]> {
   const response = await apiClient.get<UserGift[]>('/gifts/received');
-  return response.data;
+  const body: any = response.data;
+  return Array.isArray(body) ? body : Array.isArray(body?.data) ? body.data : [];
 }

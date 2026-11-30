@@ -147,7 +147,7 @@ export async function performMatchAction(
 export async function getMatchHistory(): Promise<Match[]> {
   const response = await api.get<{ data: Match[] } | Match[]>('/matches/history');
   // Handle both wrapped and unwrapped responses just in case
-  return Array.isArray(response) ? response : response.data;
+  return Array.isArray(response) ? response : Array.isArray(response?.data) ? response.data : [];
 }
 
 /**
@@ -155,7 +155,7 @@ export async function getMatchHistory(): Promise<Match[]> {
  */
 export async function getMutualMatches(): Promise<Match[]> {
   const response = await api.get<{ data: any[] }>('/matches/established');
-  const conversations = response.data || [];
+  const conversations = Array.isArray(response.data) ? response.data : [];
 
   return conversations.map((c: any) => {
     const otherUser = c.other_user;

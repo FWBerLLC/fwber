@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.3.124] - 2026-11-30
+
+### API Shape Sweep + Dashboard Achievements Widget
+
+- **lib/api shape sweep**: 21 array-typed functions across 12 files (`chatrooms`, `gifts`, `groups`, `journals`, `matches`, `notifications`, `photos`, `profile`, `proximity-chatrooms`, `relationships`, `topics`, `video`) could return a non-array (envelope object or `undefined`) to callers that `.map`/`.filter`/`.slice` it — the crash class behind v2.3.119/122/123. All now normalize to `[]` unless the body or its `data`/`links`/`topics`/etc. is actually an array.
+- **Dashboard achievements widget**: `AchievementsList` was built for the dashboard but never mounted anywhere. It now renders in the dashboard right sidebar (top 5, unlocked-then-closest first) with a View-all link, closing the gamification surface loop.
+- Coverage: `tests/AchievementsRoute.test.ts` (route contract + static fallback), dashboard widget Cypress test. Backend 244, Cypress achievements 2/2.
+
 ## [2.3.123] - 2026-11-30
 
 ### Vibe History Shape Guard

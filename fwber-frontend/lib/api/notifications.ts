@@ -16,7 +16,8 @@ export interface UpdateNotificationPreferenceRequest {
 
 export async function getNotificationPreferences(): Promise<NotificationPreference[]> {
   const response = await apiClient.get<NotificationPreference[]>('/notification-preferences');
-  return response.data;
+  const body: any = response.data;
+  return Array.isArray(body) ? body : Array.isArray(body?.data) ? body.data : [];
 }
 
 export async function updateNotificationPreference(

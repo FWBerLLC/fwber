@@ -43,7 +43,7 @@ class PhotoAPI {
   async getPhotos(): Promise<Photo[]> {
     const response: any = await apiClient.get<{ success: boolean; data: Photo[]; count: number }>('/photos')
     // Backend returns { success, data, count } format
-    return response.data.data || []
+    return Array.isArray(response.data?.data) ? response.data.data : []
   }
 
   // Upload new photos (uploads one at a time since backend expects single 'photo' field)

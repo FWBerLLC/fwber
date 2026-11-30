@@ -56,7 +56,7 @@ const iconMap: Record<string, any> = {
   'user-check': UserCheck,
 }
 
-export function AchievementsList() {
+export function AchievementsList({ limit }: { limit?: number } = {}) {
   const { token, isAuthenticated } = useAuth()
   const [achievements, setAchievements] = useState<Achievement[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -95,9 +95,17 @@ export function AchievementsList() {
     )
   }
 
+  // Sidebar order: unlocked first, then closest to unlocking.
+  const sorted = [...(achievements || [])].sort((a, b) => {
+    const earnedDelta = Number(isEarned(b)) - Number(isEarned(a))
+    if (earnedDelta !== 0) return earnedDelta
+    return (b.progress?.pct ?? 0) - (a.progress?.pct ?? 0)
+  })
+  const visible = limit ? sorted.slice(0, limit) : sorted
+
   return (
     <div className="space-y-3">
-      {(achievements || []).map((achievement) => {
+      {visible.map((achievement) => {
         const Icon = iconMap[achievement.icon] || Trophy
 
         if (achievement.is_hidden && !isEarned(achievement)) {

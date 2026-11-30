@@ -50,12 +50,12 @@ export async function getTopics(filters: TopicFilters = {}): Promise<Topic[]> {
     params,
   })
 
-  return response.topics
+  return Array.isArray(response?.topics) ? response.topics : []
 }
 
 export async function getFollowedTopics(): Promise<Topic[]> {
   const response = await api.get<TopicListResponse>('/topics/followed')
-  return response.topics
+  return Array.isArray(response?.topics) ? response.topics : []
 }
 
 export async function getTopic(slug: string): Promise<TopicDetailResponse> {

@@ -275,7 +275,8 @@ export async function deleteChatroom(id: number): Promise<{ message: string }> {
  */
 export async function getMyChatrooms(): Promise<Chatroom[]> {
   const response = await apiClient.get<Chatroom[]>('/chatrooms/my');
-  return response.data;
+  const body: any = response.data;
+  return Array.isArray(body) ? body : Array.isArray(body?.data) ? body.data : [];
 }
 
 /**
@@ -283,7 +284,8 @@ export async function getMyChatrooms(): Promise<Chatroom[]> {
  */
 export async function getChatroomCategories(): Promise<string[]> {
   const response = await apiClient.get<string[]>('/chatrooms/categories');
-  return response.data;
+  const body: any = response.data;
+  return Array.isArray(body) ? body : Array.isArray(body?.data) ? body.data : [];
 }
 
 /**
@@ -291,7 +293,8 @@ export async function getChatroomCategories(): Promise<string[]> {
  */
 export async function getPopularChatrooms(): Promise<Chatroom[]> {
   const response = await apiClient.get<Chatroom[]>('/chatrooms/popular');
-  return response.data;
+  const body: any = response.data;
+  return Array.isArray(body) ? body : Array.isArray(body?.data) ? body.data : [];
 }
 
 /**
@@ -407,7 +410,8 @@ export async function unpinMessage(chatroomId: number, messageId: number): Promi
  */
 export async function getPinnedMessages(chatroomId: number): Promise<ChatroomMessage[]> {
   const response = await apiClient.get<ChatroomMessage[]>(`/chatrooms/${chatroomId}/messages/pinned`);
-  return response.data;
+  const body: any = response.data;
+  return Array.isArray(body) ? body : Array.isArray(body?.data) ? body.data : [];
 }
 
 /**
@@ -415,6 +419,7 @@ export async function getPinnedMessages(chatroomId: number): Promise<ChatroomMes
  */
 export async function getMessageReplies(chatroomId: number, messageId: number): Promise<ChatroomMessage[]> {
   const response = await apiClient.get<ChatroomMessage[]>(`/chatrooms/${chatroomId}/messages/${messageId}/replies`);
-  return response.data;
+  const body: any = response.data;
+  return Array.isArray(body) ? body : Array.isArray(body?.data) ? body.data : [];
 }
 

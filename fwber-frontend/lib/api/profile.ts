@@ -451,7 +451,8 @@ export async function searchUsers(token: string, searchTerm: string): Promise<Us
     },
   });
 
-  return response.data;
+  const body: any = response.data;
+  return Array.isArray(body) ? body : Array.isArray(body?.data) ? body.data : [];
 }
 
 export interface OnboardingStatus {

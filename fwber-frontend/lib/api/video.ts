@@ -64,5 +64,5 @@ export const getCallHistory = async (token: string): Promise<VideoCallLog[]> => 
       Authorization: `Bearer ${token}`,
     },
   });
-  return response.data.data; // Assuming paginated response
+  return Array.isArray(response.data?.data) ? response.data.data : Array.isArray(response.data) ? response.data : [];
 };

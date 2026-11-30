@@ -46,7 +46,7 @@ export async function getJournals(visibility?: JournalVisibility): Promise<Journ
     params: visibility ? { visibility } : undefined,
   });
 
-  return response.journals;
+  return Array.isArray(response?.journals) ? response.journals : [];
 }
 
 export async function createJournal(payload: CreateJournalPayload): Promise<JournalEntry> {

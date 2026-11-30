@@ -26,12 +26,12 @@ export interface RelationshipLink {
 
 export async function getRelationshipLinks(): Promise<RelationshipLink[]> {
   const response = await api.get<{ links: RelationshipLink[] }>('/relationship-links')
-  return response.links
+  return Array.isArray(response?.links) ? response.links : []
 }
 
 export async function getPendingRelationshipLinkRequests(): Promise<RelationshipLink[]> {
   const response = await api.get<{ requests: RelationshipLink[] }>('/relationship-links/requests')
-  return response.requests
+  return Array.isArray(response?.requests) ? response.requests : []
 }
 
 export async function createRelationshipLink(payload: {

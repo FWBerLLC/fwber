@@ -1,6 +1,6 @@
 # TODO — fwber Immediate Action Items
 
-> **Version:** 2.3.123
+> **Version:** 2.3.124
 > **Last Updated:** 2026-11-16
 
 ---
@@ -8,8 +8,9 @@
 ## 🔧 Open & Recently Closed Items (2026-11-06 – 2026-11-15, v2.3.55–v2.3.98)
 
 ### High Priority
+- [x] **lib/api shape sweep + dashboard achievements widget (SHIPPED 2026-11-30, v2.3.124)**: 21 array-typed API functions guarded against non-array returns (the v2.3.119–123 crash class); `AchievementsList` mounted in the dashboard sidebar (was dead code) with top-5 unlocked/closest-first order. Route contract test added (backend suite 244).
 - [x] **Cypress batch 5 (FINAL): all 49 specs now executed green (2026-11-30)**: `proximity-chatroom-create` 1/1 (as-is), `proximity-chatroom-messaging` 2/2, `proximity-chatrooms` 4/4, `pwa` 5/5, `realtime-chat` 4/4, `safety-drills` 2/2, `token-gated-chatrooms` 3/3, `token-gated-events` 1/1, `video-chat` 2/2, `voice-messaging` 1/1, `zk-identity-and-ar` 3/3 — **102 tests executed, 49/49 specs, all green**. No new product defects (all spec drift; the sweep lane carried most refreshes in `39c1dc76c`).
-- [x] **Cypress batch 4: 8 more specs executed green (2026-11-30)**: `face-blur` 2/2, `face-reveal` 2/2, `ml-content-generation` 4/4, `nfc-tap-to-pay` 2/2, `onboarding-flow` 1/1, `optional-attributes` 1/1, `presence-stability` 3/3, `proximity-feed` 2/2 (as-is). Two more real defects fixed: face-reveal gate frozen at 0% (v2.3.121, both call sites hardcoded `messagesExchanged={0}`) and merchant dashboard `.filter` crash on non-array promotions (v2.3.123). Executed Cypress total: **74 tests, 38 specs, all green**; ~12 specs remain.
+- [x] **Cypress batch 4: 8 more specs executed green (2026-11-30)**: `face-blur` 2/2, `face-reveal` 2/2, `ml-content-generation` 4/4, `nfc-tap-to-pay` 2/2, `onboarding-flow` 1/1, `optional-attributes` 1/1, `presence-stability` 3/3, `proximity-feed` 2/2 (as-is). Two more real defects fixed: face-reveal gate frozen at 0% (v2.3.121, both call sites hardcoded `messagesExchanged={0}`) and merchant dashboard `.filter` crash on non-array promotions (v2.3.122). Executed Cypress total: **74 tests, 38 specs, all green**; ~12 specs remain.
 - [x] **Cypress batch 3: 8 more specs executed green (2026-11-26)**: `messaging-flow` 1/1, `nearby-users` 3/3, `critical-flow` 1/1, `moderation` 1/1, `admin-analytics` 2/2, `event-group-invites` 2/2, `media-messaging` 1/1, `onboarding` 2/2. Two REAL product bugs found and fixed: `/analytics` page died whole on any non-array section response (v2.3.119 guards) and the event Invite modal crashed on the `{data}` envelope (v2.3.120). Executed Cypress total: **57 tests, 30 specs, all green**; ~20 specs remain syntax-only.
 - [x] **Cypress batch: 8 more specs executed green (2026-11-25)**: `account-settings` 3/3, `bulletin-board` 4/4, `feedback` 2/2, `report-user` 2/2, `recommendations` 5/5, `venue-checkin` 1/1, `merchant-flow` 2/2, `onboarding-skip` 1/1 — all test-only refreshes to current contracts (seeded-visit pattern, slug bulletin hub, modal venue check-in replacing `prompt()`, merchant layout role gate via `/auth/me`, flat trending shape). Executed Cypress total: **44 tests, 22 specs, all green**. Remaining ~28 specs still syntax-verified only.
 - [x] **Gamification: achievements v2 (SHIPPED 2026-11-24, v2.3.118)**: catalog 15 → 30 tiered achievements (code-defined in `src/lib/achievements.ts`, idempotently mirrored to the table), per-achievement progress + 10-level XP ladder in `GET /api/achievements`, unlock notifications, achievements-page level card/progress bars, and the dashboard list fixed to the real API fields (`earned`/`token_reward` — it had been reading fields the API never sent). Migration `tools/migrations/2026-11-24-achievements-catalog-v2.sql`; battery checks 37 → 42.
