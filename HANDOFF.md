@@ -1,3 +1,7 @@
+## Session 2026-11-30 (cont. 4) — Evergreen quests seeded; quest completion wired to achievements (v2.3.125)
+- Applying the seed revealed the full story: prod had 5 seeded quests (ids 1–5, rewards up to 100) plus 1 generated — all **expired**, and the route filters `expires_at > now`, hence the empty board. Seeded 5 evergreen quests (ids 7–11, 2030 expiry) via `tools/migrations/2026-11-30-evergreen-quests.sql` (applied over SSH with env-parsed credentials, nothing echoed).
+- While wiring the battery cycle I found quest completion never called `checkAndUnlockAchievements` — fixed in `routes/quests.ts` (fire-and-forget, same pattern as journals). Battery now runs the full cycle: catalog → accept (active) → complete → wallet credited exactly the reward → `quest_1` unlocked. Battery **53 checks**.
+
 ## Session 2026-11-30 (cont. 3) — Battery grows to 48 checks (journal lifecycle + quests shape)
 - Prod battery now covers the full journal lifecycle (create → listed → `journal_entry` achievement unlocked → delete → gone) and asserts `GET /quests/active` returns an array. Probed prod first: **no standing quest catalog exists** — active quests are generated contextually (`VibePromotionService.generateContextualQuest` via `?generate=true` with an active location), so the battery asserts catalog shape; accept/complete remain covered by `QuestsAccept.test.ts` + the bogus-id guard. Battery **48/48** (pair 304/305).
 

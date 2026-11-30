@@ -138,9 +138,30 @@ if (journalId) {
   check('journal gone after delete', !(list2.data?.journals || []).some((j) => j.id === journalId), '');
 }
 
-// ── Quests: catalog shape (active quests are generated contextually) ───────
+// ── Quests: catalog + accept/complete cycle ─────────────────────────────────
+// Standing catalog is seeded by tools/migrations/2026-11-30-evergreen-quests.sql
+// (the original seeds had all expired, leaving every user an empty board).
 const quests = await call('GET', '/quests/active', A.token);
-check('quests catalog is an array', quests.status === 200 && Array.isArray(quests.data), `got ${quests.status}`);
+const questList = Array.isArray(quests.data) ? quests.data : [];
+check('quests catalog non-empty', quests.status === 200 && questList.length > 0, `got ${quests.status} n=${questList.length}`);
+const quest = questList[0];
+if (quest?.id) {
+  const balBeforeQ = Number((await call('GET', '/wallet', A.token)).data?.balance ?? NaN);
+  const accept = await call('POST', `/quests/${quest.id}/accept`, A.token, {});
+  check('quest accept -> active', accept.status === 200 && accept.data?.userQuest?.status === 'active', `got ${accept.status}`);
+  const complete = await call('POST', `/quests/${quest.id}/complete`, A.token, {});
+  const reward = Number(complete.data?.reward ?? NaN);
+  check('quest complete pays reward', complete.status === 200 && complete.data?.success === true && reward > 0, `got ${complete.status}`);
+  const balAfterQ = Number((await call('GET', '/wallet', A.token)).data?.balance ?? NaN);
+  check('wallet credited exactly the quest reward', balAfterQ === balBeforeQ + reward, `before=${balBeforeQ} after=${balAfterQ} reward=${reward}`);
+  let questAch = null;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    questAch = await call('GET', '/achievements', A.token);
+    if (questAch.data?.achievements?.find((a) => a.slug === 'quest_1')?.earned) break;
+    await new Promise((r) => setTimeout(r, 700));
+  }
+  check('quest_1 unlocked after completing a quest', questAch?.data?.achievements?.find((a) => a.slug === 'quest_1')?.earned === true, '');
+}
 
 // ── Economy: referral credit is exact ───────────────────────────────────────
 const sumA = await call('GET', '/referrals/summary', A.token);

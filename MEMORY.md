@@ -1,6 +1,6 @@
 # MEMORY.md — fwber Internal Architectural Observations
 
-## Current Version: 2.3.124 "API shape sweep + dashboard achievements"
+## Current Version: 2.3.125 "Evergreen quests + quest achievement wiring"
 **Last Updated:** 2026-11-15
 
 ### Observations (2026-11-15 session, v2.3.98)

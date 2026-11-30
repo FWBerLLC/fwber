@@ -5,6 +5,7 @@ import { serialize } from '../lib/prisma.js';
 import { TokenDistributionService } from '../services/TokenDistributionService.js';
 import crypto from 'crypto';
 import { VibePromotionService } from '../services/VibePromotionService.js';
+import { checkAndUnlockAchievements } from '../lib/achievements.js';
 
 const router = Router();
 const tokenService = new TokenDistributionService();
@@ -125,6 +126,11 @@ router.post('/:id/complete', authenticate, async (req: any, res) => {
           completed_at: new Date()
         }
       });
+
+      // Quest achievements (quest_1/quest_5) key off completed/claimed
+      // rows; without this call they only unlocked on some later
+      // unrelated action (journal, message, ...).
+      checkAndUnlockAchievements(userId).catch(() => {});
 
       res.json({ success: true, reward: Number(uq.quests.token_reward) });
     } catch (error: any) {
