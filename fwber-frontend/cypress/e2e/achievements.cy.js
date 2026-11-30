@@ -55,6 +55,23 @@ describe('Achievements (gamification v2)', () => {
     cy.intercept('GET', '**/api/achievements', { statusCode: 200, body: payload }).as('getAchievements');
   });
 
+  it('claims the daily check-in from the dashboard widget', () => {
+    cy.intercept('GET', '**/api/user/checkin', {
+      statusCode: 200,
+      body: { checked_in: false, streak: 0, tokens_earned: 0, token_balance: 100, message: 'Not yet checked in today' }
+    }).as('getCheckin');
+    cy.intercept('POST', '**/api/user/checkin', {
+      statusCode: 200,
+      body: { checked_in: true, streak: 1, tokens_earned: 10, token_balance: 120, message: 'Check-in successful! Earned 10 tokens!' }
+    }).as('claimCheckin');
+
+    seedVisit('/dashboard');
+    cy.contains('Daily Check-in').should('be.visible');
+    cy.contains('button', 'Claim Daily Bonus').click();
+    cy.wait('@claimCheckin');
+    cy.contains('Checked in — earned 10 FWB').should('be.visible');
+  });
+
   it('shows the achievements widget on the dashboard', () => {
     seedVisit('/dashboard');
     // Dashboard sidebar mounts the top-5 achievements widget.

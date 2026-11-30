@@ -45,6 +45,7 @@ import {
 import Link from 'next/link'
 import ProfileCompletenessWidget from '@/components/ProfileCompletenessWidget'
 import { AchievementsList } from '@/components/dashboard/AchievementsList'
+import { DailyCheckinWidget } from '@/components/dashboard/DailyCheckinWidget'
 import AppHeader from '@/components/AppHeader'
 import { ActivityFeed } from '@/components/ActivityFeed'
 import { DailyStreakModal } from '@/components/gamification/DailyStreakModal'
@@ -282,6 +283,7 @@ export default function DashboardPage() {
 
               {/* Right Sidebar */}
               <div className="space-y-4">
+                <DailyCheckinWidget />
                 <ProfileCompletenessWidget />
 
                 {/* Achievements (gamification): was built but never mounted */}

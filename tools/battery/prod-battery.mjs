@@ -200,6 +200,26 @@ for (let attempt = 0; attempt < 6; attempt++) {
 }
 check('answers_10 unlocked by answering', ansAch?.data?.achievements?.find((a) => a.slug === 'answers_10')?.earned === true, '');
 
+// ── Daily check-in: claim, streak, achievement, idempotent re-claim ────────
+// The check-in backend had no UI until the dashboard widget (v2.3.127);
+// the battery pins the money math: 10 claim + 10 achievement reward.
+const checkin0 = await call('GET', '/user/checkin', B.token);
+check('checkin starts unclaimed', checkin0.data?.checked_in === false, JSON.stringify(checkin0.data));
+const balBeforeC = Number((await call('GET', '/wallet', B.token)).data?.balance ?? NaN);
+const claim = await call('POST', '/user/checkin', B.token, {});
+check('checkin claim pays 10 at streak 1', claim.data?.checked_in === true && claim.data?.streak === 1 && Number(claim.data?.tokens_earned) === 10, JSON.stringify(claim.data));
+let checkinAch = null;
+for (let attempt = 0; attempt < 6; attempt++) {
+  checkinAch = await call('GET', '/achievements', B.token);
+  if (checkinAch.data?.achievements?.find((a) => a.slug === 'daily_checkin')?.earned) break;
+  await new Promise((r) => setTimeout(r, 700));
+}
+check('daily_checkin unlocked by claiming', checkinAch?.data?.achievements?.find((a) => a.slug === 'daily_checkin')?.earned === true, '');
+const balAfterC = Number((await call('GET', '/wallet', B.token)).data?.balance ?? NaN);
+check('wallet credited claim + achievement (20)', balAfterC === balBeforeC + 20, `before=${balBeforeC} after=${balAfterC}`);
+const reclaim = await call('POST', '/user/checkin', B.token, {});
+check('re-claim same day is a no-op', reclaim.data?.checked_in === true && Number(reclaim.data?.tokens_earned) === 0, JSON.stringify(reclaim.data));
+
 // ── Photo upload -> first_photo achievement ─────────────────────────────────
 // Photo uploads only unlocked via later unrelated actions until POST
 // /photos was wired (v2.3.126). Multipart: field name is 'photo'.

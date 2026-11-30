@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.127] - 2026-11-30
+
+### Daily Check-in Widget
+
+- **Missing UI**: the daily check-in/streak system (`GET`/`POST /user/checkin`, 10 FWB + streak bonus) had a complete backend but no frontend surface anywhere, making `daily_checkin` and the streak achievements unreachable from the app. New `DailyCheckinWidget` in the dashboard sidebar: status, streak flame, claim flow, and achievements/wallet cache invalidation on claim.
+- Battery grows to **62 checks**: unclaimed → claim (+10, streak 1) → `daily_checkin` unlocked → wallet credited exactly 20 (claim + achievement) → same-day re-claim is a no-op.
+
 ## [2.3.126] - 2026-11-30
 
 ### Achievement Trigger Audit

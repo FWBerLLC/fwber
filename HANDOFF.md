@@ -1,3 +1,6 @@
+## Session 2026-11-30 (cont. 7) — Daily check-in widget: backend-without-UI closed (v2.3.127)
+- Auditing streak reachability found the daily check-in system (`GET`/`POST /user/checkin`) had **no frontend surface at all** — `daily_checkin`/`streak_7`/`streak_30` were unreachable from the app. Built `DailyCheckinWidget` (dashboard sidebar, above achievements): status, streak flame, claim, invalidates `['achievements']` + `['wallet']`. Streak increments only on claim (by design). Battery 57 → 62: unclaimed → claim pays 10 at streak 1 → achievement → wallet delta exactly 20 → re-claim no-op. Cypress: claim flow in `achievements.cy.js` (now 3 tests).
+
 ## Session 2026-11-30 (cont. 6) — Trigger proof: photo unlock live in battery (57), trigger tests pin the wires
 - Battery now uploads a real (tiny) JPEG as multipart `photo` and polls `first_photo` — PASS, so all three v2.3.126 wires have live or test proof: matching (battery 55), photos (battery 57), email + matching (`AchievementTriggers.test.ts`, asserts the spy fires with the right user id). Backend suite **246/246**. Test/battery-only change; prod stays v2.3.126.
 
