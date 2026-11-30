@@ -1,3 +1,6 @@
+## Session 2026-11-30 (cont. 6) — Trigger proof: photo unlock live in battery (57), trigger tests pin the wires
+- Battery now uploads a real (tiny) JPEG as multipart `photo` and polls `first_photo` — PASS, so all three v2.3.126 wires have live or test proof: matching (battery 55), photos (battery 57), email + matching (`AchievementTriggers.test.ts`, asserts the spy fires with the right user id). Backend suite **246/246**. Test/battery-only change; prod stays v2.3.126.
+
 ## Session 2026-11-30 (cont. 5) — Achievement trigger audit: 3 more dead wires fixed (v2.3.126)
 - Audited all 12 metric sources against their producing routes. Wired already: matches, messages, gifts, friends, journals, quests (v2.3.125), daily check-in (`user.ts:384`), onboarding, profile. **Dead**: `POST /photos` (first_photo/photo_5), `POST /matching/answer` (answers_10/50/105), `POST /email/verify` (verified pair) — all three now call `checkAndUnlockAchievements` on success. Battery proves the matching path live (10 answers → `answers_10` earned, 55 checks). Lesson generalized: any new metric-producing route must call the check; the engine's fire-and-forget call sites are the registry.
 

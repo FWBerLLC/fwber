@@ -200,6 +200,23 @@ for (let attempt = 0; attempt < 6; attempt++) {
 }
 check('answers_10 unlocked by answering', ansAch?.data?.achievements?.find((a) => a.slug === 'answers_10')?.earned === true, '');
 
+// ── Photo upload -> first_photo achievement ─────────────────────────────────
+// Photo uploads only unlocked via later unrelated actions until POST
+// /photos was wired (v2.3.126). Multipart: field name is 'photo'.
+const tinyJpeg = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AvwEf/9k=', 'base64');
+const form = new FormData();
+form.append('photo', new Blob([tinyJpeg], { type: 'image/jpeg' }), 'battery.jpg');
+const photoRes = await fetch(`${API}/photos`, { method: 'POST', headers: { Authorization: `Bearer ${A.token}` }, body: form });
+const photoBody = await photoRes.json().catch(() => null);
+check('photo upload (state: id)', photoRes.status === 200 && !!photoBody?.data?.id, `got ${photoRes.status}`);
+let photoAch = null;
+for (let attempt = 0; attempt < 6; attempt++) {
+  photoAch = await call('GET', '/achievements', A.token);
+  if (photoAch.data?.achievements?.find((a) => a.slug === 'first_photo')?.earned) break;
+  await new Promise((r) => setTimeout(r, 700));
+}
+check('first_photo unlocked by uploading', photoAch?.data?.achievements?.find((a) => a.slug === 'first_photo')?.earned === true, '');
+
 // ── Lifecycles: audio room, safety walk ─────────────────────────────────────
 const room = await call('POST', '/audio-rooms', A.token, { name: `Battery Room ${stamp}` });
 const roomId = room.data?.id || room.data?.room?.id || room.data?.data?.id;
