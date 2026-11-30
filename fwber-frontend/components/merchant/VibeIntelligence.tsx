@@ -22,7 +22,9 @@ export default function VibeIntelligence({ token }: { token: string }) {
                 const data = await api.get<VibeHistoryEntry[]>('/merchant-portal/vibe-history', {
                     headers: { Authorization: `Bearer ${token}` }
                 });
-                setHistory(data);
+                // Shape guard: a non-array body must degrade to [], not
+                // crash .slice through the page error boundary.
+                setHistory(Array.isArray(data) ? data : ((data as any)?.data ?? []));
             } catch (err) {
                 console.error('Failed to fetch vibe history:', err);
             } finally {

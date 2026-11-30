@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.3.123] - 2026-11-30
+
+### Vibe History Shape Guard
+
+- Same non-array crash class on the merchant dashboard: `VibeIntelligence` stored the raw `/merchant-portal/vibe-history` body and sliced it. Now degrades to `[]` on non-array bodies. (Third dashboard section hardened against shape drift this week; a wider sweep of unguarded array consumers in `lib/api/*` remains a good next pass.)
+
 ## [2.3.122] - 2026-11-30
 
 ### Merchant Promotions Shape Guard

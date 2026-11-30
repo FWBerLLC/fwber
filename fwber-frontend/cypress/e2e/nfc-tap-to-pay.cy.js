@@ -38,6 +38,7 @@ describe('NFC Tap-to-Pay Physical Redemption Flow', () => {
       body: { id: 1, business_name: "Joe's Pizza", category: 'Restaurant', verification_status: 'verified' }
     }).as('getMerchantProfile');
     cy.intercept('GET', '**/api/merchant-portal/promotions', { statusCode: 200, body: { data: [] } }).as('getPromotions');
+    cy.intercept('GET', '**/api/merchant-portal/vibe-history', { statusCode: 200, body: [] }).as('getVibeHistory');
     cy.intercept('GET', '**/api/merchant-portal/inventory', {
       statusCode: 200,
       body: {
