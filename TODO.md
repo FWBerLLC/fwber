@@ -1,6 +1,6 @@
 # TODO — fwber Immediate Action Items
 
-> **Version:** 2.3.127
+> **Version:** 2.3.128
 > **Last Updated:** 2026-11-16
 
 ---
@@ -8,6 +8,7 @@
 ## 🔧 Open & Recently Closed Items (2026-11-06 – 2026-11-15, v2.3.55–v2.3.98)
 
 ### High Priority
+- [x] **Trust Score widget (SHIPPED 2026-11-30, v2.3.128)**: route-family orphan audit (86 families) — `/api/trust-score` was the only true backend-without-UI (contacts/venue families are consumed under other paths). Widget on /reputation with score/level/factors/next-level; battery 62 → 64; new `reputation.cy.js`.
 - [x] **Daily check-in widget (SHIPPED 2026-11-30, v2.3.127)**: `/user/checkin` backend had zero frontend surface — new dashboard sidebar widget (status/streak/claim, invalidates achievements + wallet). Battery 57 → 62 pinning the claim money math (10 claim + 10 achievement = exactly 20, re-claim no-op).
 - [x] **Trigger proof: photo unlock live + trigger tests (2026-11-30)**: battery 55 → 57 with a multipart photo-upload → `first_photo` unlock cycle (proves the third v2.3.126 wire live; email path pinned by `AchievementTriggers.test.ts` alongside matching). Backend suite 246.
 - [x] **Achievement trigger audit (SHIPPED 2026-11-30, v2.3.126)**: every metric-producing route audited for the unlock call — photos, matching answers, and email verification were dead-wired (achievements only unlocked via later unrelated actions); all three now fire `checkAndUnlockAchievements`. Battery 52 → 55 with a live answers_10 cycle.

@@ -1,3 +1,6 @@
+## Session 2026-11-30 (cont. 8) — Orphan-backend audit: trust-score was the only true orphan; widget shipped (v2.3.128)
+- Scanned all 86 backend route families for any frontend textual reference: only 4 zero-hit families, and 3 are consumed under different mount paths (`/integrations/contacts*`, `/api/venue/*`). `/api/trust-score` had no consumer at all while /reputation promised "profile trust signals". Built `TrustScoreWidget` on /reputation (score ring, level badge, factor checklist, next-level guidance). Battery 62 → 64; new `reputation.cy.js` (2 tests). The orphan class is now audited-clean; future orphans would need a new route family with no consumer.
+
 ## Session 2026-11-30 (cont. 7) — Daily check-in widget: backend-without-UI closed (v2.3.127)
 - Auditing streak reachability found the daily check-in system (`GET`/`POST /user/checkin`) had **no frontend surface at all** — `daily_checkin`/`streak_7`/`streak_30` were unreachable from the app. Built `DailyCheckinWidget` (dashboard sidebar, above achievements): status, streak flame, claim, invalidates `['achievements']` + `['wallet']`. Streak increments only on claim (by design). Battery 57 → 62: unclaimed → claim pays 10 at streak 1 → achievement → wallet delta exactly 20 → re-claim no-op. Cypress: claim flow in `achievements.cy.js` (now 3 tests).
 

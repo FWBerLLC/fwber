@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.3.128] - 2026-11-30
+
+### Trust Score Widget
+
+- **Orphan backend**: `GET /api/trust-score` (0–100 score, bronze/silver/gold levels, factor breakdown, next-level guidance) had no frontend consumer anywhere — the /reputation hub even promised "profile trust signals" without showing any. New `TrustScoreWidget` on /reputation: score, level badge, factor checklist (email/profile/ID/photos/messages), and next-level requirements.
+- Audit note: a full route-family scan (86 backend families) found only four with zero textual frontend references; contacts-integration, contacts-integration-sync, and venue-portal are consumed under different paths (`/integrations/contacts*`, `/api/venue/*`). Trust-score was the only true orphan.
+- Battery grows to **64 checks** (score-in-range + level/factors); new `reputation.cy.js` spec (2 tests).
+
 ## [2.3.127] - 2026-11-30
 
 ### Daily Check-in Widget

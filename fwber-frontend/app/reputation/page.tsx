@@ -2,6 +2,7 @@
 
 import ProtectedRoute from '@/components/ProtectedRoute'
 import AppHeader from '@/components/AppHeader'
+import { TrustScoreWidget } from '@/components/TrustScoreWidget'
 import Link from 'next/link'
 import { Award, BadgeCheck, Eye, Medal, Shield, Sparkles, Trophy, UserCheck } from 'lucide-react'
 
@@ -71,6 +72,8 @@ export default function ReputationPage() {
               </div>
             </div>
           </section>
+
+          <TrustScoreWidget />
 
           <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {reputationSurfaces.map((surface) => {

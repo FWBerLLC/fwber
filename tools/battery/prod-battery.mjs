@@ -237,6 +237,12 @@ for (let attempt = 0; attempt < 6; attempt++) {
 }
 check('first_photo unlocked by uploading', photoAch?.data?.achievements?.find((a) => a.slug === 'first_photo')?.earned === true, '');
 
+// ── Trust score (orphan backend until the /reputation widget) ───────────────
+const trust = await call('GET', '/trust-score', A.token);
+const t = trust.data || {};
+check('trust score computed in range', trust.status === 200 && Number(t.score) >= 50 && Number(t.score) <= 100 && t.max_score === 100, JSON.stringify(t));
+check('trust level + factors present', ['bronze', 'silver', 'gold'].includes(t.level) && typeof t.factors?.photo_count === 'number' && t.factors.photo_count >= 1, JSON.stringify(t.factors));
+
 // ── Lifecycles: audio room, safety walk ─────────────────────────────────────
 const room = await call('POST', '/audio-rooms', A.token, { name: `Battery Room ${stamp}` });
 const roomId = room.data?.id || room.data?.room?.id || room.data?.data?.id;
