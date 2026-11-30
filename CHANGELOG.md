@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.3.120] - 2026-11-26
+
+### Event Invite Modal Envelope Fix
+
+- **Bug (found by the event-group-invites Cypress refresh)**: the event invite modal stored the raw `/matches/established` body and mapped over it, but that endpoint returns `{ data: [...] }` — opening Invite on any event died through the page error boundary ("Something went wrong"). The friends tab never worked.
+- **Fix**: unwrap the envelope (`Array.isArray` guard) in `InviteUserModal`, same shape discipline as the analytics guards in v2.3.119.
+- Test-only alongside: Cypress batch 3 completed (event-group-invites, media-messaging, onboarding refreshes).
+
 ## [2.3.119] - 2026-11-26
 
 ### Analytics Page Shape-Guard Fix

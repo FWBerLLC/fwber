@@ -42,7 +42,9 @@ export default function InviteUserModal({ eventId, isOpen, onClose }: InviteUser
     setLoadingMatches(true);
     try {
       const response = await api.get<User[]>('/matches/established');
-      setMatches(response);
+      // /matches/established returns { data: [...] }; storing the raw
+      // envelope crashed .map in the friends list (page error boundary).
+      setMatches(Array.isArray(response) ? response : ((response as any)?.data ?? []));
     } catch (error) {
       console.error('Failed to fetch matches', error);
     } finally {

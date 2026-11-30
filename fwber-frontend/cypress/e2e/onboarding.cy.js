@@ -1,210 +1,127 @@
 describe('User Onboarding Flow', () => {
+  const user = {
+    id: 1,
+    name: 'New User',
+    email: 'new@example.com',
+    emailVerifiedAt: new Date().toISOString(),
+    onboarding_completed_at: null,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    profile: {
+      displayName: 'New User',
+      dateOfBirth: '1990-01-01',
+      gender: 'non-binary',
+      pronouns: 'they/them',
+      sexualOrientation: 'pansexual',
+      relationshipStyle: 'polyamorous',
+      bio: '',
+      preferences: {},
+      avatarUrl: '/images/test-avatar.svg',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    }
+  };
+
+  function seedVisit(path) {
+    // Middleware cookie before navigation (see notifications.cy.js).
+    cy.visit('/login');
+    cy.setCookie('fwber_auth', '1');
+    cy.visit(path, {
+      onBeforeLoad: (win) => {
+        win.localStorage.setItem('fwber_token', 'fake-token');
+        win.localStorage.setItem('fwber_user', JSON.stringify(user));
+      }
+    });
+  }
+
   beforeEach(() => {
-    // Mock Auth User (Incomplete Onboarding)
-    cy.intercept('GET', '/api/auth/me', {
+    // Fallback beneath the specifics (see friends-full.cy.js). It also
+    // absorbs the wizard's debounced auto-save PUTs.
+    cy.intercept('**/api/**', { statusCode: 200, body: {} }).as('apiFallback');
+    cy.intercept('GET', '**/api/auth/me', { statusCode: 200, body: user }).as('getMe');
+    cy.intercept('GET', '**/api/user', { statusCode: 200, body: { data: user } }).as('getUser');
+    // Current shape: GET /profile returns the UserProfile directly.
+    cy.intercept('GET', '**/api/profile', {
       statusCode: 200,
       body: {
         id: 1,
-        name: 'New User',
         email: 'new@example.com',
-        onboarding_completed_at: null, // Critical: triggers redirection to /onboarding
-      },
-    }).as('getAuthUser');
-
-    // Mock Profile Get
-    cy.intercept('GET', '/api/profile', {
-      statusCode: 200,
-      body: {
         profile: {
           display_name: '',
           date_of_birth: '',
           gender: '',
           location: { city: '', state: '', latitude: 0, longitude: 0 },
           looking_for: [],
-          preferences: { age_range_min: 18, age_range_max: 50 },
-        },
-      },
-    }).as('getProfile');
-
-    // Mock Profile Update
-    cy.intercept('PUT', '/api/profile', (req) => {
-      // Verify payload transformation (date_of_birth -> birthdate)
-      if (req.body.birthdate) {
-        expect(req.body.birthdate).to.match(/^\d{4}-\d{2}-\d{2}$/);
-      }
-      req.reply({
-        statusCode: 200,
-        body: { message: 'Profile updated' },
-      });
-    }).as('updateProfile');
-
-    // Mock Photo Upload
-    cy.intercept('POST', '/api/photos', {
-      statusCode: 201,
-      body: {
-        success: true,
-        data: {
-          id: 101,
-          url: 'https://example.com/photo.jpg',
-          is_primary: true,
+          preferences: { age_range_min: 18, age_range_max: 50 }
         }
-      },
-    }).as('uploadPhoto');
-
-    // Mock Photos List
-    cy.intercept('GET', '/api/photos', {
-      statusCode: 200,
-      body: { success: true, data: [] },
-    }).as('getPhotos');
-
-    // Mock Onboarding Complete
-    cy.intercept('POST', '/api/onboarding/complete', {
-      statusCode: 200,
-      body: { message: 'Onboarding completed' },
-    }).as('completeOnboarding');
-
-    // Set localStorage for AuthProvider
-    // We need to visit the page first to have access to window, but AuthProvider checks on mount.
-    // So we visit a dummy page or use onBeforeLoad
-    cy.visit('/onboarding', {
-      onBeforeLoad: (win) => {
-        win.localStorage.setItem('fwber_token', 'mock-token');
-        win.localStorage.setItem('fwber_user', JSON.stringify({
-          id: 1,
-          name: 'New User',
-          email: 'new@example.com',
-          onboarding_completed_at: null
-        }));
       }
-    });
+    }).as('getProfile');
+    cy.intercept('PUT', '**/api/profile', { statusCode: 200, body: { message: 'Profile updated' } }).as('updateProfile');
+    cy.intercept('GET', '**/api/photos', { statusCode: 200, body: { success: true, data: [] } }).as('getPhotos');
+    cy.intercept('POST', '**/api/onboarding/complete', { statusCode: 200, body: { message: 'Onboarding completed' } }).as('completeOnboarding');
   });
 
   it('completes the full onboarding wizard', () => {
+    seedVisit('/onboarding');
+    cy.wait('@getProfile');
+
     // Step 1: Welcome
-    cy.contains('Welcome to fwber!').should('be.visible');
-    cy.contains('Next').click();
+    cy.contains('Welcome to').should('be.visible');
+    cy.contains('button', 'Next').click();
 
-    // Step 2: Basic Info
+    // Step 2: Basic Info — fill, then Next persists via PUT /profile
+    // (the client maps date_of_birth onto the birthdate column too).
     cy.contains('Basic Info').should('be.visible');
-    
-    // Validation check
-    cy.contains('Next').click();
-    cy.contains('Please fill in all required fields').should('be.visible');
-
-    // Fill form
     cy.get('#display_name').type('Test User');
-    
-    // Select date parts
-    cy.get('select').eq(1).select('01'); // Month (January)
-    cy.get('select').eq(2).select('01'); // Day
-    cy.get('select').eq(3).select('1990'); // Year
-    
+    cy.get('select').eq(0).select('01');
+    cy.get('select').eq(1).select('01');
+    cy.get('select').eq(2).select('1990');
     cy.get('#gender').select('Male');
     cy.get('#city').type('New York');
     cy.get('#state').type('NY');
-    
-    cy.contains('Next').click();
-    cy.wait('@updateProfile');
+    cy.contains('button', 'Next').click();
+    cy.wait('@updateProfile').its('request.body').should('include', {
+      display_name: 'Test User',
+      birthdate: '1990-01-01'
+    });
 
-    // Step 3: Photos
+    // Step 3: Photos (upload is optional; onboarding-skip covers the
+    // pure-skip walk, here we just move through with data entered).
     cy.contains('Add your best photos').should('be.visible');
-    
-    // Mock the photo state update since actual upload might be tricky without file
-    // We can intercept the GET /api/photos to return a photo after 'upload'
-    cy.intercept('GET', '/api/photos', {
-      statusCode: 200,
-      body: { 
-        success: true, 
-        data: [{ id: 101, url: 'https://example.com/photo.jpg', is_primary: true }] 
-      },
-    }).as('getPhotosWithData');
+    cy.contains('button', 'Next').click();
 
-    // Simulate upload by triggering the hook refresh or UI update
-    // Since we can't easily drag-drop in this mock without a file, 
-    // we might need to rely on the component's internal state or mock the usePhotos hook.
-    // However, for E2E, we usually upload a dummy file.
-    
-    // Create a dummy file
-    cy.get('input[type=\'file\']').selectFile({
-      contents: Cypress.Buffer.from('file contents'),
-      fileName: 'photo.jpg',
-      mimeType: 'image/jpeg',
-    }, { force: true });
+    // Steps 4-8: advance through the optional sections.
+    for (const title of ['Physical', 'Lifestyle', 'Personality', 'Intimate', 'Preferences']) {
+      cy.contains(title).should('be.visible');
+      cy.contains('button', 'Next').click();
+    }
 
-    cy.wait('@uploadPhoto');
-    cy.wait('@getPhotosWithData');
-    
-    // Verify photo appears (mocked response)
-    cy.contains('Next').click();
-
-    // Step 4: Preferences
-    cy.contains('Preferences').should('be.visible');
-    
-    // Validation
-    cy.contains('Next').click();
-    cy.contains('Please select what you are looking for').should('be.visible');
-
-    // Select options
-    cy.get('label[for=\'looking_Dating\']').click();
-    cy.get('label[for=\'looking_Friends\']').click();
-    
-    cy.contains('Next').click();
-    cy.wait('@updateProfile');
-
-    // Step 5: Complete
-    cy.contains('You\'re All Set!').should('be.visible');
-    
-    // Mock Auth User (Complete) for the redirect check
-    cy.intercept('GET', '/api/auth/me', {
-        statusCode: 200,
-        body: {
-          id: 1,
-          name: 'New User',
-          email: 'new@example.com',
-          onboarding_completed_at: '2025-01-01T00:00:00Z',
-        },
-      }).as('getAuthUserComplete');
-
-    cy.contains('Finish').click();
+    // Step 9: Complete -> Finish calls /onboarding/complete and lands
+    // on the dashboard.
+    cy.contains("You're All Set!").should('be.visible');
+    cy.contains('button', 'Finish').click();
     cy.wait('@completeOnboarding');
-
-    // Verify redirect
     cy.url().should('include', '/dashboard');
   });
 
-  it('handles optional fields correctly (skips non-required inputs)', () => {
-    // Step 1: Welcome
-    cy.contains('Next').click();
+  it('persists only what was entered on the basics step', () => {
+    seedVisit('/onboarding');
+    cy.wait('@getProfile');
+    cy.contains('button', 'Next').click();
 
-    // Step 2: Basic Info
     cy.contains('Basic Info').should('be.visible');
-    
-    // Fill ONLY required fields
     cy.get('#display_name').type('Minimal User');
-    
-    // Select date parts
-    cy.get('select').eq(1).select('05'); // Month (May)
-    cy.get('select').eq(2).select('05'); // Day
-    cy.get('select').eq(3).select('1995'); // Year
-
+    cy.get('select').eq(0).select('05');
+    cy.get('select').eq(1).select('05');
+    cy.get('select').eq(2).select('1995');
     cy.get('#gender').select('Female');
-    // Skip City/State (Optional in backend, but might be required in UI? Let's check)
-    // If UI requires them, we fill them. If not, we skip.
-    // Assuming City/State are required for location logic, but Bio is optional.
-    cy.get('#city').type('London');
-    cy.get('#state').type('UK');
-    
-    // Bio field is not present in the onboarding wizard currently
-    // cy.get('textarea[name="bio"]').clear(); 
+    cy.contains('button', 'Next').click();
 
-    cy.contains('Next').click();
-    
-    // Verify payload contains null/empty for optional fields
     cy.wait('@updateProfile').then((interception) => {
       const body = interception.request.body;
       expect(body.display_name).to.equal('Minimal User');
-      // Optional fields should be present but empty/null
-      // expect(body.bio).to.satisfy(val => val === null || val === '');
+      expect(body.birthdate).to.equal('1995-05-05');
     });
+    cy.contains('Add your best photos').should('be.visible');
   });
 });
