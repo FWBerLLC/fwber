@@ -1,3 +1,6 @@
+## Session 2026-11-30 (cont. 3) — Battery grows to 48 checks (journal lifecycle + quests shape)
+- Prod battery now covers the full journal lifecycle (create → listed → `journal_entry` achievement unlocked → delete → gone) and asserts `GET /quests/active` returns an array. Probed prod first: **no standing quest catalog exists** — active quests are generated contextually (`VibePromotionService.generateContextualQuest` via `?generate=true` with an active location), so the battery asserts catalog shape; accept/complete remain covered by `QuestsAccept.test.ts` + the bogus-id guard. Battery **48/48** (pair 304/305).
+
 ## Session 2026-11-30 (cont. 2) — lib/api shape sweep (21 guards) + dashboard achievements widget (v2.3.124)
 - The queued sweep is done: every array-typed function in `lib/api/*` now normalizes non-array bodies to `[]` (21 functions, 12 files). Object-typed returns (merchant profile/promotion) were left alone — their callers read fields, not arrays.
 - Fresh gamification coverage: `AchievementsList` turned out to be **mounted nowhere** — mounted it in the dashboard right sidebar (top 5, unlocked-then-closest-first, View-all link) with a `limit` prop; added `AchievementsRoute.test.ts` (payload passthrough + static fallback instead of 500) and a dashboard-widget Cypress test in `achievements.cy.js`.

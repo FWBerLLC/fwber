@@ -119,6 +119,29 @@ const notifs = await call('GET', '/notifications', A.token);
 const notifList = notifs.data?.notifications || notifs.data || [];
 check('unlock notification delivered', Array.isArray(notifList) && notifList.some((n) => String(n.title || '').includes('Achievement Unlocked')), `n=${Array.isArray(notifList) ? notifList.length : '?'}`);
 
+// ── Journal lifecycle + its achievement ─────────────────────────────────────
+const journal = await call('POST', '/journals', A.token, { title: `Battery Journal ${stamp}`, content: 'battery entry', visibility: 'private' });
+const journalId = journal.data?.journal?.id;
+check('journal create (state: id)', journal.status === 201 && !!journalId, `got ${journal.status}`);
+if (journalId) {
+  const list1 = await call('GET', '/journals', A.token);
+  check('journal listed', (list1.data?.journals || []).some((j) => j.id === journalId), '');
+  let journalAch = null;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    journalAch = await call('GET', '/achievements', A.token);
+    if (journalAch.data?.achievements?.find((a) => a.slug === 'journal_entry')?.earned) break;
+    await new Promise((r) => setTimeout(r, 700));
+  }
+  check('journal_entry unlocked by journaling', journalAch?.data?.achievements?.find((a) => a.slug === 'journal_entry')?.earned === true, '');
+  check('journal delete', (await call('DELETE', `/journals/${journalId}`, A.token)).status === 200, '');
+  const list2 = await call('GET', '/journals', A.token);
+  check('journal gone after delete', !(list2.data?.journals || []).some((j) => j.id === journalId), '');
+}
+
+// ── Quests: catalog shape (active quests are generated contextually) ───────
+const quests = await call('GET', '/quests/active', A.token);
+check('quests catalog is an array', quests.status === 200 && Array.isArray(quests.data), `got ${quests.status}`);
+
 // ── Economy: referral credit is exact ───────────────────────────────────────
 const sumA = await call('GET', '/referrals/summary', A.token);
 const code = sumA.data?.referral_code || sumA.data?.summary?.referral_code;
