@@ -1475,7 +1475,32 @@
         }
       ],
       "trend": "stable"
+    },
+    "fwber-frontend\\app\\layout.tsx": {
+      "latest": {
+        "commit": "9a2d6a504",
+        "timestamp": "2026-12-01T20:41:56.406Z",
+        "mi": 54.6,
+        "cognitive": 7,
+        "nesting": 1,
+        "lines": 141,
+        "maxCyclomatic": 2,
+        "entropy": 6.38
+      },
+      "history": [
+        {
+          "commit": "9a2d6a504",
+          "timestamp": "2026-12-01T20:41:56.406Z",
+          "mi": 54.6,
+          "cognitive": 7,
+          "nesting": 1,
+          "lines": 141,
+          "maxCyclomatic": 2,
+          "entropy": 6.38
+        }
+      ],
+      "trend": "stable"
     }
   },
-  "capturedAt": "2026-12-01T01:50:00.127Z"
+  "capturedAt": "2026-12-01T20:42:01.408Z"
 }

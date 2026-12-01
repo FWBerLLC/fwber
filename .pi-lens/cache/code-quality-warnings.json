@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-01T07:14:15.741Z",
+  "generatedAt": "2026-12-01T20:43:40.359Z",
   "scope": "turn_delta",
   "sessionId": "019eefaf-b346-7ef3-82cf-bd21fc7724d6",
-  "turnIndex": 42,
+  "turnIndex": 61,
   "projectSeqStart": 147,
-  "projectSeqEnd": 147,
+  "projectSeqEnd": 148,
   "deltaOnly": true,
   "files": [],
   "summary": {

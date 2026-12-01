@@ -85,6 +85,7 @@ export const metadata: Metadata = {
     'X-DNS-Prefetch-Control': 'on',
     'mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-status-bar-style': 'black-translucent',
+    'msvalidate.01': '3687B14003662979659C80945D506F38',
   },
 }
 
@@ -99,6 +100,7 @@ export default function RootLayout({
         {/* DNS prefetch for better performance */}
         <link rel="dns-prefetch" href="//api.fwber.online" />
         <link rel="preconnect" href="https://api.fwber.online" />
+        <meta name="msvalidate.01" content="3687B14003662979659C80945D506F38" />
       </head>
 
       <body
