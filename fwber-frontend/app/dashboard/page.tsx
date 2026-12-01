@@ -1,48 +1,40 @@
 'use client'
 
+/**
+ * FWBer Dashboard v2.4.0 — Consolidated Hub
+ *
+ * Design goals:
+ * 1. Value-first: highest-traffic features always visible without scrolling
+ * 2. Consolidated categories: related features grouped, subpages folded in
+ * 3. Tooltips: every element that needs explanation gets one
+ * 4. Progressive disclosure: secondary features behind expandable sections
+ * 5. Single page: all 150+ routes reachable from one organized view
+ *
+ * Why data-driven: adding a feature = one line in the data array,
+ * not a new JSX block. Keeps the file manageable as the platform grows.
+ */
+
 import { useAuth } from '@/lib/auth-context'
 import ProtectedRoute from '@/components/ProtectedRoute'
 import { api } from '@/lib/api/client'
 import { useQuery } from '@tanstack/react-query'
-import { createContext, useContext, useState } from 'react'
-import {
-  Heart,
-  MessageSquare,
-  Users,
-  TrendingUp,
-  Clock,
-  Crown,
-  Sparkles,
-  MapPin,
-  Shield,
-  Compass,
-  Radio,
-  Award,
-  Wallet,
-  Store,
-  Wand2,
-  Calendar,
-  UserPlus,
-  Eye,
-  Star,
-  Rocket,
-  Gift,
-  Lock,
-  Phone,
-  Share2,
-  Settings,
-  Bell,
-  Plane,
-  Search,
-  Gavel,
-  Flame,
-  CheckCircle2,
-  User,
-  Palette,
-  Lightbulb,
-  Activity,
-} from 'lucide-react'
+import { useState, useMemo, useCallback, type ReactNode } from 'react'
 import Link from 'next/link'
+import { motion, AnimatePresence } from 'framer-motion'
+import {
+  // Core nav
+  Heart, MessageSquare, Users, TrendingUp, Clock, Crown, Sparkles, MapPin,
+  Shield, Compass, Radio, Award, Wallet, Store, Wand2, Calendar, UserPlus,
+  Eye, Star, Rocket, Gift, Lock, Phone, Share2, Settings, Bell, Plane,
+  Search, Gavel, Flame, CheckCircle2, User, Palette, Lightbulb, Activity,
+  // Additional icons
+  Info, Globe, ScrollText, BarChart3, Trophy, FileWarning, Plug, Layers,
+  LayoutGrid, X, ChevronDown, ChevronRight, Zap, Bookmark, Camera,
+  Coffee, FileText, Fingerprint, Hash, Headphones, Key, Link2, List,
+  Map, Mic, Navigation, Newspaper, Package, PenTool, QrCode, ShieldCheck,
+  ShoppingBag, Sliders, Target, ThumbsUp, Timer, Unlock, Video, Volume2,
+} from 'lucide-react'
+
 import ProfileCompletenessWidget from '@/components/ProfileCompletenessWidget'
 import { AchievementsList } from '@/components/dashboard/AchievementsList'
 import { DailyCheckinWidget } from '@/components/dashboard/DailyCheckinWidget'
@@ -51,25 +43,10 @@ import { ActivityFeed } from '@/components/ActivityFeed'
 import { DailyStreakModal } from '@/components/gamification/DailyStreakModal'
 import QuestBoard from '@/components/quests/QuestBoard'
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
+  Tooltip, TooltipContent, TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { ConnectionStatusBadge } from '@/components/realtime/PresenceComponents'
-import { Info, Globe, ScrollText, BarChart3, Trophy, FileWarning, Plug, Layers, LayoutGrid, X } from 'lucide-react'
 
-interface DashboardFilterState {
-  query: string
-  showSubpages: boolean
-  activeCategory: string
-}
-
-const DashboardFilterContext = createContext<DashboardFilterState>({
-  query: '',
-  showSubpages: false,
-  activeCategory: 'all',
-})
+// ─── Types ────────────────────────────────────────────────────────────
 
 interface DashboardStats {
   total_matches: number
@@ -89,25 +66,315 @@ interface DashboardStats {
   completion_percentage?: number
 }
 
-const ECOSYSTEM_CATEGORIES = [
-  { id: 'all', label: 'All Hubs' },
-  { id: 'discover', label: 'Discover' },
-  { id: 'chat', label: 'Chat & Social' },
-  { id: 'local', label: 'Local & Dates' },
-  { id: 'wingman', label: 'AI Wingman' },
-  { id: 'economy', label: 'Tokens & Perks' },
-  { id: 'profile', label: 'Profile & Trust' },
-  { id: 'safety', label: 'Safety & Settings' },
-  { id: 'commerce', label: 'Commerce' },
-  { id: 'governance', label: 'Federation & Council' },
-]
+interface FeatureItem {
+  href: string
+  title: string
+  subtitle: string
+  icon: ReactNode
+  /** Shown in tooltip — set to '' to hide tooltip */
+  tip?: string
+  accent?: string
+  /** Hide from "show all" unless expanded */
+  secondary?: boolean
+}
+
+interface FeatureCategory {
+  id: string
+  label: string
+  icon: ReactNode
+  description: string
+  items: FeatureItem[]
+  /** Show collapsed by default (secondary categories) */
+  collapsed?: boolean
+}
+
+// ─── Icon Helper (avoids repetition) ─────────────────────────────────
+
+const I = {
+  Heart: <Heart className="h-4 w-4" />,
+  MessageSquare: <MessageSquare className="h-4 w-4" />,
+  Users: <Users className="h-4 w-4" />,
+  TrendingUp: <TrendingUp className="h-4 w-4" />,
+  Clock: <Clock className="h-4 w-4" />,
+  Crown: <Crown className="h-4 w-4" />,
+  Sparkles: <Sparkles className="h-4 w-4" />,
+  MapPin: <MapPin className="h-4 w-4" />,
+  Shield: <Shield className="h-4 w-4" />,
+  Compass: <Compass className="h-4 w-4" />,
+  Radio: <Radio className="h-4 w-4" />,
+  Award: <Award className="h-4 w-4" />,
+  Wallet: <Wallet className="h-4 w-4" />,
+  Store: <Store className="h-4 w-4" />,
+  Wand2: <Wand2 className="h-4 w-4" />,
+  Calendar: <Calendar className="h-4 w-4" />,
+  UserPlus: <UserPlus className="h-4 w-4" />,
+  Eye: <Eye className="h-4 w-4" />,
+  Star: <Star className="h-4 w-4" />,
+  Rocket: <Rocket className="h-4 w-4" />,
+  Gift: <Gift className="h-4 w-4" />,
+  Lock: <Lock className="h-4 w-4" />,
+  Phone: <Phone className="h-4 w-4" />,
+  Share2: <Share2 className="h-4 w-4" />,
+  Settings: <Settings className="h-4 w-4" />,
+  Bell: <Bell className="h-4 w-4" />,
+  Plane: <Plane className="h-4 w-4" />,
+  Search: <Search className="h-4 w-4" />,
+  Gavel: <Gavel className="h-4 w-4" />,
+  Flame: <Flame className="h-4 w-4" />,
+  CheckCircle2: <CheckCircle2 className="h-4 w-4" />,
+  User: <User className="h-4 w-4" />,
+  Globe: <Globe className="h-4 w-4" />,
+  ScrollText: <ScrollText className="h-4 w-4" />,
+  BarChart3: <BarChart3 className="h-4 w-4" />,
+  Trophy: <Trophy className="h-4 w-4" />,
+  FileWarning: <FileWarning className="h-4 w-4" />,
+  Plug: <Plug className="h-4 w-4" />,
+  Layers: <Layers className="h-4 w-4" />,
+  Zap: <Zap className="h-4 w-4" />,
+  Bookmark: <Bookmark className="h-4 w-4" />,
+  Camera: <Camera className="h-4 w-4" />,
+  Coffee: <Coffee className="h-4 w-4" />,
+  FileText: <FileText className="h-4 w-4" />,
+  Fingerprint: <Fingerprint className="h-4 w-4" />,
+  Hash: <Hash className="h-4 w-4" />,
+  Headphones: <Headphones className="h-4 w-4" />,
+  Key: <Key className="h-4 w-4" />,
+  Link2: <Link2 className="h-4 w-4" />,
+  List: <List className="h-4 w-4" />,
+  Mic: <Mic className="h-4 w-4" />,
+  Navigation: <Navigation className="h-4 w-4" />,
+  Newspaper: <Newspaper className="h-4 w-4" />,
+  Package: <Package className="h-4 w-4" />,
+  PenTool: <PenTool className="h-4 w-4" />,
+  QrCode: <QrCode className="h-4 w-4" />,
+  ShieldCheck: <ShieldCheck className="h-4 w-4" />,
+  ShoppingBag: <ShoppingBag className="h-4 w-4" />,
+  Sliders: <Sliders className="h-4 w-4" />,
+  Target: <Target className="h-4 w-4" />,
+  ThumbsUp: <ThumbsUp className="h-4 w-4" />,
+  Timer: <Timer className="h-4 w-4" />,
+  Unlock: <Unlock className="h-4 w-4" />,
+  Video: <Video className="h-4 w-4" />,
+  Volume2: <Volume2 className="h-4 w-4" />,
+  Lightbulb: <Lightbulb className="h-4 w-4" />,
+  Activity: <Activity className="h-4 w-4" />,
+  Palette: <Palette className="h-4 w-4" />,
+  LayoutGrid: <LayoutGrid className="h-4 w-4" />,
+}
+
+// ─── Accent color system ─────────────────────────────────────────────
+
+const ACCENTS: Record<string, { bg: string; icon: string; border: string; shadow: string }> = {
+  pink:    { bg: 'bg-pink-50 dark:bg-pink-950/30',   icon: 'bg-gradient-to-br from-pink-400 to-rose-500 text-white', border: 'border-pink-200/50 dark:border-pink-800/30', shadow: 'shadow-pink-500/10' },
+  purple:  { bg: 'bg-purple-50 dark:bg-purple-950/30', icon: 'bg-gradient-to-br from-purple-400 to-violet-500 text-white', border: 'border-purple-200/50 dark:border-purple-800/30', shadow: 'shadow-purple-500/10' },
+  blue:    { bg: 'bg-blue-50 dark:bg-blue-950/30',   icon: 'bg-gradient-to-br from-blue-400 to-cyan-500 text-white', border: 'border-blue-200/50 dark:border-blue-800/30', shadow: 'shadow-blue-500/10' },
+  green:   { bg: 'bg-emerald-50 dark:bg-emerald-950/30', icon: 'bg-gradient-to-br from-emerald-400 to-green-500 text-white', border: 'border-emerald-200/50 dark:border-emerald-800/30', shadow: 'shadow-emerald-500/10' },
+  amber:   { bg: 'bg-amber-50 dark:bg-amber-950/30',  icon: 'bg-gradient-to-br from-amber-400 to-orange-500 text-white', border: 'border-amber-200/50 dark:border-amber-800/30', shadow: 'shadow-amber-500/10' },
+  red:     { bg: 'bg-red-50 dark:bg-red-950/30',     icon: 'bg-gradient-to-br from-red-400 to-rose-500 text-white', border: 'border-red-200/50 dark:border-red-800/30', shadow: 'shadow-red-500/10' },
+  slate:   { bg: 'bg-slate-50 dark:bg-slate-900/30', icon: 'bg-gradient-to-br from-slate-400 to-gray-500 text-white', border: 'border-slate-200/50 dark:border-slate-700/30', shadow: 'shadow-slate-500/10' },
+  orange:  { bg: 'bg-orange-50 dark:bg-orange-950/30', icon: 'bg-gradient-to-br from-orange-400 to-amber-500 text-white', border: 'border-orange-200/50 dark:border-orange-800/30', shadow: 'shadow-orange-500/10' },
+  cyan:    { bg: 'bg-cyan-50 dark:bg-cyan-950/30',   icon: 'bg-gradient-to-br from-cyan-400 to-teal-500 text-white', border: 'border-cyan-200/50 dark:border-cyan-800/30', shadow: 'shadow-cyan-500/10' },
+  indigo:  { bg: 'bg-indigo-50 dark:bg-indigo-950/30', icon: 'bg-gradient-to-br from-indigo-400 to-purple-500 text-white', border: 'border-indigo-200/50 dark:border-indigo-800/30', shadow: 'shadow-indigo-500/10' },
+}
+
+// ─── Data: All features organized by category ─────────────────────────
+// PRIMARY categories are always visible. SECONDARY categories are collapsed by default.
+// Adding a feature = one line. No JSX changes needed.
+
+function getCategories(isModerator: boolean): FeatureCategory[] {
+  return [
+    // ═══ PRIMARY: Highest-value features ═══
+    {
+      id: 'discover',
+      label: 'Discover & Match',
+      icon: I.Heart,
+      description: 'Find people and build connections',
+      items: [
+        { href: '/discover', title: 'Discover', subtitle: 'Browse people near you', icon: I.Compass, accent: 'purple', tip: 'Swipe through AI-powered recommendations based on your compatibility profile and proximity.' },
+        { href: '/matches', title: 'Matches', subtitle: 'Your mutual connections', icon: I.Heart, accent: 'pink', tip: 'People who liked you back. Start a conversation or plan a date.' },
+        { href: '/nearby', title: 'Nearby Radar', subtitle: 'Who\'s around right now', icon: I.MapPin, accent: 'green', tip: 'Real-time proximity feed showing active users in your area (fuzzy location — never exact).' },
+        { href: '/who-likes-you', title: 'Admirers', subtitle: 'See who likes you', icon: I.Eye, accent: 'amber', tip: 'Unlock with Premium to see everyone who has liked your profile before you match.' },
+        { href: '/recommendations', title: 'For You', subtitle: 'AI-curated picks', icon: I.Sparkles, accent: 'purple', tip: 'Personalized daily recommendations based on your behavior, not just swipes.' },
+        { href: '/profile-views', title: 'Profile Views', subtitle: 'Who checked you out', icon: I.BarChart3, accent: 'blue', tip: 'See who viewed your profile and how often. Great for gauging your visibility.' },
+        { href: '/matching', title: 'Compatibility', subtitle: '95 value questions', icon: I.Target, accent: 'indigo', tip: 'Answer our personality questionnaire to improve match quality. More questions = better matches.' },
+        { href: '/search', title: 'Search', subtitle: 'Find specific people', icon: I.Search, accent: 'slate', tip: 'Search by name, interests, location, or hashtags.' },
+        { href: '/matching/nfc', title: 'NFC Tap', subtitle: 'Tap phones to connect', icon: I.Zap, accent: 'cyan', secondary: true, tip: 'Hold your phone near someone\'s to instantly exchange profiles. Great for events.' },
+      ],
+    },
+    {
+      id: 'chat',
+      label: 'Chat & Social',
+      icon: I.MessageSquare,
+      description: 'Conversations, friends, and community',
+      items: [
+        { href: '/messages', title: 'Messages', subtitle: 'Private conversations', icon: I.MessageSquare, accent: 'blue', tip: 'End-to-end encrypted direct messages. Photos unlock progressively as trust builds.' },
+        { href: '/friends', title: 'Friends', subtitle: 'Your inner circle', icon: I.UserPlus, accent: 'green', tip: 'Manage your friend list. Friends see more of your profile than strangers.' },
+        { href: '/groups', title: 'Groups', subtitle: 'Interest communities', icon: I.Users, accent: 'purple', tip: 'Join or create groups around shared interests. Group matching helps you find your people.' },
+        { href: '/topics', title: 'Topics', subtitle: 'Discussion threads', icon: I.Hash, accent: 'slate', tip: 'Topic-based discussion boards. Follow topics to see relevant conversations in your feed.' },
+        { href: '/chatrooms', title: 'Chatrooms', subtitle: 'Public group chats', icon: I.Radio, accent: 'pink', tip: 'Open group conversations on any topic. Drop in, chat, and meet new people.' },
+        { href: '/activity', title: 'Activity', subtitle: 'Recent interactions', icon: I.Activity, accent: 'blue', tip: 'A timeline of likes, matches, comments, and other interactions with your profile.' },
+        { href: '/bulletin-boards', title: 'Bulletins', subtitle: 'Community board', icon: I.Newspaper, accent: 'slate', secondary: true, tip: 'Post public announcements, questions, or events for the community.' },
+        { href: '/spaces', title: 'Live Spaces', subtitle: 'Ephemeral gatherings', icon: I.Headphones, accent: 'purple', secondary: true, tip: 'Temporary audio rooms that disappear after the event ends.' },
+      ],
+    },
+    {
+      id: 'local',
+      label: 'Local & Events',
+      icon: I.MapPin,
+      description: 'What\'s happening around you',
+      items: [
+        { href: '/events', title: 'Events', subtitle: 'Meetups & gatherings', icon: I.Calendar, accent: 'purple', tip: 'Local events, mixers, and meetups. RSVP and see who else is going.' },
+        { href: '/local-pulse', title: 'Local Pulse', subtitle: 'Area vibes & activity', icon: I.Radio, accent: 'green', tip: 'Real-time sentiment and activity feed for your neighborhood. See what people are talking about.' },
+        { href: '/places', title: 'Places', subtitle: 'Venues & hangouts', icon: I.Coffee, accent: 'orange', tip: 'Discover bars, cafés, and hangouts popular with the fwber community.' },
+        { href: '/deals', title: 'Deals', subtitle: 'Local merchant offers', icon: I.ShoppingBag, accent: 'amber', tip: 'Exclusive discounts and perks from partner businesses near you.' },
+        { href: '/date-ideas', title: 'Date Ideas', subtitle: 'Outing inspiration', icon: I.Lightbulb, accent: 'pink', tip: 'Curated date ideas based on your interests, location, and budget.' },
+        { href: '/date-planner', title: 'Date Planner', subtitle: 'Plan your outing', icon: I.Calendar, accent: 'pink', secondary: true, tip: 'Build a complete date itinerary with reservations, timing, and backup plans.' },
+        { href: '/conference-pulse', title: 'Conference', subtitle: 'Event channels', icon: I.Radio, accent: 'blue', secondary: true, tip: 'Real-time channels for conventions, conferences, and large events.' },
+        { href: '/proximity-chatrooms', title: 'Proximity Chat', subtitle: 'Geo-fenced chat', icon: I.MapPin, accent: 'green', secondary: true, tip: 'Chat rooms tied to physical locations. Only people nearby can join.' },
+      ],
+    },
+
+    // ═══ SECONDARY: Important but not daily-use ═══
+    {
+      id: 'wingman',
+      label: 'AI Wingman',
+      icon: I.Wand2,
+      description: '12 AI coaching tools to level up your game',
+      collapsed: true,
+      items: [
+        { href: '/studio', title: 'Studio', subtitle: 'All AI tools hub', icon: I.Wand2, accent: 'purple', tip: 'Central hub for all 12 AI coaching and creative tools.' },
+        { href: '/wingman/roast', title: 'Profile Roast', subtitle: 'Constructive critique', icon: I.Flame, accent: 'red', tip: 'Get honest feedback on your profile. The AI tells you what works and what doesn\'t.' },
+        { href: '/wingman/ice-breaker', title: 'Ice Breakers', subtitle: 'Opening lines', icon: I.Sparkles, accent: 'blue', tip: 'AI-generated conversation starters tailored to each match\'s profile.' },
+        { href: '/wingman/draft-analysis', title: 'Draft Analyzer', subtitle: 'Pre-flight check', icon: I.PenTool, accent: 'indigo', tip: 'Analyze your message before sending. Catch red flags and improve tone.' },
+        { href: '/wingman/vibe-check', title: 'Vibe Check', subtitle: 'Tone scanner', icon: I.Activity, accent: 'green', tip: 'Scan a conversation to see the emotional tone and get suggestions.' },
+        { href: '/wingman/vibe', title: 'Room Vibe', subtitle: 'Read the room', icon: I.Eye, accent: 'cyan', tip: 'Analyze group chat dynamics to find the best time to jump in.' },
+        { href: '/wingman/compatibility', title: 'Deep Dive', subtitle: 'Match analysis', icon: I.Target, accent: 'indigo', tip: 'Deep compatibility analysis explaining exactly why you match.' },
+        { href: '/wingman/cosmic', title: 'Cosmic', subtitle: 'Astro chemistry', icon: I.Star, accent: 'purple', secondary: true, tip: 'Astrological compatibility analysis. Fun and surprisingly accurate.' },
+        { href: '/wingman/fortune', title: 'Fortune', subtitle: 'Love predictions', icon: I.Sparkles, accent: 'pink', secondary: true, tip: 'Playful fortune-telling for your love life. Entertainment, not science.' },
+        { href: '/wingman/nemesis', title: 'Nemesis', subtitle: 'Brutal honesty', icon: I.Flame, accent: 'red', secondary: true, tip: 'The tough-love mode. Get the unfiltered truth about your profile.' },
+        { href: '/wingman/date-ideas', title: 'Date Architect', subtitle: 'AI date planning', icon: I.Calendar, accent: 'purple', secondary: true, tip: 'AI-planned dates customized to both people\'s interests and your city.' },
+        { href: '/ice-breakers', title: 'Opener Bank', subtitle: 'Community openers', icon: I.Lightbulb, accent: 'blue', secondary: true, tip: 'Community-curated conversation starters ranked by effectiveness.' },
+        { href: '/content-generation', title: 'Content Gen', subtitle: 'AI writing', icon: I.PenTool, accent: 'indigo', secondary: true, tip: 'AI-powered bio writing, message drafting, and profile optimization.' },
+      ],
+    },
+    {
+      id: 'economy',
+      label: 'Tokens & Premium',
+      icon: I.Wallet,
+      description: 'Wallet, premium, boosts, and rewards',
+      collapsed: true,
+      items: [
+        { href: '/wallet', title: 'Wallet', subtitle: 'FWB tokens & Solana', icon: I.Wallet, accent: 'green', tip: 'Manage your FWB token balance. Bridge to Solana for real-world value.' },
+        { href: '/premium', title: 'Premium', subtitle: 'Upgrade your tier', icon: I.Crown, accent: 'amber', tip: 'Unlock unlimited likes, see who liked you, advanced filters, and more.' },
+        { href: '/boosts', title: 'Boosts', subtitle: 'Profile spotlight', icon: I.Rocket, accent: 'orange', tip: 'Put your profile at the top of the stack for 30 minutes. 10x more visibility.' },
+        { href: '/gifts', title: 'Gifts', subtitle: 'Send virtual gifts', icon: I.Gift, accent: 'pink', tip: 'Send tokens, virtual gifts, and real-world perks to people you like.' },
+        { href: '/referrals', title: 'Refer & Earn', subtitle: 'Invite friends', icon: I.Share2, accent: 'green', tip: 'Share your referral link. Both of you earn tokens when they sign up.' },
+        { href: '/unlocks', title: 'Unlocks', subtitle: 'Perks & features', icon: I.Unlock, accent: 'amber', secondary: true, tip: 'Track what you\'ve unlocked with tokens and viral sharing.' },
+        { href: '/leaderboard', title: 'Leaderboard', subtitle: 'Top members', icon: I.Trophy, accent: 'amber', secondary: true, tip: 'Community rankings by tokens, activity, and reputation.' },
+        { href: '/share-unlock', title: 'Share Streaks', subtitle: 'Viral rewards', icon: I.Share2, accent: 'purple', secondary: true, tip: 'Share to unlock exclusive features. Streak sharing gives bigger rewards.' },
+      ],
+    },
+    {
+      id: 'profile',
+      label: 'Profile & Identity',
+      icon: I.User,
+      description: 'Your presence, trust, and verification',
+      collapsed: true,
+      items: [
+        { href: '/profile', title: 'My Profile', subtitle: 'View your page', icon: I.User, accent: 'blue', tip: 'Preview how others see your profile. Make sure it\'s looking its best.' },
+        { href: '/profile/edit', title: 'Edit Profile', subtitle: 'Update your info', icon: I.PenTool, accent: 'blue', tip: 'Update your bio, interests, photos, and preferences.' },
+        { href: '/photos', title: 'Photos & Avatars', subtitle: 'Gallery & AI studio', icon: I.Camera, accent: 'pink', tip: 'Manage photos, generate AI avatars, and control who sees what.' },
+        { href: '/identity', title: 'Identity Hub', subtitle: 'Zero-knowledge proofs', icon: I.Fingerprint, accent: 'indigo', tip: 'Prove you\'re real without revealing who you are. Anti-catfish protection.' },
+        { href: '/reputation', title: 'Reputation', subtitle: 'Trust score', icon: I.Award, accent: 'amber', tip: 'Your trust score based on vouches, verification, and community behavior.' },
+        { href: '/vouch', title: 'Vouch', subtitle: 'Endorse friends', icon: I.ThumbsUp, accent: 'green', tip: 'Vouch for people you know. Builds trust for both of you.' },
+        { href: '/achievements', title: 'Achievements', subtitle: 'Badges & rewards', icon: I.Trophy, accent: 'amber', secondary: true, tip: 'Complete challenges to earn badges and token rewards.' },
+        { href: '/scrapbook', title: 'Scrapbook', subtitle: 'Saved memories', icon: I.Bookmark, accent: 'pink', secondary: true, tip: 'Save and organize your favorite moments and conversations.' },
+        { href: '/journal', title: 'Field Notes', subtitle: 'Private journal', icon: I.ScrollText, accent: 'slate', secondary: true, tip: 'Private notes and reflections. Encrypted, only you can see them.' },
+      ],
+    },
+
+    // ═══ TERTIARY: Admin, settings, niche ═══
+    {
+      id: 'safety',
+      label: 'Safety & Settings',
+      icon: I.Shield,
+      description: 'Privacy, security, and platform controls',
+      collapsed: true,
+      items: [
+        { href: '/safety', title: 'Safety Center', subtitle: 'Tools & resources', icon: I.Shield, accent: 'red', tip: 'Safe Walk, emergency contacts, blocking, and reporting tools.' },
+        { href: '/settings', title: 'All Settings', subtitle: 'Platform config', icon: I.Sliders, accent: 'slate', tip: 'Master settings hub — notification prefs, privacy, security, account, and more.' },
+        { href: '/settings/privacy', title: 'Privacy', subtitle: 'Stealth & visibility', icon: I.Lock, accent: 'red', tip: 'Control who sees your profile, location precision, and online status.' },
+        { href: '/settings/security', title: 'Security', subtitle: '2FA & decoy mode', icon: I.ShieldCheck, accent: 'red', tip: 'Two-factor auth, E2EE keys, decoy mode for emergencies, and login alerts.' },
+        { href: '/settings/blocked', title: 'Blocked Users', subtitle: 'Your blacklist', icon: I.FileWarning, accent: 'red', secondary: true, tip: 'Manage your block list. Blocked users can\'t see or contact you.' },
+        { href: '/settings/vault', title: 'Vault', subtitle: 'Encrypted storage', icon: I.Lock, accent: 'indigo', secondary: true, tip: 'Zero-knowledge encrypted file storage. Even we can\'t see what\'s inside.' },
+        { href: '/settings/hardware', title: 'BLE Token', subtitle: 'Wearable safety key', icon: I.Key, accent: 'cyan', secondary: true, tip: 'Pair a Bluetooth safety wearable for emergency alerts and quick auth.' },
+        { href: '/reports', title: 'Safety Reports', subtitle: 'Incident status', icon: I.FileWarning, accent: 'red', secondary: true, tip: 'Track the status of reports you\'ve submitted.' },
+      ],
+    },
+    {
+      id: 'commerce',
+      label: 'Merchant & Commerce',
+      icon: I.Store,
+      description: 'Marketplace, storefronts, and business tools',
+      collapsed: true,
+      items: [
+        { href: '/marketplace', title: 'Marketplace', subtitle: 'Browse products', icon: I.ShoppingBag, accent: 'orange', tip: 'Local products, perks, and experiences from partner merchants.' },
+        { href: '/merchant/dashboard', title: 'Merchant Hub', subtitle: 'Storefront admin', icon: I.Store, accent: 'orange', tip: 'Manage your business profile, inventory, promotions, and analytics.' },
+        { href: '/merchant/register', title: 'Become a Merchant', subtitle: 'List your business', icon: I.Plug, accent: 'green', secondary: true, tip: 'Register your business to offer deals and perks to fwber members.' },
+        { href: '/merchant/promotions', title: 'Promotions', subtitle: 'Launch campaigns', icon: I.Flame, accent: 'amber', secondary: true, tip: 'Create targeted promotions based on neighborhood sentiment and crowd analytics.' },
+        { href: '/merchant/vibe', title: 'Vibe Intel', subtitle: 'Crowd analytics', icon: I.BarChart3, accent: 'purple', secondary: true, tip: 'Real-time sentiment analysis of the crowd around your business.' },
+        { href: '/commerce', title: 'Commerce Hub', subtitle: 'Business overview', icon: I.Package, accent: 'orange', secondary: true, tip: 'Overview of all business and commerce features.' },
+      ],
+    },
+    {
+      id: 'governance',
+      label: 'Community & Admin',
+      icon: I.Gavel,
+      description: 'Moderation, federation, and platform governance',
+      collapsed: true,
+      items: [
+        ...(isModerator ? [
+          { href: '/moderation', title: 'Moderation', subtitle: 'Report queue', icon: I.Gavel, accent: 'red', tip: 'Review flagged content and user reports.' },
+          { href: '/admin/monitoring', title: 'System Monitor', subtitle: 'Health telemetry', icon: I.Activity, accent: 'purple', tip: 'Real-time system health, autonomous actions, and performance metrics.' },
+          { href: '/admin/dashboard', title: 'Admin Dashboard', subtitle: 'Platform overview', icon: I.BarChart3, accent: 'purple', tip: 'Administrative overview — users, content, and system configuration.' },
+        ] : []),
+        { href: '/federation', title: 'Federation', subtitle: 'ActivityPub / Fediverse', icon: I.Globe, accent: 'blue', tip: 'Connect with Mastodon, Pleroma, and other Fediverse platforms.' },
+        { href: '/council', title: 'Council', subtitle: 'Proposals & appeals', icon: I.Gavel, accent: 'slate', secondary: true, tip: 'Community governance — vote on proposals and appeal moderation decisions.' },
+        { href: '/operations', title: 'Operations', subtitle: 'Platform ops', icon: I.Sliders, accent: 'slate', secondary: true, tip: 'Internal platform operations and maintenance tools.' },
+        { href: '/analytics', title: 'Analytics', subtitle: 'Your performance', icon: I.BarChart3, accent: 'blue', secondary: true, tip: 'Personal analytics — profile views, match rate, and engagement trends.' },
+        { href: '/feedback', title: 'Feedback', subtitle: 'Tell us anything', icon: I.Lightbulb, accent: 'slate', secondary: true, tip: 'Direct line to the development team. Feature requests, bugs, and ideas.' },
+      ],
+    },
+    {
+      id: 'misc',
+      label: 'More Tools',
+      icon: I.LayoutGrid,
+      description: 'Additional features and utilities',
+      collapsed: true,
+      items: [
+        { href: '/video', title: 'Video Calls', subtitle: 'Encrypted WebRTC', icon: I.Video, accent: 'blue', tip: 'End-to-end encrypted video calls with your matches.' },
+        { href: '/burner', title: 'Burner Links', subtitle: 'Disposable sharing', icon: I.QrCode, accent: 'red', tip: 'Create temporary QR codes and links that expire automatically.' },
+        { href: '/proximity', title: 'Proximity Alerts', subtitle: 'Close encounters', icon: I.Navigation, accent: 'green', secondary: true, tip: 'Get notified when someone you\'ve liked is nearby (mutual opt-in only).' },
+        { href: '/tier-demo', title: 'Tier Demo', subtitle: 'Relationship tiers', icon: I.Layers, accent: 'purple', secondary: true, tip: 'Interactive demo of the relationship tier system — Stranger → Friend → Confidant.' },
+        { href: '/integrations', title: 'Connected Apps', subtitle: 'OAuth & contacts', icon: I.Plug, accent: 'slate', secondary: true, tip: 'Link external accounts and sync contacts to find friends.' },
+        { href: '/help', title: 'Help Center', subtitle: 'Guides & FAQs', icon: I.FileText, accent: 'slate', secondary: true, tip: 'User manual, FAQs, and how-to guides.' },
+        { href: '/support', title: 'Support', subtitle: 'Legal & policies', icon: I.ShieldCheck, accent: 'slate', secondary: true, tip: 'Terms of service, privacy policy, and contact information.' },
+      ],
+    },
+  ]
+}
+
+// ─── Main Component ───────────────────────────────────────────────────
 
 export default function DashboardPage() {
   const { user, token, isAuthenticated } = useAuth()
   const [isStreakModalOpen, setIsStreakModalOpen] = useState(false)
-  const [ecosystemQuery, setEcosystemQuery] = useState('')
-  const [showSubpages, setShowSubpages] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState('all')
+  const [showAll, setShowAll] = useState(false)
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set())
+
+  const isModerator = (user as any)?.is_moderator
 
   const { data: stats, isLoading: statsLoading } = useQuery({
     queryKey: ['dashboard-stats'],
@@ -115,23 +382,40 @@ export default function DashboardPage() {
     queryFn: async () => {
       try {
         const data = await api.get<DashboardStats>('/dashboard/stats')
-        if (data?.streak_just_updated) {
-          setIsStreakModalOpen(true)
-        }
+        if (data?.streak_just_updated) setIsStreakModalOpen(true)
         return data || null
-      } catch (error) {
-        console.error('Dashboard stats fetch failed:', error)
-        return null
-      }
+      } catch { return null }
     },
   })
+
+  const categories = useMemo(() => getCategories(isModerator), [isModerator])
+
+  const filteredCategories = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim()
+    return categories.map(cat => ({
+      ...cat,
+      items: cat.items.filter(item => {
+        if (activeCategory !== 'all' && cat.id !== activeCategory) return false
+        if (q && !item.title.toLowerCase().includes(q) && !item.subtitle.toLowerCase().includes(q)) return false
+        return true
+      }),
+    })).filter(cat => cat.items.length > 0)
+  }, [categories, searchQuery, activeCategory])
+
+  const toggleCategory = useCallback((id: string) => {
+    setExpandedCategories(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }, [])
 
   const dailyStreak = stats?.current_streak || 0
 
   return (
     <ProtectedRoute>
-      <TooltipProvider delayDuration={200}>
-        <div className="min-h-screen bg-muted dark:bg-background">
+      <div className="min-h-screen bg-muted/50 dark:bg-background">
         <AppHeader />
         <DailyStreakModal
           isOpen={isStreakModalOpen}
@@ -139,1758 +423,207 @@ export default function DashboardPage() {
           onClose={() => setIsStreakModalOpen(false)}
         />
 
-        <main className="mx-auto max-w-7xl py-6 sm:px-6 lg:px-8">
-          <div className="px-4 py-6 sm:px-0">
-            {/* ── Greeting ── */}
-            <div className="mb-6">
-              <h2 className="text-2xl font-bold text-foreground dark:text-foreground">
-                Hey, {(user as any)?.display_name || (user as any)?.name || 'there'} 👋
-              </h2>
-              <p className="mt-1 text-muted-foreground dark:text-muted-foreground">
-                Your matches, messages, and everything else — one glance.
-              </p>
+        <main className="mx-auto max-w-7xl py-6 px-4 sm:px-6 lg:px-8">
+          {/* ── Greeting ── */}
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-foreground">
+              Hey, {(user as any)?.display_name || (user as any)?.name || 'there'} 👋
+            </h2>
+            <p className="mt-1 text-muted-foreground">
+              Everything you need — organized by what matters most.
+            </p>
+          </div>
+
+          {/* ── Key Metrics ── */}
+          {statsLoading ? (
+            <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="animate-pulse rounded-2xl bg-muted h-24" />
+              ))}
+            </div>
+          ) : (
+            <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+              <MetricCard href="/matches" icon={<Heart className="h-5 w-5" />} value={stats?.total_matches || 0} label="Matches" detail={`${stats?.pending_matches || 0} pending`} accent="pink" tip="People who mutually liked you. Click to see your match list." />
+              <MetricCard href="/messages" icon={<MessageSquare className="h-5 w-5" />} value={stats?.conversations || 0} label="Chats" detail={`${stats?.response_rate || 0}% response`} accent="blue" tip="Active conversations. Your response rate affects your visibility." />
+              <MetricCard href="/profile-views" icon={<Eye className="h-5 w-5" />} value={stats?.profile_views || 0} label="Views" detail={`${stats?.today_views || 0} today`} accent="green" tip="Total profile views. More views = more potential matches." />
+              <MetricCard href="/matching" icon={<TrendingUp className="h-5 w-5" />} value={`${stats?.match_score_avg || 0}%`} label="Compatibility" detail="avg score" accent="purple" tip="Your average compatibility score across all matches. Higher = better connections." />
+              <MetricCard href="/daily-checkin" icon={<Flame className="h-5 w-5" />} value={dailyStreak} label="Streak" detail={dailyStreak > 0 ? 'days active' : 'Start today!'} accent="orange" tip="Daily check-in streak. Longer streaks = bonus tokens and better visibility." />
+            </div>
+          )}
+
+          {/* ── Activity + Sidebar ── */}
+          <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <div className="space-y-6 lg:col-span-2">
+              <QuestBoard />
+              <DailyCheckinWidget />
+              <ActivityFeed maxItems={5} showRefresh />
+            </div>
+            <div className="space-y-4">
+              <ProfileCompletenessWidget />
+              <AchievementsList />
+            </div>
+          </div>
+
+          {/* ── Feature Browser ── */}
+          <div className="mb-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h3 className="text-lg font-bold text-foreground">
+                Explore <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">fwber</span>
+              </h3>
+              <div className="flex items-center gap-2">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    type="text"
+                    placeholder="Search features..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="h-9 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500 sm:w-56"
+                  />
+                </div>
+              </div>
             </div>
 
-            {/* ── Key Metrics Row ── */}
-            {statsLoading ? (
-              <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-5">
-                {[...Array(5)].map((_, i) => (
-                  <div
-                    key={i}
-                    className="animate-pulse rounded-xl border border-border bg-card p-5 dark:border-border dark:bg-card"
+            {/* Category Filter Pills */}
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              <button
+                onClick={() => setActiveCategory('all')}
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-all ${
+                  activeCategory === 'all'
+                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-sm'
+                    : 'bg-card text-muted-foreground border border-border hover:border-purple-300'
+                }`}
+              >
+                All
+              </button>
+              {categories.map(cat => (
+                <button
+                  key={cat.id}
+                  onClick={() => setActiveCategory(activeCategory === cat.id ? 'all' : cat.id)}
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition-all ${
+                    activeCategory === cat.id
+                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-sm'
+                      : 'bg-card text-muted-foreground border border-border hover:border-purple-300'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* ── Feature Categories ── */}
+          <div className="space-y-4">
+            {filteredCategories.map(cat => {
+              const isExpanded = expandedCategories.has(cat.id) || searchQuery.length > 0 || activeCategory !== 'all'
+              const visibleItems = isExpanded ? cat.items : cat.items.filter(i => !i.secondary)
+              const hiddenCount = cat.items.length - visibleItems.length
+
+              return (
+                <div key={cat.id} className="rounded-2xl border border-border bg-card overflow-hidden">
+                  {/* Category Header */}
+                  <button
+                    onClick={() => toggleCategory(cat.id)}
+                    className="flex w-full items-center gap-3 px-5 py-4 text-left transition-colors hover:bg-muted/50"
                   >
-                    <div className="mb-3 h-4 w-2/3 rounded bg-muted dark:dark:bg-muted" />
-                    <div className="h-7 w-1/2 rounded bg-muted dark:dark:bg-muted" />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-5">
-                <MetricCard
-                  icon={<Heart className="h-5 w-5" />}
-                  label="Matches"
-                  value={stats?.total_matches || 0}
-                  detail={`${stats?.pending_matches || 0} pending`}
-                  accent="pink"
-                  href="/matches"
-                  tooltip="Total mutual and pending matches. Click to review mutual likes and incoming requests."
-                />
-                <MetricCard
-                  icon={<MessageSquare className="h-5 w-5" />}
-                  label="Chats"
-                  value={stats?.conversations || 0}
-                  detail={`${stats?.response_rate || 0}% response`}
-                  accent="blue"
-                  href="/messages"
-                  tooltip="Active 1-on-1 private conversations across accepted matches, accepted friends, and direct threads (excludes public chatrooms and blocked users)."
-                />
-                <MetricCard
-                  icon={<Eye className="h-5 w-5" />}
-                  label="Views"
-                  value={stats?.profile_views || 0}
-                  detail={`${stats?.today_views || 0} today`}
-                  accent="green"
-                  href="/profile-views"
-                  tooltip="Members who visited your public profile card, including today's UTC visitor count."
-                />
-                <MetricCard
-                  icon={<TrendingUp className="h-5 w-5" />}
-                  label="Compatibility"
-                  value={`${stats?.match_score_avg || 0}%`}
-                  detail={(stats?.total_matches || 0) > 0 ? 'avg match score' : 'Answer questions to match'}
-                  accent="purple"
-                  href="/matching"
-                  tooltip="Average algorithmic compatibility across your matches (0% until your first match is established)."
-                />
-                <MetricCard
-                  icon={<Flame className="h-5 w-5" />}
-                  label="Streak"
-                  value={dailyStreak}
-                  detail={dailyStreak > 0 ? 'days active' : 'Start today!'}
-                  accent="orange"
-                  href="/daily-checkin"
-                  tooltip="Consecutive daily check-in streak — check in daily to earn bonus FWB tokens and badges."
-                />
-              </div>
-            )}
-
-            {/* ── Main Grid: Activity + Sidebar ── */}
-            <div className="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
-              {/* Left: Quests + Activity Feed */}
-              <div className="space-y-8 lg:col-span-2">
-                <QuestBoard />
-
-                <ActivityFeed maxItems={6} showRefresh />
-
-                {/* Quick Actions */}
-                <div className="rounded-xl border border-border bg-card p-5 dark:border-border dark:bg-card">
-                  <div className="mb-3 flex items-center justify-between">
-                    <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">
-                      Quick Actions
-                    </h3>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <button type="button" aria-label="About Quick Actions" className="text-muted-foreground hover:text-foreground">
-                          <Info className="h-3.5 w-3.5" />
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent>Core daily workflows to boost match quality and reply rates</TooltipContent>
-                    </Tooltip>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-                    <QuickAction
-                      href="/settings/matching"
-                      label="Answer Questions"
-                      icon={<Heart className="h-4 w-4" />}
-                      tooltip="Complete compatibility questions to unlock high-accuracy match scores"
-                    />
-                    <QuickAction
-                      href="/recommendations"
-                      label="Discover"
-                      icon={<Compass className="h-4 w-4" />}
-                      tooltip="Browse nearby profiles matched to your preferences and scene tags"
-                    />
-                    <QuickAction
-                      href="/messages"
-                      label="Messages"
-                      icon={<MessageSquare className="h-4 w-4" />}
-                      tooltip="Open private real-time chats with mutual matches and accepted friends"
-                    />
-                    <QuickAction
-                      href="/profile/edit"
-                      label="Edit Profile"
-                      icon={<User className="h-4 w-4" />}
-                      accent="green"
-                      tooltip="Update your bio, interests, lifestyle attributes, and privacy settings"
-                    />
-                    <QuickAction
-                      href="/premium"
-                      label="Go Premium"
-                      icon={<Crown className="h-4 w-4" />}
-                      accent="amber"
-                      tooltip="View membership perks, unlimited likes, and Admirers visibility"
-                    />
-                    <QuickAction
-                      href="/wingman"
-                      label="AI Wingman"
-                      icon={<Sparkles className="h-4 w-4" />}
-                      accent="purple"
-                      tooltip="Open the unified AI Coaching & Arcade Hub for bios, openers, and vibe checks"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Sidebar */}
-              <div className="space-y-4">
-                <DailyCheckinWidget />
-                <ProfileCompletenessWidget />
-
-                {/* Achievements (gamification): was built but never mounted */}
-                <div className="rounded-xl border border-border bg-card p-5 dark:border-border dark:bg-card">
-                  <div className="mb-3 flex items-center justify-between">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500/10 to-pink-500/10 text-purple-600 dark:text-purple-400">
+                      {cat.icon}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-semibold text-foreground">{cat.label}</h4>
+                      <p className="text-xs text-muted-foreground">{cat.description}</p>
+                    </div>
                     <div className="flex items-center gap-2">
-                      <Trophy className="h-4 w-4 text-amber-500" />
-                      <span className="text-sm font-medium text-foreground dark:text-foreground">
-                        Achievements
-                      </span>
+                      <span className="text-xs text-muted-foreground">{cat.items.length} features</span>
+                      <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                     </div>
-                    <Link href="/achievements" className="text-xs text-blue-600 hover:underline">
-                      View all
-                    </Link>
-                  </div>
-                  <AchievementsList limit={5} />
-                </div>
+                  </button>
 
-                {/* Streak & Account Card (Unified Live Socket Status) */}
-                <div className="rounded-xl border border-border bg-card p-5 dark:border-border dark:bg-card">
-                  <div className="mb-3 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm font-medium text-foreground dark:text-foreground">
-                        Account &amp; Live Status
-                      </span>
-                    </div>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span className="cursor-help text-xs text-muted-foreground dark:text-muted-foreground">
-                          {stats?.days_active || 1}d member
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent>Days since your fwber account was created</TooltipContent>
-                    </Tooltip>
-                  </div>
-                  <div className="space-y-2.5 text-sm">
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground dark:text-muted-foreground">Last active</span>
-                      <span className="font-medium text-foreground dark:text-foreground">
-                        {stats?.last_login
-                          ? new Date(stats.last_login).toLocaleDateString()
-                          : 'Today'}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1 text-muted-foreground dark:text-muted-foreground">
-                        Realtime Socket
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <button type="button" aria-label="Realtime socket info" className="text-muted-foreground hover:text-foreground">
-                              <Info className="h-3 w-3" />
-                            </button>
-                          </TooltipTrigger>
-                          <TooltipContent className="max-w-xs">
-                            Live WebSocket presence &amp; instant messaging channel — unified with the header badge above.
-                          </TooltipContent>
-                        </Tooltip>
-                      </span>
-                      <ConnectionStatusBadge />
-                    </div>
-                    <div className="flex items-center justify-between pt-1 border-t border-border/60">
-                      <span className="text-muted-foreground dark:text-muted-foreground">FWB Balance</span>
-                      <Link href="/wallet" prefetch={false} className="font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
-                        {stats?.token_balance ?? 0} FWB
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Who Liked You CTA */}
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Link href="/premium/who-likes-you" prefetch={false} className="block">
-                      <div className="rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 p-5 transition hover:shadow-md dark:border-amber-800 dark:from-amber-900/20 dark:to-orange-900/20">
-                        <div className="mb-2 flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <Crown className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                            <span className="text-sm font-semibold text-amber-900 dark:text-amber-100">
-                              Who Liked You
-                            </span>
-                          </div>
-                          <Info className="h-3.5 w-3.5 text-amber-600/70 dark:text-amber-300/70" />
+                  {/* Feature Grid */}
+                  <AnimatePresence>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="grid grid-cols-2 gap-2 px-4 pb-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                          {visibleItems.map(item => (
+                            <FeatureTile key={item.href} item={item} />
+                          ))}
                         </div>
-                        <p className="text-xs text-amber-700 dark:text-amber-300">
-                          See members already interested in matching with you
-                        </p>
-                      </div>
-                    </Link>
-                  </TooltipTrigger>
-                  <TooltipContent>Reveal incoming likes immediately and match in a single tap</TooltipContent>
-                </Tooltip>
-              </div>
-            </div>
-
-            {/* ── Feature Navigation (Consolidated Hubs + Search & Filter Controls) ── */}
-            <DashboardFilterContext.Provider
-              value={{ query: ecosystemQuery, showSubpages, activeCategory }}
-            >
-              <div className="mb-6 rounded-2xl border border-border bg-card p-5 shadow-sm">
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                  <div>
-                    <h3 className="text-xl font-bold tracking-tight text-foreground">
-                      Explore FWBer Ecosystem
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                      Grouped by workflow. Sub-tools already inside parent hubs are condensed by default—toggle <span className="font-medium text-foreground">All Sub-Tools</span> or search anytime.
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <div className="relative min-w-[220px] flex-1 sm:flex-initial">
-                      <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                      <input
-                        type="search"
-                        value={ecosystemQuery}
-                        onChange={(e) => setEcosystemQuery(e.target.value)}
-                        placeholder="Filter hubs or sub-tools..."
-                        aria-label="Filter ecosystem features"
-                        className="w-full rounded-xl border border-border bg-background py-2 pl-9 pr-8 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-purple-500"
-                      />
-                      {ecosystemQuery && (
-                        <button
-                          type="button"
-                          aria-label="Clear search"
-                          onClick={() => setEcosystemQuery('')}
-                          className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground"
-                        >
-                          <X className="h-4 w-4" />
-                        </button>
-                      )}
-                    </div>
-
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <button
-                          type="button"
-                          onClick={() => setShowSubpages((prev) => !prev)}
-                          className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
-                            showSubpages
-                              ? 'border-purple-500 bg-purple-600 text-white'
-                              : 'border-border bg-background text-foreground hover:bg-muted'
-                          }`}
-                        >
-                          {showSubpages ? (
-                            <>
-                              <LayoutGrid className="h-3.5 w-3.5" />
-                              Showing All Sub-Tools
-                            </>
-                          ) : (
-                            <>
-                              <Layers className="h-3.5 w-3.5" />
-                              Consolidated Hubs
-                            </>
-                          )}
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent className="max-w-xs">
-                        {showSubpages
-                          ? 'Click to condense nested subpages back into their parent hubs for a cleaner dashboard.'
-                          : 'Click to expand every nested sub-tool (Wingman games, Gift subpages, Settings tabs, Merchant tools) directly onto the grid.'}
-                      </TooltipContent>
-                    </Tooltip>
-                  </div>
+                        {hiddenCount > 0 && !isExpanded && (
+                          <button
+                            onClick={() => toggleCategory(cat.id)}
+                            className="flex w-full items-center justify-center gap-1 border-t border-border py-2 text-xs text-muted-foreground hover:text-foreground"
+                          >
+                            Show {hiddenCount} more <ChevronDown className="h-3 w-3" />
+                          </button>
+                        )}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
-
-                {/* Category Filter Pills */}
-                <div className="mt-4 flex flex-wrap gap-1.5 pt-3 border-t border-border/60">
-                  {[
-                    ...ECOSYSTEM_CATEGORIES,
-                    ...((user as any)?.is_moderator ? [{ id: 'admin', label: 'Admin & Ops' }] : []),
-                  ].map((cat) => (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => setActiveCategory(cat.id)}
-                      className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                        activeCategory === cat.id
-                          ? 'bg-foreground text-background font-semibold'
-                          : 'bg-muted text-muted-foreground hover:text-foreground'
-                      }`}
-                    >
-                      {cat.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-            {/* Discover & Connect */}
-            <SectionBlock category="discover" icon={<Heart className="h-4 w-4" />} title="Discover & Connect" description="Find compatible singles, browse nearby scenes, and manage mutual connections.">
-              <FeatureTile
-                href="/recommendations"
-                title="Recommendations"
-                subtitle="Browse nearby people"
-                icon={<Compass className="h-5 w-5" />}
-                accent="purple"
-                tooltip="Browse personalized nearby recommendations matched by location and preferences."
-              />
-              <FeatureTile
-                href="/discover"
-                title="Discover Feed"
-                subtitle="Find new people"
-                icon={<Compass className="h-5 w-5" />}
-                accent="blue"
-                tooltip="Infinite discovery stream of verified profiles, fresh newcomers, and active singles."
-              />
-              <FeatureTile
-                href="/matches"
-                title="Matches"
-                subtitle="Your mutual likes"
-                icon={<Star className="h-5 w-5" />}
-                accent="amber"
-                tooltip="View your confirmed mutual matches and start conversations."
-              />
-              <FeatureTile
-                href="/matching"
-                title="Compatibility Hub"
-                subtitle="Algorithmic match center"
-                icon={<Heart className="h-5 w-5" />}
-                accent="pink"
-                tooltip="Explore deep compatibility scores, personality alignment, and curated match picks."
-              />
-              <FeatureTile
-                href="/who-likes-you"
-                title="Admirers"
-                subtitle="Who likes you"
-                icon={<Crown className="h-5 w-5" />}
-                accent="amber"
-                tooltip="See members who have liked your profile and want to connect."
-              />
-              <FeatureTile
-                href="/scenes"
-                title="Scenes & Vibe Hub"
-                subtitle="Community clusters"
-                icon={<Compass className="h-5 w-5" />}
-                accent="purple"
-                tooltip="Unified discovery layer grouping local scenes, vibe recommendations, and subcultures."
-              />
-              <FeatureTile
-                href="/connections"
-                title="Connections Hub"
-                subtitle="Social graph view"
-                icon={<Users className="h-5 w-5" />}
-                accent="blue"
-                tooltip="Unified directory of friends, followers, mutual likes, and active social ties."
-              />
-              <FeatureTile
-                href="/search"
-                title="Search"
-                subtitle="Find anyone"
-                icon={<Search className="h-5 w-5" />}
-                accent="slate"
-                tooltip="Search users across the network by name, handle, or shared interests."
-              />
-              <FeatureTile
-                href="/settings/matching"
-                title="Matching Preferences"
-                subtitle="95 personality questions"
-                icon={<Heart className="h-5 w-5" />}
-                accent="pink"
-                isSubpage
-                tooltip="Fine-tune compatibility answers, lifestyle criteria, and matching filters."
-              />
-              <FeatureTile
-                href="/matches/dashboard"
-                title="Match Analytics"
-                subtitle="Compatibility insights"
-                icon={<BarChart3 className="h-5 w-5" />}
-                accent="blue"
-                isSubpage
-                tooltip="Detailed analytics, acceptance ratios, and trends across your matches."
-              />
-              <FeatureTile
-                href="/groups/matching"
-                title="Group Matching"
-                subtitle="Match by interests"
-                icon={<Users className="h-5 w-5" />}
-                accent="purple"
-                isSubpage
-                tooltip="Discover groups and shared communities aligned with your personality profile."
-              />
-              <FeatureTile
-                href="/matching/nfc"
-                title="NFC Tap Exchange"
-                subtitle="Tap to connect"
-                icon={<Phone className="h-5 w-5" />}
-                accent="green"
-                isSubpage
-                tooltip="Instantly exchange contact cards and profiles using near-field physical tap."
-              />
-            </SectionBlock>
-
-            {/* Real-Time Chat & Social Spaces */}
-            <SectionBlock category="chat" icon={<MessageSquare className="h-4 w-4" />} title="Real-Time Chat & Social Spaces" description="Private DMs, friends, video calls, live voice stages, and community discussion spaces.">
-              <FeatureTile
-                href="/messages"
-                title="Messages"
-                subtitle="Private direct chats"
-                icon={<MessageSquare className="h-5 w-5" />}
-                accent="blue"
-                tooltip="Encrypted direct messaging with matches and friends, rich media, and instant notifications."
-              />
-              <FeatureTile
-                href="/friends"
-                title="Friends List"
-                subtitle="Your inner circle"
-                icon={<UserPlus className="h-5 w-5" />}
-                accent="green"
-                tooltip="Search members, manage friend requests, vouch for friends, and message directly."
-              />
-              <FeatureTile
-                href="/video"
-                title="Video Calling"
-                subtitle="Encrypted WebRTC calls"
-                icon={<Phone className="h-5 w-5" />}
-                accent="blue"
-                tooltip="High-definition encrypted one-on-one video dates and call history directly in the browser."
-              />
-              <FeatureTile
-                href="/chatrooms"
-                title="Chatrooms"
-                subtitle="Public group rooms"
-                icon={<MessageSquare className="h-5 w-5" />}
-                accent="blue"
-                tooltip="Join open topical chatrooms and community channels with live participants."
-              />
-              <FeatureTile
-                href="/audio-rooms"
-                title="Audio Rooms"
-                subtitle="Live voice spaces"
-                icon={<Radio className="h-5 w-5" />}
-                accent="purple"
-                tooltip="Drop into interactive real-time voice lounges and group audio stages."
-              />
-              <FeatureTile
-                href="/spaces"
-                title="Live Spaces"
-                subtitle="Ephemeral gatherings"
-                icon={<MessageSquare className="h-5 w-5" />}
-                accent="purple"
-                tooltip="Ephemeral group conversations, stage panels, and scheduled live spaces."
-              />
-              <FeatureTile
-                href="/groups"
-                title="Groups"
-                subtitle="Interest communities"
-                icon={<Users className="h-5 w-5" />}
-                accent="purple"
-                tooltip="Browse and participate in member-led groups and special interest guilds."
-              />
-              <FeatureTile
-                href="/topics"
-                title="Topics & Threads"
-                subtitle="Discussion boards"
-                icon={<MessageSquare className="h-5 w-5" />}
-                accent="slate"
-                tooltip="Participate in threaded discussions, open debates, and local topic threads."
-              />
-              <FeatureTile
-                href="/bulletin-boards"
-                title="Bulletins"
-                subtitle="Community corkboard"
-                icon={<ScrollText className="h-5 w-5" />}
-                accent="slate"
-                tooltip="Local community bulletin board for announcements, classifieds, and flyers."
-              />
-              <FeatureTile
-                href="/burner-links"
-                title="Burner Links Hub"
-                subtitle="Disposable share links"
-                icon={<Flame className="h-5 w-5" />}
-                accent="red"
-                tooltip="Create, monitor, and revoke self-destructing burner links and QR shares."
-              />
-              <FeatureTile
-                href="/burner"
-                title="Fast QR Burner"
-                subtitle="Quick ephemeral QR"
-                icon={<Lock className="h-5 w-5" />}
-                accent="red"
-                isSubpage
-                tooltip="Generate instant QR codes for disposable ephemeral sharing that expires on read."
-              />
-              <FeatureTile
-                href="/notifications"
-                title="Notifications"
-                subtitle="Alerts & updates"
-                icon={<Bell className="h-5 w-5" />}
-                accent="red"
-                tooltip="Real-time feed of match requests, message pings, and platform notifications."
-              />
-              <FeatureTile
-                href="/activity"
-                title="Activity Stream"
-                subtitle="Recent interactions"
-                icon={<Rocket className="h-5 w-5" />}
-                accent="blue"
-                isSubpage
-                tooltip="Comprehensive timeline of your recent unlocks, logins, reactions, and check-ins."
-              />
-            </SectionBlock>
-
-            {/* Local Pulse, Outings & Meetups */}
-            <SectionBlock category="local" icon={<MapPin className="h-4 w-4" />} title="Local Pulse, Outings & Meetups" description="Real-time neighborhood vibes, date venues, proximity radar, and event meetups.">
-              <FeatureTile
-                href="/local-pulse"
-                title="Local Pulse"
-                subtitle="Real-time area vibes"
-                icon={<MapPin className="h-5 w-5" />}
-                accent="green"
-                tooltip="Real-time geographic pulse with active check-ins, vibe ratings, and crowd density."
-              />
-              <FeatureTile
-                href="/plans"
-                title="Plans & Dates Hub"
-                subtitle="Organize outings"
-                icon={<Calendar className="h-5 w-5" />}
-                accent="purple"
-                tooltip="Centralized planner combining events, date invites, nearby suggestions, and bookings."
-              />
-              <FeatureTile
-                href="/events"
-                title="Events & Meetups"
-                subtitle="Local gatherings"
-                icon={<Calendar className="h-5 w-5" />}
-                accent="purple"
-                tooltip="Browse upcoming community meetups, social mixers, parties, and speed-dating events."
-              />
-              <FeatureTile
-                href="/places"
-                title="Places Directory"
-                subtitle="Venues & hangouts"
-                icon={<MapPin className="h-5 w-5" />}
-                accent="green"
-                tooltip="Curated catalog of local date-ready spots, bars, cafes, and scenic viewpoints."
-              />
-              <FeatureTile
-                href="/venues"
-                title="Partner Venues"
-                subtitle="Bars, cafes & perks"
-                icon={<Store className="h-5 w-5" />}
-                accent="green"
-                tooltip="Partner venues offering verified vibes, perks, and check-in rewards for members."
-              />
-              <FeatureTile
-                href="/deals"
-                title="Deals & Offers"
-                subtitle="Local merchant discounts"
-                icon={<Store className="h-5 w-5" />}
-                accent="orange"
-                tooltip="Exclusive local venue discounts and 2-for-1 specials for FWBer date planners."
-              />
-              <FeatureTile
-                href="/nearby"
-                title="Nearby Radar"
-                subtitle="People around you"
-                icon={<MapPin className="h-5 w-5" />}
-                accent="green"
-                tooltip="View nearby opted-in users within your chosen radius with privacy geofencing."
-              />
-              <FeatureTile
-                href="/proximity-chatrooms"
-                title="Proximity Chatrooms"
-                subtitle="Geo-fenced local chat"
-                icon={<MapPin className="h-5 w-5" />}
-                accent="green"
-                tooltip="Chatrooms unlocked only when you are physically within range of a specific neighborhood."
-              />
-              <FeatureTile
-                href="/date-planner"
-                title="Date Planner"
-                subtitle="Curated itineraries"
-                icon={<Calendar className="h-5 w-5" />}
-                accent="pink"
-                isSubpage
-                tooltip="Plan step-by-step romantic or casual itineraries with venue suggestions and timing."
-              />
-              <FeatureTile
-                href="/date-ideas"
-                title="Date Ideas"
-                subtitle="Outing inspiration"
-                icon={<Lightbulb className="h-5 w-5" />}
-                accent="amber"
-                isSubpage
-                tooltip="Creative conversation starters and unconventional date ideas tested by the community."
-              />
-              <FeatureTile
-                href="/proximity"
-                title="Proximity Alerts"
-                subtitle="Close encounter alerts"
-                icon={<Radio className="h-5 w-5" />}
-                accent="green"
-                isSubpage
-                tooltip="Configurable alerts when compatible matches or mutual friends enter your vicinity."
-              />
-              <FeatureTile
-                href="/pulse"
-                title="Activity Heatmap"
-                subtitle="City-wide activity feed"
-                icon={<Activity className="h-5 w-5" />}
-                accent="red"
-                isSubpage
-                tooltip="Interactive spatial heatmap highlighting active social hubs and real-time foot traffic."
-              />
-              <FeatureTile
-                href="/conference-pulse"
-                title="Conference Mode"
-                subtitle="Convention channels"
-                icon={<Radio className="h-5 w-5" />}
-                accent="blue"
-                isSubpage
-                tooltip="Dedicated event and summit channels designed for networking at high-density conferences."
-              />
-            </SectionBlock>
-
-            {/* AI Wingman Studio & Coaching */}
-            <SectionBlock category="wingman" icon={<Sparkles className="h-4 w-4" />} title="AI Wingman Studio & Coaching" description="All 12 AI coaching & viral arcade tools are unified inside the Wingman Command Hub.">
-              <FeatureTile
-                href="/wingman"
-                title="Wingman Command Hub"
-                subtitle="All 12 AI coaching & arcade tools"
-                icon={<Sparkles className="h-5 w-5" />}
-                accent="purple"
-                tooltip="Unified hub for bio building, ice-breakers, draft analysis, compatibility deep-dives, and viral arcade roasts."
-              />
-              <FeatureTile
-                href="/studio"
-                title="Creative Studio"
-                subtitle="Bio & profile builder"
-                icon={<Wand2 className="h-5 w-5" />}
-                accent="purple"
-                tooltip="Generate punchy bios, engaging photo captions, and personalized opening hooks."
-              />
-              <FeatureTile
-                href="/ice-breakers"
-                title="Openers Library"
-                subtitle="Community opener bank"
-                icon={<MessageSquare className="h-5 w-5" />}
-                accent="blue"
-                tooltip="Searchable repository of high-performing ice breakers submitted and upvoted by users."
-              />
-              <FeatureTile
-                href="/roast"
-                title="Community Roast"
-                subtitle="Public profile roasts"
-                icon={<Flame className="h-5 w-5" />}
-                accent="red"
-                tooltip="Community-rated profile roasts and witty constructive feedback."
-              />
-              <FeatureTile
-                href="/content-generation"
-                title="Content Generation"
-                subtitle="AI writing assistant"
-                icon={<Wand2 className="h-5 w-5" />}
-                accent="purple"
-                isSubpage
-                tooltip="AI assistant for crafting ice breakers, profile introductions, and responses."
-              />
-              <FeatureTile
-                href="/wingman/vibe-check"
-                title="Vibe Check"
-                subtitle="Tone & sentiment scan"
-                icon={<Activity className="h-5 w-5" />}
-                accent="blue"
-                isSubpage
-                tooltip="Analyze the tone, romantic warmth, and underlying sentiment of any conversation draft."
-              />
-              <FeatureTile
-                href="/wingman/vibe"
-                title="Room Vibe Radar"
-                subtitle="Read red & green flags"
-                icon={<Sparkles className="h-5 w-5" />}
-                accent="blue"
-                isSubpage
-                tooltip="Instant profile green/red flag and quirk analysis."
-              />
-              <FeatureTile
-                href="/wingman/compatibility"
-                title="Compatibility Deep Dive"
-                subtitle="Algorithmic match audit"
-                icon={<Star className="h-5 w-5" />}
-                accent="purple"
-                isSubpage
-                tooltip="In-depth multi-dimensional compatibility assessment comparing values, humor, and lifestyle."
-              />
-              <FeatureTile
-                href="/wingman/ice-breaker"
-                title="AI Ice-Breakers"
-                subtitle="Contextual openers"
-                icon={<MessageSquare className="h-5 w-5" />}
-                accent="pink"
-                isSubpage
-                tooltip="Generate witty, tailored conversation starters based on match bios and shared interests."
-              />
-              <FeatureTile
-                href="/wingman/draft-analysis"
-                title="Draft Analyzer"
-                subtitle="Pre-flight message critique"
-                icon={<ScrollText className="h-5 w-5" />}
-                accent="slate"
-                isSubpage
-                tooltip="Constructive pre-flight critique of message drafts before hitting send."
-              />
-              <FeatureTile
-                href="/wingman/date-ideas"
-                title="AI Date Architect"
-                subtitle="Tailored date ideas"
-                icon={<Calendar className="h-5 w-5" />}
-                accent="purple"
-                isSubpage
-                tooltip="AI-generated date concepts combining both match preferences, schedules, and local spots."
-              />
-              <FeatureTile
-                href="/wingman/roast"
-                title="Profile Roast"
-                subtitle="Constructive critique"
-                icon={<Flame className="h-5 w-5" />}
-                accent="pink"
-                isSubpage
-                tooltip="Lighthearted, constructive profile critique pointing out clichés and photo red flags."
-              />
-              <FeatureTile
-                href="/wingman/nemesis"
-                title="Nemesis Mode"
-                subtitle="Brutal honesty"
-                icon={<Flame className="h-5 w-5" />}
-                accent="red"
-                isSubpage
-                tooltip="Identify the clashing persona statistically guaranteed to drive you crazy."
-              />
-              <FeatureTile
-                href="/wingman/cosmic"
-                title="Cosmic Alignment"
-                subtitle="Astrological chemistry"
-                icon={<Star className="h-5 w-5" />}
-                accent="amber"
-                isSubpage
-                tooltip="Astrological and cosmic synastry breakdown blending chart data with dating psychology."
-              />
-              <FeatureTile
-                href="/wingman/fortune"
-                title="Love Fortune"
-                subtitle="Playful predictions"
-                icon={<Sparkles className="h-5 w-5" />}
-                accent="amber"
-                isSubpage
-                tooltip="Playful algorithmic fortunes and dating predictions for your upcoming week."
-              />
-              <FeatureTile
-                href="/roast-date"
-                title="Roast Date"
-                subtitle="Post-date debrief"
-                icon={<Flame className="h-5 w-5" />}
-                accent="orange"
-                isSubpage
-                tooltip="Hilarious post-date debrief tool to catalog awkward moments and laugh off bad dates."
-              />
-            </SectionBlock>
-
-            {/* Economy, Tokens & Premium Perks */}
-            <SectionBlock category="economy" icon={<Wallet className="h-4 w-4" />} title="Economy, Tokens & Premium Perks" description="FWB token wallet, Solana transfers, virtual gifts hub, visibility boosts, and rewards.">
-              <FeatureTile
-                href="/wallet"
-                title="Wallet & Bridge Hub"
-                subtitle="FWB, Solana & swaps"
-                icon={<Wallet className="h-5 w-5" />}
-                accent="green"
-                tooltip="Manage your FWB balance, send/request tokens, connect Solana wallets, and swap FWB via the Global Bridge."
-              />
-              <FeatureTile
-                href="/economy"
-                title="Economy Hub"
-                subtitle="Platform economics"
-                icon={<Wallet className="h-5 w-5" />}
-                accent="green"
-                tooltip="Overview of platform economic mechanisms, token mints, rewards, and staking tiers."
-              />
-              <FeatureTile
-                href="/gifts"
-                title="Virtual Gifts Hub"
-                subtitle="Send & track gifts"
-                icon={<Gift className="h-5 w-5" />}
-                accent="pink"
-                tooltip="Unified Gift Shop with quick-pick recipient selector and received/sent gift history tabs."
-              />
-              <FeatureTile
-                href="/premium"
-                title="Premium Membership"
-                subtitle="Upgrade your tier"
-                icon={<Crown className="h-5 w-5" />}
-                accent="amber"
-                tooltip="Unlock unlimited swipes, incognito browsing, advanced filters, and priority boosts."
-              />
-              <FeatureTile
-                href="/boosts"
-                title="Visibility Boosts"
-                subtitle="Top profile spotlight"
-                icon={<Rocket className="h-5 w-5" />}
-                accent="orange"
-                tooltip="Spotlight your profile at the top of local feeds to increase view rates up to 10x."
-              />
-              <FeatureTile
-                href="/unlocks"
-                title="Unlocks & Perks Hub"
-                subtitle="Token & viral unlocks"
-                icon={<Lock className="h-5 w-5" />}
-                accent="yellow"
-                tooltip="Unified Unlock Center: manage token-gated insights, photo reveals, Who Likes You, and Share-to-Unlock streaks."
-              />
-              <FeatureTile
-                href="/referrals"
-                title="Refer & Earn"
-                subtitle="Invite friends for tokens"
-                icon={<Share2 className="h-5 w-5" />}
-                accent="green"
-                tooltip="Share your unique referral link to earn token bounties and premium upgrade credits."
-              />
-              <FeatureTile
-                href="/share-unlock"
-                title="Share to Unlock"
-                subtitle="Viral share streaks"
-                icon={<Share2 className="h-5 w-5" />}
-                accent="purple"
-                isSubpage
-                tooltip="Direct shortcut to earn free profile unlocks and streak badges by sharing links with external friends."
-              />
-              <FeatureTile
-                href="/bounties"
-                title="Matchmaker Bounties Hub"
-                subtitle="Escrowed match rewards"
-                icon={<Rocket className="h-5 w-5" />}
-                accent="purple"
-                tooltip="Escrow FWB rewards for friends or community matchmakers who introduce compatible matches, or suggest candidates to earn tokens."
-              />
-              <FeatureTile
-                href="/leaderboard"
-                title="Leaderboard"
-                subtitle="Top community ranking"
-                icon={<Award className="h-5 w-5" />}
-                accent="amber"
-                tooltip="Community rankings for token earnings, daily streaks, and verified reputation."
-              />
-              <FeatureTile
-                href="/subscription"
-                title="Subscription Plans"
-                subtitle="Membership tiers"
-                icon={<Crown className="h-5 w-5" />}
-                accent="amber"
-                isSubpage
-                tooltip="Review membership tiers, recurring billing options, and benefits."
-              />
-              <FeatureTile
-                href="/tier-demo"
-                title="Tier Capabilities"
-                subtitle="Relationship tier demo"
-                icon={<Crown className="h-5 w-5" />}
-                accent="purple"
-                isSubpage
-                tooltip="Interactive demonstration of progressive relationship tiers and photo reveal gates."
-              />
-              <FeatureTile
-                href="/gifts/send"
-                title="Direct Send Gift"
-                subtitle="Standalone gift sender"
-                icon={<Gift className="h-5 w-5" />}
-                accent="pink"
-                isSubpage
-                tooltip="Send an immediate surprise gift or token tip directly to a recipient."
-              />
-              <FeatureTile
-                href="/gifts/history"
-                title="Gift History Ledger"
-                subtitle="Full gift audit view"
-                icon={<Clock className="h-5 w-5" />}
-                accent="slate"
-                isSubpage
-                tooltip="Standalone ledger of all virtual gifts received, redeemed, or sent to date."
-              />
-              <FeatureTile
-                href="/premium/unlocks"
-                title="Unlock Ledger"
-                subtitle="Audit past unlocks"
-                icon={<Lock className="h-5 w-5" />}
-                accent="yellow"
-                isSubpage
-                tooltip="Full permanent audit ledger of all content and features you have unlocked."
-              />
-            </SectionBlock>
-
-            {/* Profile, Identity & Reputation */}
-            <SectionBlock category="profile" icon={<Users className="h-4 w-4" />} title="Profile, Identity & Reputation" description="Public card preview, progressive photo reveals, vouches, journal notes, and personal analytics.">
-              <FeatureTile
-                href="/profile"
-                title="My Public Profile"
-                subtitle="Preview your page"
-                icon={<User className="h-5 w-5" />}
-                accent="blue"
-                tooltip="View exactly how your public card, photos, bio, and vibe badges look to others."
-              />
-              <FeatureTile
-                href="/profile/edit"
-                title="Edit Profile"
-                subtitle="Update information"
-                icon={<User className="h-5 w-5" />}
-                accent="blue"
-                tooltip="Edit your bio, occupation, passions, lifestyle tags, and orientation settings."
-              />
-              <FeatureTile
-                href="/photos"
-                title="Photos, Reveals & AI Avatars"
-                subtitle="Gallery, AI Studio & vault"
-                icon={<Users className="h-5 w-5" />}
-                accent="blue"
-                tooltip="Unified media hub: upload & reorder profile photos, generate stylized portraits in AI Avatar Studio, inspect progressive match reveals, or open your Encrypted Vault."
-              />
-              <FeatureTile
-                href="/photos/reveals"
-                title="Photo Reveals"
-                subtitle="Progressive reveal logs"
-                icon={<Eye className="h-5 w-5" />}
-                accent="pink"
-                isSubpage
-                tooltip="Direct shortcut to mutual tier-gated photo reveals unlocked with your active matches."
-              />
-              <FeatureTile
-                href="/profile-views"
-                title="Profile Views"
-                subtitle="Who checked you out"
-                icon={<Eye className="h-5 w-5" />}
-                accent="green"
-                tooltip="See real-time notifications and lists of visitors who viewed your profile."
-              />
-              <FeatureTile
-                href="/reputation"
-                title="Reputation & Trust"
-                subtitle="Trust score & vouches"
-                icon={<Award className="h-5 w-5" />}
-                accent="amber"
-                tooltip="Inspect your trust score, community standing, positive reviews, and vouch badges."
-              />
-              <FeatureTile
-                href="/vouch"
-                title="Vouch for Friends"
-                subtitle="Endorse mutual contacts"
-                icon={<CheckCircle2 className="h-5 w-5" />}
-                accent="green"
-                tooltip="Submit cryptographic trust endorsements for friends to boost their verification level."
-              />
-              <FeatureTile
-                href="/identity"
-                title="Identity Hub"
-                subtitle="Zero-Knowledge proofs"
-                icon={<Shield className="h-5 w-5" />}
-                accent="blue"
-                tooltip="Manage cryptographic Zero-Knowledge identity credentials, passports, and age checks."
-              />
-              <FeatureTile
-                href="/verify"
-                title="Verification Portal"
-                subtitle="Trust & authenticity"
-                icon={<CheckCircle2 className="h-5 w-5" />}
-                accent="green"
-                isSubpage
-                tooltip="Complete photo, identity, and social verification to earn trusted verification badges."
-              />
-              <FeatureTile
-                href="/journal"
-                title="Field Notes & Journal"
-                subtitle="Private reflections"
-                icon={<ScrollText className="h-5 w-5" />}
-                accent="green"
-                tooltip="Write private or circle-shared field notes and reflections on dates and personal growth."
-              />
-              <FeatureTile
-                href="/scrapbook"
-                title="Scrapbook"
-                subtitle="Saved memories"
-                icon={<Star className="h-5 w-5" />}
-                accent="pink"
-                tooltip="Save favorite match moments, date milestones, and memorable photos to your private book."
-              />
-              <FeatureTile
-                href="/achievements"
-                title="Achievements"
-                subtitle="Badges & rewards"
-                icon={<Trophy className="h-5 w-5" />}
-                accent="amber"
-                tooltip="Earn collectible gamification badges, streak milestones, and token rewards."
-              />
-              <FeatureTile
-                href="/analytics"
-                title="Personal Analytics"
-                subtitle="Profile performance"
-                icon={<BarChart3 className="h-5 w-5" />}
-                accent="blue"
-                tooltip="Engagement charts, response timing, profile impressions, and swipe statistics."
-              />
-              <FeatureTile
-                href="/settings/physical-profile"
-                title="Physical Profile"
-                subtitle="Height, lifestyle & stats"
-                icon={<User className="h-5 w-5" />}
-                accent="green"
-                isSubpage
-                tooltip="Configure optional physical attributes, gym habits, sleep schedule, and height."
-              />
-            </SectionBlock>
-
-            {/* Safety, Privacy & Account Governance */}
-            <SectionBlock category="safety" icon={<Shield className="h-4 w-4" />} title="Safety, Privacy & Account Governance" description="Safety Center, E2EE Vault, BLE beacons, blocked users, settings, help manual, and support.">
-              <FeatureTile
-                href="/safety"
-                title="Safety Center"
-                subtitle="Safe Walk & blocked list"
-                icon={<Shield className="h-5 w-5" />}
-                accent="red"
-                tooltip="Access panic assistance, trusted contact check-ins, blocked users management, and meetup safety guides."
-              />
-              <FeatureTile
-                href="/settings"
-                title="All Settings Hub"
-                subtitle="Platform configuration"
-                icon={<Settings className="h-5 w-5" />}
-                accent="slate"
-                tooltip="Central settings dashboard covering account, privacy, notifications, security, and devices."
-              />
-              <FeatureTile
-                href="/settings/vault"
-                title="Encrypted Vault"
-                subtitle="Zero-Knowledge storage"
-                icon={<Lock className="h-5 w-5" />}
-                accent="slate"
-                tooltip="Client-side AES-256-GCM encrypted vault for sensitive media and master recovery keys."
-              />
-              <FeatureTile
-                href="/settings/blocked"
-                title="Blocked Users"
-                subtitle="Blacklist management"
-                icon={<Shield className="h-5 w-5" />}
-                accent="red"
-                tooltip="Manage your blocked user list and review bidirectional message/match shields."
-              />
-              <FeatureTile
-                href="/settings/hardware"
-                title="Hardware BLE Token"
-                subtitle="Wearable safety key"
-                icon={<Radio className="h-5 w-5" />}
-                accent="slate"
-                tooltip="Pair a Bluetooth LE physical safety beacon or distress bracelet to your account."
-              />
-              <FeatureTile
-                href="/settings/travel"
-                title="Travel Mode"
-                subtitle="Set destination city"
-                icon={<Plane className="h-5 w-5" />}
-                accent="blue"
-                tooltip="Change your virtual location ahead of trips to match and meet people before arriving."
-              />
-              <FeatureTile
-                href="/reports"
-                title="Safety Reports"
-                subtitle="Submitted incident status"
-                icon={<FileWarning className="h-5 w-5" />}
-                accent="red"
-                tooltip="Track real-time resolution status of incident and abuse reports you submitted."
-              />
-              <FeatureTile
-                href="/help"
-                title="User Manual & Help"
-                subtitle="Guides & FAQs"
-                icon={<CheckCircle2 className="h-5 w-5" />}
-                accent="slate"
-                tooltip="Searchable user manual covering Privacy Tiers, Friends & Messaging, Solana Wallet, and AI Wingman."
-              />
-              <FeatureTile
-                href="/contact"
-                title="Contact Support"
-                subtitle="Reach our operators"
-                icon={<MessageSquare className="h-5 w-5" />}
-                accent="blue"
-                tooltip="Direct support channels for account recovery, billing, and safety assistance."
-              />
-              <FeatureTile
-                href="/feedback"
-                title="Submit Feedback"
-                subtitle="Direct developer channel"
-                icon={<MessageSquare className="h-5 w-5" />}
-                accent="slate"
-                tooltip="Send bugs, suggestions, and feature requests directly to the engineering triage queue."
-              />
-              <FeatureTile
-                href="/support"
-                title="Support & Policies"
-                subtitle="Legal & knowledgebase"
-                icon={<CheckCircle2 className="h-5 w-5" />}
-                accent="slate"
-                isSubpage
-                tooltip="Support overview linking tutorials, policies, and escalation procedures."
-              />
-              <FeatureTile
-                href="/privacy"
-                title="Privacy Policy"
-                subtitle="Data protection terms"
-                icon={<Lock className="h-5 w-5" />}
-                accent="red"
-                isSubpage
-                tooltip="Review our strict privacy policy and cryptographic data handling commitments."
-              />
-              <FeatureTile
-                href="/terms"
-                title="Terms & Policies"
-                subtitle="Platform legal agreements"
-                icon={<ScrollText className="h-5 w-5" />}
-                accent="slate"
-                isSubpage
-                tooltip="Read our complete Terms of Service, Community Standards, and safety guidelines."
-              />
-              <FeatureTile
-                href="/settings/account"
-                title="Account Settings"
-                subtitle="Email, handle & login"
-                icon={<User className="h-5 w-5" />}
-                accent="blue"
-                isSubpage
-                tooltip="Update primary email address, registered handle, password, or request data export."
-              />
-              <FeatureTile
-                href="/settings/privacy"
-                title="Privacy Controls"
-                subtitle="Stealth & visibility"
-                icon={<Lock className="h-5 w-5" />}
-                accent="red"
-                isSubpage
-                tooltip="Toggle incognito mode, location blurring, search indexing, and online presence."
-              />
-              <FeatureTile
-                href="/settings/notifications"
-                title="Notification Prefs"
-                subtitle="Alerts & quiet hours"
-                icon={<Bell className="h-5 w-5" />}
-                accent="slate"
-                isSubpage
-                tooltip="Control push notifications, email summaries, sound effects, and quiet hours."
-              />
-              <FeatureTile
-                href="/settings/security"
-                title="Security & Decoy Hub"
-                subtitle="E2EE keys, decoy & stealth"
-                icon={<Shield className="h-5 w-5" />}
-                accent="red"
-                isSubpage
-                tooltip="Regenerate client-side E2EE keys, configure decoy cover profiles, toggle Confessional stealth mode, and manage @fwber.online Fediverse visibility."
-              />
-              <FeatureTile
-                href="/settings/two-factor"
-                title="Two-Factor Auth"
-                subtitle="TOTP authenticator app"
-                icon={<Lock className="h-5 w-5" />}
-                accent="blue"
-                isSubpage
-                tooltip="Set up TOTP authenticator app codes and download backup recovery codes."
-              />
-              <FeatureTile
-                href="/settings/verification"
-                title="Identity Verification"
-                subtitle="Verify credentials"
-                icon={<CheckCircle2 className="h-5 w-5" />}
-                accent="green"
-                isSubpage
-                tooltip="Complete identity verification flows and verify documents."
-              />
-              <FeatureTile
-                href="/settings/identity"
-                title="Identity & Handles"
-                subtitle="Handles & aliases"
-                icon={<User className="h-5 w-5" />}
-                accent="blue"
-                isSubpage
-                tooltip="Manage linked identities, social handles, and primary display alias."
-              />
-              <FeatureTile
-                href="/location-settings"
-                title="Location Precision"
-                subtitle="GPS radius & fuzzing"
-                icon={<MapPin className="h-5 w-5" />}
-                accent="green"
-                isSubpage
-                tooltip="Adjust GPS precision, randomize exact coordinates, and configure background pinging."
-              />
-              <FeatureTile
-                href="/settings/subscription"
-                title="Subscription Billing"
-                subtitle="Invoices & membership"
-                icon={<Crown className="h-5 w-5" />}
-                accent="amber"
-                isSubpage
-                tooltip="View billing history, invoices, renew or cancel your premium subscription tier."
-              />
-            </SectionBlock>
-
-            {/* Commerce & Merchant Portals */}
-            <SectionBlock category="commerce" icon={<Store className="h-4 w-4" />} title="Commerce & Merchant Portals" description="Local marketplace, partner venue hosting, and business storefront operations.">
-              <FeatureTile
-                href="/marketplace"
-                title="Local Marketplace"
-                subtitle="Browse products & perks"
-                icon={<Store className="h-5 w-5" />}
-                accent="orange"
-                tooltip="Shop local offerings, date packages, flowers, venue tickets, and partner goods."
-              />
-              <FeatureTile
-                href="/commerce"
-                title="Commerce Hub"
-                subtitle="Business operations overview"
-                icon={<Store className="h-5 w-5" />}
-                accent="orange"
-                tooltip="Master commerce dashboard aggregating merchant tools, storefronts, and sales."
-              />
-              <FeatureTile
-                href="/merchant/dashboard"
-                title="Merchant Dashboard"
-                subtitle="Storefront administration"
-                icon={<Store className="h-5 w-5" />}
-                accent="orange"
-                tooltip="Manage store profile, track redemptions, update hours, and manage staff access."
-              />
-              <FeatureTile
-                href="/venue/dashboard"
-                title="Venue Host Portal"
-                subtitle="Live event hosting"
-                icon={<Store className="h-5 w-5" />}
-                accent="purple"
-                tooltip="Dedicated operations portal for bars, lounges, and spaces hosting FWBer meetups."
-              />
-              <FeatureTile
-                href="/merchant/register"
-                title="Register as Merchant"
-                subtitle="Onboard your business"
-                icon={<Store className="h-5 w-5" />}
-                accent="orange"
-                isSubpage
-                tooltip="Apply for verified merchant status to list promotional deals and accept FWB tokens."
-              />
-              <FeatureTile
-                href="/merchant/inventory"
-                title="Inventory Management"
-                subtitle="Stock & menu items"
-                icon={<Store className="h-5 w-5" />}
-                accent="orange"
-                isSubpage
-                tooltip="Update item catalog, pricing in tokens and fiat, and adjust live product availability."
-              />
-              <FeatureTile
-                href="/merchant/promotions"
-                title="Promotions & Specials"
-                subtitle="Launch campaigns"
-                icon={<TrendingUp className="h-5 w-5" />}
-                accent="amber"
-                isSubpage
-                tooltip="Create and schedule discount campaigns and happy hour promotions for singles."
-              />
-              <FeatureTile
-                href="/merchant/loyalty"
-                title="Loyalty Program"
-                subtitle="Punchcards & customer perks"
-                icon={<Gift className="h-5 w-5" />}
-                accent="pink"
-                isSubpage
-                tooltip="Configure automated digital stamp cards and repeat reward tiers for patrons."
-              />
-              <FeatureTile
-                href="/merchant/vibe"
-                title="Merchant Vibe Intel"
-                subtitle="Area crowd analytics"
-                icon={<Radio className="h-5 w-5" />}
-                accent="green"
-                isSubpage
-                tooltip="View neighborhood foot traffic trends, peak dating hours, and crowd sentiment."
-              />
-              <FeatureTile
-                href="/merchant/profile"
-                title="Storefront Profile"
-                subtitle="Customer-facing branding"
-                icon={<Store className="h-5 w-5" />}
-                accent="orange"
-                isSubpage
-                tooltip="Customize your public business bio, photos, venue atmosphere, and website link."
-              />
-              <FeatureTile
-                href="/merchant/analytics"
-                title="Merchant Analytics"
-                subtitle="Revenue & redemption stats"
-                icon={<BarChart3 className="h-5 w-5" />}
-                accent="blue"
-                isSubpage
-                tooltip="Track weekly revenue, FWB token settlement, and coupon redemption trends."
-              />
-            </SectionBlock>
-
-            {/* Community Governance & Federation */}
-            <SectionBlock category="governance" icon={<Globe className="h-4 w-4" />} title="Community Governance & Federation" description="Decentralized Community Council, ActivityPub / Fediverse gateway, and external app sync.">
-              <FeatureTile
-                href="/council"
-                title="Council & Appeals Hub"
-                subtitle="Proposals, audit & appeals"
-                icon={<Gavel className="h-5 w-5" />}
-                accent="amber"
-                tooltip="Unified Community Council hub: vote on token-weighted proposals, verify SHA-256 Merkle proofs, and submit or track moderation appeals."
-              />
-              <FeatureTile
-                href="/council/appeals"
-                title="Dispute Appeals"
-                subtitle="Standalone appeal portal"
-                icon={<Gavel className="h-5 w-5" />}
-                accent="amber"
-                isSubpage
-                tooltip="Standalone dispute appeal portal (also integrated directly inside the Council & Appeals Hub)."
-              />
-              <FeatureTile
-                href="/federation"
-                title="ActivityPub Federation"
-                subtitle="Fediverse connectivity"
-                icon={<Globe className="h-5 w-5" />}
-                accent="blue"
-                isSubpage
-                tooltip="Overview of Mastodon and ActivityPub connectivity across the Fediverse."
-              />
-              <FeatureTile
-                href="/settings/federation"
-                title="Federation Gateway Hub"
-                subtitle="Handles, Global Feed & Outbox"
-                icon={<Globe className="h-5 w-5" />}
-                accent="blue"
-                tooltip="Unified ActivityPub hub with handle toggles, actor search, Global Feed, Followers, and Outbox."
-              />
-              <FeatureTile
-                href="/integrations"
-                title="Connected Accounts Hub"
-                subtitle="OAuth & contact sync"
-                icon={<Plug className="h-5 w-5" />}
-                accent="purple"
-                tooltip="Unified OAuth 2.0 provider hub (Google, Microsoft 365, Facebook) with inline synced contact search and one-click revocation."
-              />
-              <FeatureTile
-                href="/integrations/contacts"
-                title="Synced Contacts"
-                subtitle="Standalone address book"
-                icon={<Users className="h-5 w-5" />}
-                accent="green"
-                isSubpage
-                tooltip="Direct view of imported contacts (also integrated as the Synced Contacts tab inside Connected Accounts Hub)."
-              />
-            </SectionBlock>
-
-            {/* Operations & System Administration */}
-            {(user as any)?.is_moderator && (
-              <SectionBlock category="admin" icon={<Rocket className="h-4 w-4" />} title="Operations & System Administration" description="Moderator queues, live node telemetry, peer federation controls, and system flags.">
-                <FeatureTile
-                  href="/operations"
-                  title="Operations Command Hub"
-                  subtitle="Platform operations"
-                  icon={<Rocket className="h-5 w-5" />}
-                  accent="purple"
-                  tooltip="Unified operational command center providing real-time platform metrics and node status."
-                />
-                <FeatureTile
-                  href="/admin/dashboard"
-                  title="Admin Dashboard"
-                  subtitle="System health & users"
-                  icon={<BarChart3 className="h-5 w-5" />}
-                  accent="red"
-                  tooltip="Administrative control center for user bans, dispute resolution, and system status."
-                />
-                <FeatureTile
-                  href="/moderation"
-                  title="Moderation Queue"
-                  subtitle="Content & report review"
-                  icon={<Gavel className="h-5 w-5" />}
-                  accent="red"
-                  tooltip="Review flagged photos, abusive messages, and user reports with AI assist recommendations."
-                />
-                <FeatureTile
-                  href="/admin/monitoring"
-                  title="Autonomous Monitor"
-                  subtitle="Real-time health telemetry"
-                  icon={<Rocket className="h-5 w-5" />}
-                  accent="purple"
-                  isSubpage
-                  tooltip="Telemetry graphs displaying CPU load, memory utilization, WebSocket pings, and latency."
-                />
-                <FeatureTile
-                  href="/admin/federation"
-                  title="Federation Admin"
-                  subtitle="Peers & domain controls"
-                  icon={<Globe className="h-5 w-5" />}
-                  accent="purple"
-                  isSubpage
-                  tooltip="Manage federated peer relays, domain defederation blocks, and activity queues."
-                />
-                <FeatureTile
-                  href="/admin/system"
-                  title="System Diagnostics"
-                  subtitle="Worker jobs & caches"
-                  icon={<Settings className="h-5 w-5" />}
-                  accent="red"
-                  isSubpage
-                  tooltip="Inspect background BullMQ jobs, clear Redis caches, and run automated health checks."
-                />
-                <FeatureTile
-                  href="/admin/settings"
-                  title="System Configuration"
-                  subtitle="Platform environment flags"
-                  icon={<Settings className="h-5 w-5" />}
-                  accent="red"
-                  isSubpage
-                  tooltip="Adjust live global platform toggles, rate limits, onboarding flags, and Stripe keys."
-                />
-                <FeatureTile
-                  href="/admin/feedback"
-                  title="User Feedback Triage"
-                  subtitle="Inbound user tickets"
-                  icon={<MessageSquare className="h-5 w-5" />}
-                  accent="red"
-                  isSubpage
-                  tooltip="Triage, respond to, and categorize inbound user feedback and bug submissions."
-                />
-              </SectionBlock>
-            )}
-            </DashboardFilterContext.Provider>
-
+              )
+            })}
           </div>
         </main>
-        </div>
-      </TooltipProvider>
+      </div>
     </ProtectedRoute>
   )
 }
 
-/* ────────────────────── Sub-Components ────────────────────── */
+// ─── Sub-Components ───────────────────────────────────────────────────
 
-function MetricCard({
-  icon,
-  label,
-  value,
-  detail,
-  accent,
-  href,
-  tooltip,
-}: {
-  icon: React.ReactNode
-  label: string
-  value: number | string
-  detail: string
-  accent: string
-  href: string
-  tooltip?: string
+function MetricCard({ href, icon, value, label, detail, accent, tip }: {
+  href: string; icon: ReactNode; value: number | string; label: string; detail: string; accent: string; tip?: string
 }) {
-  const accents: Record<string, string> = {
-    pink: 'bg-pink-100 text-pink-600 dark:bg-pink-900/30 dark:text-pink-400',
-    blue: 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400',
-    green: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400',
-    purple: 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400',
-    orange: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400',
-    amber: 'bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400',
-    red: 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400',
-  }
-
-  return (
-    <Link href={href} prefetch={false} className="group block">
-      <div className="rounded-xl border border-border bg-card p-5 transition-all hover:border-purple-300 hover:shadow-lg dark:border-border dark:bg-card dark:hover:border-purple-700">
-        <div className="mb-3 flex items-start justify-between">
-          <div
-            className={`h-10 w-10 rounded-lg ${
-              accents[accent] || accents.purple
-            } flex items-center justify-center`}
-          >
-            {icon}
-          </div>
-          {tooltip && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  aria-label={`More info about ${label}`}
-                  className="text-muted-foreground transition-colors hover:text-foreground"
-                  onClick={(e) => e.preventDefault()}
-                >
-                  <Info className="h-3.5 w-3.5" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="max-w-[230px] text-xs">
-                {tooltip}
-              </TooltipContent>
-            </Tooltip>
-          )}
-        </div>
-        <div className="mb-1 text-2xl font-bold leading-none text-foreground dark:text-foreground">
-          {value}
-        </div>
-        <div className="text-xs font-medium text-muted-foreground dark:text-muted-foreground">{label}</div>
-        <div className="mt-0.5 text-[11px] text-muted-foreground dark:text-muted-foreground">{detail}</div>
-      </div>
-    </Link>
-  )
-}
-
-function QuickAction({
-  href,
-  label,
-  icon,
-  accent,
-  tooltip,
-}: {
-  href: string
-  label: string
-  icon: React.ReactNode
-  accent?: string
-  tooltip?: string
-}) {
-  const bg =
-    accent === 'green'
-      ? 'hover:bg-green-50 dark:hover:bg-green-900/20'
-      : accent === 'amber'
-        ? 'hover:bg-amber-50 dark:hover:bg-amber-900/20'
-        : accent === 'purple'
-          ? 'hover:bg-purple-50 dark:hover:bg-purple-900/20'
-          : 'hover:bg-muted dark:hover:dark:bg-muted'
-
-  const linkEl = (
-    <Link
-      href={href}
-      prefetch={false}
-      className={`flex flex-col items-center gap-1.5 rounded-lg border border-border p-3 transition-colors dark:border-border ${bg}`}
-    >
-      <div className="text-muted-foreground dark:text-muted-foreground">{icon}</div>
-      <span className="text-center text-[11px] font-medium leading-tight text-foreground dark:text-muted-foreground">
-        {label}
-      </span>
-    </Link>
-  )
-
-  if (!tooltip) return linkEl
-
+  const a = ACCENTS[accent] || ACCENTS.purple
   return (
     <Tooltip>
-      <TooltipTrigger asChild>{linkEl}</TooltipTrigger>
-      <TooltipContent side="top" className="max-w-[220px] text-xs">
-        {tooltip}
-      </TooltipContent>
+      <TooltipTrigger asChild>
+        <Link href={href} prefetch={false} className="group block">
+          <motion.div
+            whileHover={{ y: -2, scale: 1.01 }}
+            className={`rounded-2xl border ${a.border} ${a.bg} p-4 transition-all duration-200 hover:shadow-md`}
+          >
+            <div className={`mb-2 inline-flex rounded-xl p-2 ${a.icon} shadow-sm`}>
+              {icon}
+            </div>
+            <div className="text-xl font-bold leading-none text-foreground">{value}</div>
+            <div className="mt-1 text-xs font-medium text-muted-foreground">{label}</div>
+            <div className="text-[10px] text-muted-foreground/70">{detail}</div>
+          </motion.div>
+        </Link>
+      </TooltipTrigger>
+      {tip && <TooltipContent side="bottom" className="max-w-[200px] text-xs">{tip}</TooltipContent>}
     </Tooltip>
   )
 }
 
-function SectionBlock({
-  category,
-  icon,
-  title,
-  description,
-  children,
-}: {
-  category: string
-  icon: React.ReactNode
-  title: string
-  description?: string
-  children: React.ReactNode
-}) {
-  const { activeCategory } = useContext(DashboardFilterContext)
-  if (activeCategory !== 'all' && activeCategory !== category) {
-    return null
-  }
-
+function FeatureTile({ item }: { item: FeatureItem }) {
+  const a = ACCENTS[item.accent || 'slate'] || ACCENTS.slate
   return (
-    <section className="mb-8">
-      <div className="mb-3 flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between">
-        <div className="flex items-center gap-2">
-          <div className="text-muted-foreground">{icon}</div>
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-foreground">
-            {title}
-          </h3>
-        </div>
-        {description && (
-          <p className="text-xs text-muted-foreground">{description}</p>
-        )}
-      </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-        {children}
-      </div>
-    </section>
-  )
-}
-
-function FeatureTile({
-  href,
-  title,
-  subtitle,
-  icon,
-  accent,
-  tooltip,
-  isSubpage = false,
-}: {
-  href: string
-  title: string
-  subtitle: string
-  icon: React.ReactNode
-  accent: string
-  tooltip?: string
-  isSubpage?: boolean
-}) {
-  const { query, showSubpages } = useContext(DashboardFilterContext)
-  const trimmedQuery = query.trim().toLowerCase()
-
-  if (trimmedQuery) {
-    const haystack = `${title} ${subtitle} ${tooltip || ''} ${href}`.toLowerCase()
-    if (!haystack.includes(trimmedQuery)) {
-      return null
-    }
-  } else if (isSubpage && !showSubpages) {
-    return null
-  }
-
-  const accents: Record<string, { border: string; bg: string; iconBg: string }> = {
-    pink: {
-      border: 'border-pink-200 dark:border-pink-800',
-      bg: 'bg-pink-50 dark:bg-pink-900/10',
-      iconBg: 'bg-pink-100 dark:bg-pink-900/30 text-pink-600 dark:text-pink-400',
-    },
-    blue: {
-      border: 'border-blue-200 dark:border-blue-800',
-      bg: 'bg-blue-50 dark:bg-blue-900/10',
-      iconBg: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400',
-    },
-    green: {
-      border: 'border-green-200 dark:border-green-800',
-      bg: 'bg-green-50 dark:bg-green-900/10',
-      iconBg: 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400',
-    },
-    purple: {
-      border: 'border-purple-200 dark:border-purple-800',
-      bg: 'bg-purple-50 dark:bg-purple-900/10',
-      iconBg: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400',
-    },
-    orange: {
-      border: 'border-orange-200 dark:border-orange-800',
-      bg: 'bg-orange-50 dark:bg-orange-900/10',
-      iconBg: 'bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400',
-    },
-    amber: {
-      border: 'border-amber-200 dark:border-amber-800',
-      bg: 'bg-amber-50 dark:bg-amber-900/10',
-      iconBg: 'bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400',
-    },
-    red: {
-      border: 'border-red-200 dark:border-red-800',
-      bg: 'bg-red-50 dark:bg-red-900/10',
-      iconBg: 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400',
-    },
-    yellow: {
-      border: 'border-yellow-200 dark:border-yellow-800',
-      bg: 'bg-yellow-50 dark:bg-yellow-900/10',
-      iconBg: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400',
-    },
-    slate: {
-      border: 'border-slate-200 dark:border-slate-700',
-      bg: 'bg-slate-50 dark:bg-slate-900/10',
-      iconBg: 'bg-slate-100 dark:bg-slate-900/30 text-slate-600 dark:text-slate-400',
-    },
-  }
-
-  const a = accents[accent] || accents.slate
-
-  return (
-    <Link href={href} prefetch={false} className="group block">
-      <div
-        className={`h-full rounded-xl border p-4 transition-all hover:shadow-md ${a.border} ${a.bg}`}
-      >
-        <div className="mb-3 flex items-center justify-between">
-          <div className={`inline-flex rounded-lg p-2 ${a.iconBg}`}>{icon}</div>
-          {isSubpage && (
-            <span className="rounded-full bg-background/80 px-2 py-0.5 text-[10px] font-medium text-muted-foreground border border-border">
-              Sub-tool
-            </span>
-          )}
-        </div>
-        <div className="flex items-start justify-between gap-1">
-          <h4 className="text-sm font-semibold leading-tight text-foreground dark:text-foreground">
-            {title}
-          </h4>
-          {(tooltip ?? subtitle) ? (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  aria-label={`More info about ${title}`}
-                  className="mt-0.5 shrink-0 text-muted-foreground transition-colors hover:text-foreground"
-                  onClick={(e) => e.preventDefault()}
-                >
-                  <Info className="h-3.5 w-3.5" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="max-w-[220px] text-xs">
-                {tooltip ?? subtitle}
-              </TooltipContent>
-            </Tooltip>
-          ) : null}
-        </div>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground dark:text-muted-foreground">{subtitle}</p>
-      </div>
-    </Link>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Link href={item.href} prefetch={false} className="group block">
+          <motion.div
+            whileHover={{ y: -2, scale: 1.02 }}
+            className={`flex items-start gap-2.5 rounded-xl border ${a.border} ${a.bg} p-3 transition-all duration-200 hover:shadow-md h-full`}
+          >
+            <div className={`mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg ${a.icon} shadow-sm text-sm`}>
+              {item.icon}
+            </div>
+            <div className="min-w-0 flex-1">
+              <h5 className="text-xs font-semibold leading-tight text-foreground">{item.title}</h5>
+              <p className="mt-0.5 text-[10px] leading-tight text-muted-foreground line-clamp-2">{item.subtitle}</p>
+            </div>
+          </motion.div>
+        </Link>
+      </TooltipTrigger>
+      {item.tip && <TooltipContent side="bottom" className="max-w-[220px] text-xs">{item.tip}</TooltipContent>}
+    </Tooltip>
   )
 }
