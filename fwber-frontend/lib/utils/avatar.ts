@@ -3,7 +3,7 @@
  * Uses DiceBear's free API to create consistent, unique avatars based on user identity.
  */
 
-const DICEBEAR_BASE = 'https://api.dicebear.com/7.x/avataaars/svg';
+const DICEBEAR_BASE = 'https://api.dicebear.com/7.x/avataaars/svg'
 
 /**
  * Get an avatar URL, falling back to a generated avatar if none is provided.
@@ -14,25 +14,30 @@ const DICEBEAR_BASE = 'https://api.dicebear.com/7.x/avataaars/svg';
 // Legacy upload URLs pointing to decommissioned hosts — skip these entirely.
 // Covers every retired spelling (api.fwber.online, fwber.online, fwber.site, …) but
 // deliberately NOT fwber.online (the live canonical domain).
-const DEAD_HOSTS = /https?:\/\/(?:www\.)?(?:api\.)?fwber\.(?:me|site)\//;
+const DEAD_HOSTS = /https?:\/\/(?:www\.)?(?:api\.)?fwber\.(?:me|site)\//
 
-export function getAvatarUrl(avatarUrl: string | null | undefined, seed?: string | number | null): string {
+export function getAvatarUrl(
+  avatarUrl: string | null | undefined,
+  seed?: string | number | null
+): string {
   if (avatarUrl && avatarUrl.trim() !== '' && !DEAD_HOSTS.test(avatarUrl)) {
-    return avatarUrl;
+    return avatarUrl
   }
   // Generate a deterministic DiceBear avatar from the seed
-  const fallbackSeed = seed || 'default';
-  return `${DICEBEAR_BASE}?seed=${encodeURIComponent(String(fallbackSeed))}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
+  const fallbackSeed = seed || 'default'
+  return `${DICEBEAR_BASE}?seed=${encodeURIComponent(
+    String(fallbackSeed)
+  )}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`
 }
 
 /**
  * Get initials from a name for text-based fallbacks
  */
 export function getInitials(name: string | null | undefined): string {
-  if (!name) return '?';
-  const parts = name.trim().split(/\s+/);
+  if (!name) return '?'
+  const parts = name.trim().split(/\s+/)
   if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase()
   }
-  return name.slice(0, 2).toUpperCase();
+  return name.slice(0, 2).toUpperCase()
 }
