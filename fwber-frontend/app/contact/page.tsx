@@ -39,7 +39,7 @@ export default function ContactPage() {
                   </Tooltip>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Email <a href="mailto:support@fwber.online" className="font-medium text-blue-600 dark:text-blue-400 hover:underline">support@fwber.online</a> for billing, login recovery, or privacy inquiries.
+                  Email <a href="mailto:FWBerLLC@gmail.com" className="font-medium text-blue-600 dark:text-blue-400 hover:underline">FWBerLLC@gmail.com</a> for billing, login recovery, or privacy inquiries.
                 </p>
               </div>
 

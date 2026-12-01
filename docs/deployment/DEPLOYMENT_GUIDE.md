@@ -168,7 +168,7 @@ REDIS_PORT=6379
 
 # Mail (Development - Log)
 MAIL_MAILER=log
-MAIL_FROM_ADDRESS=noreply@fwber.local
+MAIL_FROM_ADDRESS=FWBerLLC@gmail.com
 MAIL_FROM_NAME="${APP_NAME}"
 
 # Mail (Production - SMTP)
@@ -792,4 +792,4 @@ composer require barryvdh/laravel-debugbar --dev
 **Need Help?**
 - Documentation: https://docs.fwber.com
 - Issues: https://github.com/FWBerLLC/fwber/issues
-- Email: support@fwber.com
+- Email: FWBerLLC@gmail.com

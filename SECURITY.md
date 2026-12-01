@@ -12,7 +12,7 @@
 If you discover a security vulnerability in fwber, please report it responsibly:
 
 1. **Do NOT open a public issue.**
-2. Email **security@fwber.online** with:
+2. Email **FWBerLLC@gmail.com** with:
    - Description of the vulnerability
    - Steps to reproduce
    - Potential impact

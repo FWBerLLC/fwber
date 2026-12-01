@@ -28,7 +28,8 @@ const inter = Inter({
   display: 'swap', // Optimize font loading
 })
 
-const faviconVersion = process.env.NEXT_PUBLIC_PROJECT_VERSION || process.env.NEXT_PUBLIC_FRONTEND_VERSION || '2.3.61'
+const faviconVersion =
+  process.env.NEXT_PUBLIC_PROJECT_VERSION || process.env.NEXT_PUBLIC_FRONTEND_VERSION || '2.3.61'
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -43,8 +44,21 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://fwber.online'),
   title: 'fwber.online - Social Network - Join the Revolution in Social Networking',
-  description: 'Social Network - Friends, Dating, Connect, Ads, Groups, Fun, Love, and More! Sign up now to get 50 Tokens for AI Avatars and 3 Days of Gold Premium! fwber is the definitive privacy-first social network for dating, friends, and lifestyle matching.',
-  keywords: ['dating', 'matching', 'relationships', 'connect', 'friends', 'groups', 'ads', 'free tokens', 'premium dating', 'ai avatars', 'art'],
+  description:
+    'Social Network - Friends, Dating, Connect, Ads, Groups, Fun, Love, and More! Sign up now to get 50 Tokens for AI Avatars and 3 Days of Gold Premium! fwber is the definitive privacy-first social network for dating, friends, and lifestyle matching.',
+  keywords: [
+    'dating',
+    'matching',
+    'relationships',
+    'connect',
+    'friends',
+    'groups',
+    'ads',
+    'free tokens',
+    'premium dating',
+    'ai avatars',
+    'art',
+  ],
   authors: [{ name: 'fwber.online Team' }],
   manifest: '/manifest.json',
   icons: {
@@ -54,13 +68,12 @@ export const metadata: Metadata = {
       { url: '/icons/icon-512x512.png', type: 'image/png', sizes: '512x512' },
       { url: `/icon.svg?v=${faviconVersion}`, type: 'image/svg+xml', sizes: 'any' },
     ],
-    apple: [
-      { url: '/icons/icon-192x192.png' },
-    ],
+    apple: [{ url: '/icons/icon-192x192.png' }],
   },
   openGraph: {
     title: 'fwber.online - Social Network - Free Tokens for AI Avatars & Gold Premium!',
-    description: 'Sign up today with a referral link to unlock 50 Tokens for custom AI Avatars and 3 Days of Gold Premium instantly. Experience the best in social networking.',
+    description:
+      'Sign up today with a referral link to unlock 50 Tokens for custom AI Avatars and 3 Days of Gold Premium instantly. Experience the best in social networking.',
     url: process.env.NEXT_PUBLIC_APP_URL || 'https://fwber.online',
     type: 'website',
     locale: 'en_US',
@@ -69,11 +82,14 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'fwber.online - Social Network - Get Free Tokens & Gold Premium!',
-    description: 'Sign up today to unlock 50 Tokens for custom AI Avatars and 3 Days of Gold Premium instantly.',
+    description:
+      'Sign up today to unlock 50 Tokens for custom AI Avatars and 3 Days of Gold Premium instantly.',
   },
   alternates: {
     types: {
-      'application/json+oembed': `${process.env.NEXT_PUBLIC_APP_URL || 'https://fwber.online'}/api/oembed`,
+      'application/json+oembed': `${
+        process.env.NEXT_PUBLIC_APP_URL || 'https://fwber.online'
+      }/api/oembed`,
     },
   },
   robots: {
@@ -94,11 +110,7 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <head>
@@ -109,7 +121,7 @@ export default function RootLayout({
       </head>
 
       <body
-        className="min-h-screen bg-background font-sans antialiased text-optimized"
+        className="text-optimized min-h-screen bg-background font-sans antialiased"
         suppressHydrationWarning
       >
         <ThemeProvider
@@ -132,18 +144,21 @@ export default function RootLayout({
                 <ToastProvider>
                   <AnimatedParticles />
                   <AuthenticatedRealtimeProvider>
-                  <NativeForegroundNotificationBridge />
-                  <NotificationListener />
-                  <SafeWalkTracker />
-                  <div className="relative flex min-h-screen flex-col">
-                    <div className="flex-1">{children}</div>
-                  </div>
-                  <FeedbackModal />
-                  <PerformanceMonitor />
-                  {/* Version badge — reads from centralized root VERSION file at build time via next.config.js */}
-                  <div className="fixed bottom-1 right-1 text-[10px] text-muted-foreground opacity-50 pointer-events-none z-50">
-                    v{process.env.NEXT_PUBLIC_PROJECT_VERSION || process.env.NEXT_PUBLIC_FRONTEND_VERSION || '2.3.61'}
-                  </div>
+                    <NativeForegroundNotificationBridge />
+                    <NotificationListener />
+                    <SafeWalkTracker />
+                    <div className="relative flex min-h-screen flex-col">
+                      <div className="flex-1">{children}</div>
+                    </div>
+                    <FeedbackModal />
+                    <PerformanceMonitor />
+                    {/* Version badge — reads from centralized root VERSION file at build time via next.config.js */}
+                    <div className="pointer-events-none fixed bottom-1 right-1 z-50 text-[10px] text-muted-foreground opacity-50">
+                      v
+                      {process.env.NEXT_PUBLIC_PROJECT_VERSION ||
+                        process.env.NEXT_PUBLIC_FRONTEND_VERSION ||
+                        '2.3.61'}
+                    </div>
                   </AuthenticatedRealtimeProvider>
                 </ToastProvider>
               </SolanaProvider>

@@ -179,7 +179,7 @@ The `deploy.sh` script in `fwber-backend` handles the backend deployment correct
   MAIL_USERNAME=<mail-user>
   MAIL_PASSWORD=<mail-password>
   MAIL_ENCRYPTION=tls
-  MAIL_FROM_ADDRESS=noreply@fwber.online
+  MAIL_FROM_ADDRESS=FWBerLLC@gmail.com
   MAIL_FROM_NAME="fwber"
 
   AWS_ACCESS_KEY_ID=<aws-key>
