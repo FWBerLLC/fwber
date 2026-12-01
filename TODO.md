@@ -8,6 +8,7 @@
 ## 🔧 Open & Recently Closed Items (2026-11-06 – 2026-11-15, v2.3.55–v2.3.98)
 
 ### High Priority
+
 - [x] **Trust Score widget (SHIPPED 2026-11-30, v2.3.128)**: route-family orphan audit (86 families) — `/api/trust-score` was the only true backend-without-UI (contacts/venue families are consumed under other paths). Widget on /reputation with score/level/factors/next-level; battery 62 → 64; new `reputation.cy.js`.
 - [x] **Daily check-in widget (SHIPPED 2026-11-30, v2.3.127)**: `/user/checkin` backend had zero frontend surface — new dashboard sidebar widget (status/streak/claim, invalidates achievements + wallet). Battery 57 → 62 pinning the claim money math (10 claim + 10 achievement = exactly 20, re-claim no-op).
 - [x] **Trigger proof: photo unlock live + trigger tests (2026-11-30)**: battery 55 → 57 with a multipart photo-upload → `first_photo` unlock cycle (proves the third v2.3.126 wire live; email path pinned by `AchievementTriggers.test.ts` alongside matching). Backend suite 246.
@@ -57,6 +58,7 @@
 ## 🔧 Open Items (2026-11-04, v2.3.53 session)
 
 ### High Priority
+
 - [x] **Dashboard UI Reorganization & High-Value Consolidation (v2.3.53)** — Redesigned into 10 high-value categories, wired all standalone hub routes, and added descriptive tooltips to 100% of FeatureTiles (131 total).
 - [x] **System Tray Controller Inspection & Status Checker (v2.3.53)** — Verified tools/fwber-tray.ps1 and tools/fwber-tray.bat, created cross-platform monitor tools/fwber-tray-check.py.
 - [x] **Script Housekeeping & Non-Destructive Archiving (v2.3.53)** — Moved duplicate migration tools into tools/legacy/ and enhanced build.bat / start.bat.
@@ -64,11 +66,11 @@
 ## 🔧 Open Items (2026-10-31, v2.3.48 session)
 
 ### High Priority
+
 - [x] **Frontend local install never completes (closed v2.3.66, verified stale)** — Toolchain now present (`node_modules/.bin/tsc`, `next` binary) and `fwber-frontend` `tsc --noEmit` exits 0 locally (2026-11-13). The Oct/Nov install failures no longer reproduce; prod-only rule still means local servers stay off by choice, not by breakage.
 - [x] **`/rate-my-pussy` route — Robert decision: LEAVE AS-IS (2026-11-01)** — real page, stays unlinked from dashboard. No rename/gate/removal.
 - [x] **Solana dual-adapter migration (v2.3.54)** — `PhantomWalletAdapter` + `SolflareWalletAdapter` both missing from installed wallets 0.19.40. Migrate `SolanaProvider.tsx` imports.
 - [x] **Duplicate-surface merges — resolved via cross-links, no deletions (v2.3.53, Robert-approved)** — burner <-> burner-links, journals -> journal (canonical), unlocks ledger -> hub. `/home` kept as back-link target.
-
 
 - [x] **131/179 coverage + create-subpage analysis (v2.3.51)** — Appeals, Synced Contacts, Venue Dashboard tiles; all create-subpages verified reachable in-page (no action needed).- [x] **Dead-link purge + 128/179 coverage (v2.3.50)** — 10 dead tiles removed (full 118-href scan now clean); burner/journals pairs disambiguated by retitle; hardware, federation-settings, business-profile, group-matching tiles added. Final 20 unlinked all intentional and listed in CHANGELOG.- [x] **Dashboard coverage 102 -> 124 of 179 routes (v2.3.49)** — 22 tiles with tooltips; `/burner` restored after route-group miss; create/venue/dev/policy intentionally unlinked.
 
@@ -77,6 +79,7 @@
 - [x] **Duplicate pairs merged via cross-links, no deletions (v2.3.53)** — burner <-> burner-links, journals -> journal, unlocks ledger -> hub. rate-my-pussy left as-is per Robert.- [x] **Solana wallet-adapter drift — duplicate entry, closed by v2.3.54 item above** (imports moved to `-phantom`/`-solflare` packages).
 
 ### Medium Priority
+
 - [x] **dnd-kit / laravel-echo type declarations (v2.3.54 / v2.3.61)** — Consolidated into canonical `fwber-frontend/types/third-party-shims.d.ts` and typed `(photo: any)` in `app/photos/page.tsx`.
 - [x] **Duplicate journal surfaces — merged upstream (Protocol #277)** — `/journals` server-side redirects to canonical `/journal`; cross-links preserved non-destructively.
 - [x] **`nodemon` dropped (v2.3.53)** — backend `dev` runs on `tsx watch`; removed dead `nodemon` dependency from `fwber-backend-ts/package.json`.
@@ -84,30 +87,37 @@
 - [x] **Off-site backup replication (CLOSED 2026-11-16: laptop pull to M:\\fwber-backups via tools/backup-pull.ps1, nightly task fwber-backup-pull)** — still BLOCKED on Robert (needs Storage Box / S3 / DreamHost SSH key target).
 
 ## 🟢 Completed: Dev-Boot Fix + Dashboard Cleanup (v2.3.48, 2026-10-31)
+
 - [x] **Backend `npm run dev` crash-loop fixed** — `nodemon src/index.ts` could not resolve ESM `.js` imports under Node 26; now `tsx watch src/index.ts` (tsx 4.23.15). Health 200 verified.
 - [x] **Wallet login UI wiring fixed** — `fetchWalletNonce` destructured in login page + declared on `AuthContextType`; TS2304 gone.
 - [x] **Dashboard cleanup** — 4 dead tiles removed (`/chat-rooms`, `/burner`, `/icebreakers`, `/travel-mode` have no routes); Privacy dup removed; `/recommendations` + `/spaces` retitled; every tile now shows an info marker.
 - [x] **Truncated `csstype` types restored** — index.d.ts was cut at line 14,335 of 21,806; re-fetched from registry. `tsc` 8 -> 7 errors, zero in touched files.
 - [x] **`tools/README.md` corrected** — inventory now matches `tools/`, `tools/scripts/`, `tools/migrations/`, `tools/archive/` reality.
+
 ## 🔧 Open Items (2026-10-18)
 
 ### High Priority
+
 - [x] **Image URL migration (verified clean 2026-11-12, v2.3.60)** (currently intercepted at UI layer via `getAvatarUrl` + `OptimizedImage` dead-host check)
 - [x] **436 unguarded `.map()` calls (closed v2.3.65, verified)** — Full-frontend audit: 651 `.map(` sites, 131 `Array.isArray` guards, zero remaining `?.x.map(` optional-chain crash patterns (the v2.3.59 sweep fixed the last two: `NemesisFinder`, Privacy groups). Remainder are literal/state arrays. Re-open only if a new API-response `.map()` ships unguarded.
 
 ### Medium Priority
+
 - [ ] **Uploads directory empty on Hetzner**: No uploaded images survived previous deployments. User avatars/photos from old deployments are permanently lost — users must re-upload.
 - [x] **Login 401 transient failures (stale duplicate — root-caused & fixed v2.3.39)** — Autonomous governance layer dropped valid logins at health ≤70; auth is now fail-open with typed 401s. See the 2026-10-22 entry below.
 - [ ] **`bigint: Failed to load bindings`**: Non-critical (pure JS fallback works). Could rebuild native bindings for performance.
 
 ### Low Priority
+
 - [ ] **`CHANGELOG.md.new`** (182 KB): Leftover draft at repo root — historical record, leave as-is per policy.
 - [x] **border-gray-900 (v2.3.59)** - already resolved upstream (theme tokens 100% done); stale item closed.
 
 ### Scoped Out (User Directive 2026-10-18)
+
 - ~~Dashboard consolidation (combine all pages into one)~~ — User: "dont need to consolidate all"
 
 ## 🟢 Recently Completed (2026-10-18)
+
 - [x] **Theme token migration**: 4,863 replacements across 825 files — only `text-white` (intentional) remains
 - [x] **Dashboard nav coverage**: 104/180 routes directly linked (up from 88); admin panel links gated by `is_moderator`
 - [x] **Loading/error state coverage**: 180 routes now have `loading.tsx` + `error.tsx`
@@ -116,27 +126,32 @@
 - [x] **Tools cleanup**: Archived 19 stale scripts/configs to `tools/archive/`
 
 ## 🟢 Recently Completed: Muse Agent Review Integration (v2.3.43-44, 2026-10-26)
+
 - [x] **Sentry Replay restored** — the "removed in v10" conclusion came from a partial node_modules tree; `@sentry/replay` exists, import path fixed, privacy masking on (Muse caught it).
 - [x] **Next-16 fetch/cache audit** (39 sites): 0 authenticated server-component fetches; 1 public fetch missing cache policy fixed to `revalidate: 3600`.
 - [x] **Wallet login design adopted** from review (nonce + dual-proof linking, no mandatory SMS 2FA).
 
 ## 🟢 Recently Completed: Local LLM Integration (v2.3.42, 2026-10-26)
+
 - [x] **Shared on-box Ollama (`gemma-4-heretic`) wired into fwber** — all AI features (wingman, roasts, icebreakers, narrative reports) now work with ZERO cloud keys and survive cloud outages. `AI_PREFER_LOCAL=true` in production per the box's centralized-LLM policy.
 - [x] E2E verified on Hetzner (direct + full fallback chain).
 
 ## 🟢 Recently Completed: Next.js 16 + React 19 Migration (v2.3.41, 2026-10-25)
+
 - [x] **next 15→16.4.3, react 18→19.3.1** — last critical dependency cluster cleared. Validated on isolated server test checkout first: build green, 0 TS errors, 0 lint errors, smoke 200s on test port.
 - [x] **Redundant next-auth layer removed** (duplicate of the real auth-context flow; its v4 peers rejected Next 16).
 - [x] **Turbopack default**, `images.qualities` configured, malformed `favicon.ico` regenerated (Turbopack rejects it), edge runtime dropped from OG-image routes, dead Sentry replay config removed.
 - [x] **6 latent bugs fixed**: missing `cn` import (guaranteed crash), duplicate JSX attr, unguarded `other_user`, 3 stale interfaces, untyped query/axios results.
 
 ## 🟢 Recently Completed: Security & Dependency Pass (v2.3.40, 2026-10-25)
+
 - [x] **SSRF bypasses closed**: IPv4-mapped IPv6 smuggling, fail-open DNS, redirect-pivot connections; blocklist extended (CGNAT, tunnels); 18 tests incl. regressions.
 - [x] **Auth rate limiting**: zero-dep sliding-window limiter on all auth routes (was: none); trust-proxy fix for real client IPs; live-verified 429s.
 - [x] **Dependency audit**: backend 18 → **0 vulns** (nodemailer 10.2.1, sharp 0.35.5, ws et al.); frontend 155 → **112** (protobufjs 7.6.5 override; criticals 2 → 1).
 - [x] **78/78 tests** passing locally and on the server.
 
 ## 🟢 Recently Completed: Login Reliability & Restore Proof (v2.3.39, 2026-10-22)
+
 - [x] **Transient 401 root cause fixed**: decision engine delegates low-impact actions under degraded health (3+ dangling tasks = score ≤70 = every login rejected); executor audit-log failures killed successful logins; controller dressed every error as "Invalid credentials".
 - [x] **AuthError typed errors**: 401 only for deliberate auth failures; infra → generic 500 + server log.
 - [x] **failOpen auth**: login/register never gated by the autonomous governance layer.
@@ -144,20 +159,23 @@
 - [x] **Restore drill PASSED**: latest backup restored into scratch DB, 134/134 tables row-count consistent with production.
 
 ## 🟢 Recently Completed: Ops Hardening (v2.3.38, 2026-10-22)
+
 - [x] **Automated fwber backups**: nightly 03:30 → `/var/backups/fwber/` (DB dump + uploads + envs + nginx configs, 14-day retention). First archive verified.
 - [x] **Disk reclamation**: 93% → 87% root filesystem (stale `/tmp` backup copies, Docker cache, 2.4GB Next.js build cache).
 - [x] **Disk watchdog**: hourly cron — warns ≥90%, auto-clears rebuildable build cache ≥95%.
-- [x] **fwber.me retired permanently** (user decision 2026-10-22) — `fwber.online` is the only domain.
+- [x] **fwber.online retired permanently** (user decision 2026-10-22) — `fwber.online` is the only domain.
 
 ## 🟢 Recently Completed: Image Resilience & Cleanup (v2.3.37, 2026-10-22)
+
 - [x] **Missing-upload placeholder**: backend serves neutral gray PNG (HTTP 200) for any missing `/uploads/` image — kills the `_next/image` 500 class permanently.
-- [x] **Image-URL migration tool**: `fwber-backend-ts/scripts/migrate-image-urls.mjs` — canonicalizes legacy upload hosts (`fwber.me`/`fwber.site`/`api.*` spellings) → `api.fwber.online/uploads/`, journals every change, dry-run by default.
+- [x] **Image-URL migration tool**: `fwber-backend-ts/scripts/migrate-image-urls.mjs` — canonicalizes legacy upload hosts (`fwber.online`/`fwber.site`/`api.*` spellings) → `api.fwber.online/uploads/`, journals every change, dry-run by default.
 - [x] **Avatar dead-file cleanup**: avatar URLs pointing at missing files → NULL → DiceBear deterministic avatars (journaled).
 - [x] **DEAD_HOSTS regex broadened**: all retired domain spellings intercepted; live `fwber.online` excluded.
 - [x] **Theme tokens 100% done**: last `border-gray-900` → `border-foreground`.
 - [x] **Root script cleanup**: reusable audit tools tracked in `tools/`, one-time migration/fix scripts tracked in `tools/migrations/` (all retained).
 
 ## 🟢 Recently Completed: Phase 9 - Social Velocity & Federation (v2.2.5)
+
 - [x] **WebFinger Discovery**: Implement real handle-to-URI resolution in `FederationService`.
 - [x] **ActivityPub Inbound**: Implement `handleCreate` to ingest remote posts.
 - [x] **Federated Search**: Update Search UI/API to perform live remote lookups.
@@ -177,6 +195,7 @@
 - [x] **Peer Discovery**: Auto-track and manage remote federation servers.
 
 ## 🟢 Recently Completed: Phase 8 - Intelligent Match Refinement (v2.1.9)
+
 - [x] **Narrative Compatibility**: AI subagent explains match reasons based on question data.
 - [x] **Proximity Unification**: Merged real-time proximity history with matching scores (80/20).
 - [x] **Expansion**: Scaled value questions to 100+ (108 total) including Cyber-Noir ethics.
@@ -184,12 +203,14 @@
 - [x] **Bug Fix**: Resolved 500 error on federation actor detail endpoint.
 
 ## 🟢 Recently Completed: OkCupid Matching Engine (v2.1.5)
+
 - [x] **Geometric-Mean Heuristic**: Implemented mutual-satisfaction matching logic.
 - [x] **Value-Based Questions**: Launched `/settings/matching` and seeded Cyber-Noir questions.
 - [x] **Discovery Integration**: Injected compatibility scores into the recommendation feed.
 - [x] **Site Stability**: Verified full regression suite and resolved frontend build regressions.
 
 ## 🟢 Completed: v2.1.6-v2.1.7 Repository Reconciliation
+
 - [x] **Branch Merge**: Forward-merged feat/okcupid-matching-engine and feat/federation-hardening into main.
 - [x] **Prisma Regeneration**: Resolved 60 TS errors from new models not in generated client.
 - [x] **Frontend Fixup**: Resolved 20 TS errors from merge artifacts (duplicate axios, missing imports, type mismatches).
@@ -198,6 +219,7 @@
 - [x] **start.bat Updated**: Monorepo-aware dev launcher (backend :4000, frontend :3000).
 
 ## 🟢 Recently Completed: Phase 10 - Aura Chat Finalization (v2.3.17)
+
 - [x] **Aura Match Mode**: Toggle discovery based on emotional identity in the matches list.
 - [x] **Avatar Real-time Sync**: Wire `EmotionalIdentityService` rendering flow to `EvolvingAvatar` on match cards.
 - [x] **Aura-Matched Chat Endpoint**: Expose `/api/chat/aura` to initiate socket-driven atmospheric matches.
@@ -205,6 +227,7 @@
 - [x] **Vercel Config**: Add Cache-Control headers to invalidate stale front-end assets on push.
 
 ## 🟢 Recently Completed: Phase 10 - Dynamic Identity & Proximity Forum (v2.3.9)
+
 - [x] **Quest Verification**: Use ZK-proofs or NFC tags to verify quest completion tasks.
 - [x] **Group Aura**: Aggregate emotions of group chat participants to determine group-wide mood and theme.
 - [ ] **Photo Migration**: 157 photos in DB but files missing from uploads directory — need backup restore. *Mitigations shipped in v2.3.37: backend serves a placeholder PNG for any missing `/uploads/` image (no more optimizer 500s), avatar URLs to missing files cleared to NULL (DiceBear fallback), and all nulled references journaled in `fwber-backend-ts/image-url-migration-journal.json` for easy re-pointing after restore. `fwber-backend-ts/scripts/migrate-image-urls.mjs` re-checks existence on demand.*
@@ -229,11 +252,12 @@
 - [x] **Off-site backup replication**: `/var/backups/fwber/` is on the same disk as production — sync nightly to object storage or another box. Needs a target credential (Storage Box / S3 / second host). DreamHost SSH exists as an interim option.
 - [x] ~~**Backup restore drill**~~ — DONE (2026-10-22): `/usr/local/bin/fwber-restore-drill.sh`, monthly cron, first run PASSED (134/134 tables consistent).
 - [x] ~~**Transient login 401s**~~ — ROOT-CAUSED & FIXED (2026-10-22, v2.3.39): autonomous governance layer was delegating/dropping valid logins when system health score ≤70; also audit-ledger write failures killed successful logins. Auth now fail-open + typed 401s. See CHANGELOG 2.3.39.
-- [x] ~~**fwber.me domain renewal**~~ — RESOLVED (2026-10-22): user retired the domain permanently; `fwber.online` is canonical. Stale nginx `api.fwber.me` server block is harmless (DNS dead) but can be deleted whenever nginx is next touched.
+- [x] ~~**fwber.online domain renewal**~~ — RESOLVED (2026-10-22): user retired the domain permanently; `fwber.online` is canonical. Stale nginx `api.fwber.online` server block is harmless (DNS dead) but can be deleted whenever nginx is next touched.
 - [x] **Stripe Live Keys (DONE v2.3.100)**: live secret validated (charges/payouts enabled), webhook endpoint registered (`checkout.session.completed`), signing secret + publishable key wired on Hetzner. Raw-body verification bug fixed en route. Webhook dispatch fixed in v2.3.116 (premium grants tier, boosts activate; only generic token checkouts keep the flat 100 credit — that amount is Robert's call before real traffic).
 - [ ] **Email DNS**: Configure Resend MX/SPF/DKIM/DMARC records for production email.
 
 ## 🟢 Recently Completed: Phase 11 - 10,000x Shiny UI (v2.3.8)
+
 - [x] **Glassmorphism Design System**: Complete globals.css rewrite with glass, glow, shimmer utilities.
 - [x] **Animated Particles**: Canvas particle system with mouse tracking on all pages.
 - [x] **PremiumEffects Components**: AmbientGlow, ShimmerBorder, GlowingDot, PremiumBadge, GradientIcon.
@@ -246,38 +270,46 @@
 - [x] **Quest System**: Created quests table, seeded 5 demo quests, fixed 500 error.
 
 ## 🟢 Recently Completed: Phase 10 - Dynamic Identity & Proximity Forum (v2.3.7)
+
 - [x] **Atmospheric Messaging**: Dynamic chat themes based on participant vibes.
 - [x] **Conversation Vibe Heuristic**: Backend logic for combined mood detection.
 
 ## 🟢 Recently Completed: Phase 10 - Dynamic Identity & Proximity Forum (v2.3.6)
+
 - [x] **Aura-Matched Chat**: Suggested partners based on current emotional headspace.
 - [x] **Vibe Compatibility**: Heuristic to compute emotional affinity between users.
 
 ## 🟢 Recently Completed: Phase 10 - Dynamic Identity & Proximity Forum (v2.3.5)
+
 - [x] **Community Quests**: Autonomous challenge generation based on neighborhood mood.
 - [x] **Quest UI**: Integrated QuestBoard into the user dashboard for live tracking.
 - [x] **Quest Rewards**: Automated token distribution upon quest completion.
 
 ## 🟢 Recently Completed: Phase 10 - Dynamic Identity & Proximity Forum (v2.3.4)
+
 - [x] **Keyword Targeting**: Added granular matching between offers and sentiment keywords.
 - [x] **Vibe ROI Tracking**: Metrics to measure conversion lift from autonomous nudges.
 - [x] **Broadcast Attribution**: Link redemptions back to AI-triggered broadcasts.
 
 ## 🟢 Recently Completed: Phase 10 - Dynamic Identity & Proximity Forum (v2.3.3)
+
 - [x] **Autonomous Nudging**: Background task to trigger deals based on neighborhood mood.
 - [x] **Vibe Intelligence UI**: Dashboard for merchants to track sentiment trends.
 - [x] **Historical Vibe API**: Backend support for sentiment logging and retrieval.
 
 ## 🟢 Recently Completed: Phase 10 - Dynamic Identity & Proximity Forum (v2.3.2)
+
 - [x] **Aura Discovery**: Displayed user emotions in conversation list and proximity cards.
 - [x] **Auto-Refresh**: Background sentiment updates for active users via heartbeat.
 
 ## 🟢 Recently Completed: Phase 10 - Dynamic Identity & Proximity Forum (v2.3.1)
+
 - [x] **Threaded Comments**: Backend & Frontend support for nested replies in Local Pulse.
 - [x] **AI Merchant Vibe**: Integrated SentimentAnalysisService into merchant APIs.
 - [x] **Promotion Affinity**: Logic to match offers with neighborhood sentiment.
 
 ## 🟢 Recently Completed: Phase 10 - Dynamic Identity & Proximity Forum (v2.3.0)
+
 - [x] **Sentiment Engine**: Service to analyze user emotion from posts/messages.
 - [x] **Emotional Avatars**: Inject `current_emotion` into AI avatar generation prompts.
 - [x] **Aura UI**: Expanded `EvolvingAvatar` with Excited, Thoughtful, Cynical styles.
@@ -285,11 +317,13 @@
 - [x] **Admin Federation UI**: Peer management and domain blocking tools.
 
 ## 🟢 Recently Completed: Phase 9 - Social Velocity & Federation (v2.2.9)
+
 - [x] **ActivityPub Interop**: Bi-directional social actions and retractions.
 - [x] **Hardened Security**: DNS-level SSRF protection and frontend XSS sanitization.
 - [x] **AI Wingman Orchestration**: Proactive conversation analysis and social nudging.
 
 ## 🔴 Upcoming: Phase 9 - Finalization
+
 - [ ] **ActivityPub Federation**: Inbound WebFinger discovery shipped (v2.3.78) + contract/interop suites green (broadcast, HTTP signatures, inbox, actor/outbox, discovery). Remaining: live-node interop test against a real Mastodon/Pleroma instance (external infra).
 - [x] **Email Infrastructure**: Configure Resend DNS records (MX, SPF, DKIM, DMARC) for email delivery.
 - [ ] **AI Provider Keys**: Configure OpenRouter/OpenAI API keys for Wingman AI features.

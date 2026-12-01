@@ -3,7 +3,7 @@
 > **Last Updated:** 2026-11-15
 > **Version:** 2.3.128
 
-This document is the operational source of truth for deploying the active fwber stack on **`fwber.online`** (`fwber.me` was permanently retired on 2026-10-22).
+This document is the operational source of truth for deploying the active fwber stack on **`fwber.online`** (`fwber.online` was permanently retired on 2026-10-22).
 
 ## 0. Active Production Topology (All-Hetzner `fwber.online` — v2.3.128)
 
@@ -18,6 +18,7 @@ Since the v2.x TypeScript + Next.js 16 migration, **100% of production runs on H
 | *(On-box internal)* | `127.0.0.1:3306` / `:6379` / `:11434` | `systemd` | MySQL 8, Redis, shared local Ollama (`gemma-4-heretic`, `AI_PREFER_LOCAL=true`) |
 
 ### Critical Hetzner Co-Tenancy & Safety Rules
+
 1. **CPU Scheduling (`nice -n 10`)**: Always prefix server-side builds with `nice -n 10` (e.g. `nice -n 10 npm run build`, `nice -n 10 cargo build --release`) so co-hosted sites (`bobsgame.com`, `robertpelloni.com`, `hypernexus.site`, `tormentnexus.site`) are never starved.
 2. **Untracked Server Migrations**: Never run `git clean -fd` blindly over `/var/www/fwber/repo/fwber-backend-ts/prisma/migrations/` without preserving the baseline migration directory on the server.
 3. **Zero-Downtime Standalone Swap (`ops/hetzner/scripts/deploy-frontend.sh`)**: PM2 `fwber-frontend` runs `.standalone-live/fwber-frontend/server.js` so `next build` can rebuild `.next/` without deleting the active `server.js` module; once `copy-standalone-assets.mjs` finishes (`verbatimSymlinks: true` + `public/uploads` link), `.standalone-next` swaps atomically into `.standalone-live` (`<5ms` `mv`) before `pm2 restart fwber-frontend`.
@@ -34,10 +35,13 @@ Since the v2.x TypeScript + Next.js 16 migration, **100% of production runs on H
 ## 1. Historical Hybrid Topology Reference (Legacy Vercel + PHP)
 
 ### Frontend (`fwber.online`)
+
 Deploy `fwber-frontend` to **Vercel**.
 
 ### Hetzner VPS
+
 Host the following on a single production VPS initially:
+
 - `api.fwber.online` → Laravel backend
 - `ws.fwber.online` → Laravel Reverb websocket server
 - `geo.fwber.online` → Rust `fwber-geo` microservice
@@ -47,6 +51,7 @@ Host the following on a single production VPS initially:
 - scheduler / cron
 
 ### Suggested VPS Size
+
 - **Preferred:** 4–8 vCPU, 8–16 GB RAM, 80–160+ GB NVMe
 - **Best practical target:** 8 vCPU / 16 GB when sharing capacity with other projects like `bobsgame.com`
 - **Minimum acceptable starter:** 2 vCPU / 8 GB, with the expectation that you may resize upward later
@@ -68,11 +73,13 @@ Point domains as follows:
 ## 3. Vercel Frontend Configuration
 
 ### Vercel Project
+
 - **Root Directory:** `fwber-frontend`
 - **Build Command:** `npm run build`
 - **Output Directory:** `.next`
 
 ### Required Environment Variables
+
 ```env
 NEXT_PUBLIC_APP_URL=https://fwber.online
 NEXT_PUBLIC_API_URL=https://api.fwber.online
@@ -84,6 +91,7 @@ NEXT_PUBLIC_PROJECT_VERSION=<current root version>
 ```
 
 ### Notes
+
 - Do **not** append `/api` to `NEXT_PUBLIC_API_URL`
 - Let Vercel own the apex/frontend DNS records
 - Keep backend-only secrets out of Vercel
@@ -93,6 +101,7 @@ NEXT_PUBLIC_PROJECT_VERSION=<current root version>
 ## 4. Hetzner Backend Stack
 
 Install and configure the following on Ubuntu 24.04 LTS:
+
 - Nginx
 - PHP 8.4 + PHP-FPM
 - Composer
@@ -104,12 +113,15 @@ Install and configure the following on Ubuntu 24.04 LTS:
 - Certbot TLS certificates
 
 ### Directory Convention
+
 Suggested path:
+
 ```bash
 /var/www/fwber/repo/
 ```
 
 Repository layout beneath it:
+
 - `/var/www/fwber/repo/fwber-backend`
 - `/var/www/fwber/repo/fwber-frontend`
 - `/var/www/fwber/repo/fwber-geo`
@@ -159,6 +171,7 @@ STRIPE_WEBHOOK_SECRET=whsec_...
 ```
 
 ### Important Notes
+
 - `QUEUE_CONNECTION=redis` is now preferred over older database-queue guidance
 - `CACHE_STORE=redis` and `SESSION_DRIVER=redis` are the production recommendation
 - backend production should assume active restored systems exist: AI, premium billing, merchant marketplace, websockets, geo
@@ -168,6 +181,7 @@ STRIPE_WEBHOOK_SECRET=whsec_...
 ## 6. Deployment Commands
 
 ### Initial Backend Bring-Up
+
 ```bash
 cd /var/www/fwber/repo/fwber-backend
 composer install --no-dev --optimize-autoloader
@@ -179,12 +193,15 @@ php artisan optimize
 ```
 
 ### Re-Deploy Sequence
+
 Use the in-repo deploy script for the repeatable path. Note that there are separate scripts for the PHP and TypeScript backends.
 
 #### TypeScript Backend (fwber-backend-ts)
+
 GitHub Actions deployment for the TS backend targets Hetzner via `.github/workflows/deploy-backend.yml` (Main/Production) and `.github/workflows/deploy-staging.yml` (Staging).
 
 To manually deploy the TS backend:
+
 ```bash
 # Deploy main (Production)
 /var/www/fwber/repo/ops/hetzner/scripts/deploy-backend-ts.sh main
@@ -198,7 +215,9 @@ To manually deploy the TS backend:
 > **Rollback artifact (Verified standard, from 2026-11-13):** before the `reset --hard`, tag the server's current HEAD: `git tag rollback/pre-deploy-<yyyymmdd>-<shortsha> <sha>` (server-local tags; first: `rollback/pre-deploy-20261113-c725168`). Rollback = `git reset --hard <tag>` + rebuild + PM2 restarts. Framework upgrades and auth-layer changes still ship as SEPARATE deploys.
 
 #### PHP Backend (fwber-backend)
+
 GitHub Actions backend deployment should now target Hetzner as well, using `.github/workflows/deploy-backend.yml` plus repository secrets:
+
 - note: the deploy script now explicitly sources rustup Cargo from `~/.cargo/env` / `~/.cargo/bin` so `fwber-geo` builds correctly in non-login CI SSH sessions as well as manual shells
 - validated: the GitHub `Deploy Backend (Hetzner)` workflow has now completed successfully end-to-end after secrets setup and the rustup-path fix
 - supporting CI workflows were also trimmed/aligned so backend/frontend verification no longer competes with stale duplicate pipelines
@@ -211,7 +230,6 @@ GitHub Actions backend deployment should now target Hetzner as well, using `.git
 - `HETZNER_SSH_KEY`
 - optional `HETZNER_PROJECT_PATH`
 - optional `HETZNER_REVERB_APP_KEY`
-
 
 ```bash
 FWBER_RUN_SMOKE_CHECK=1 /var/www/fwber/repo/ops/hetzner/scripts/deploy-backend.sh
@@ -260,22 +278,27 @@ sudo systemctl reload nginx
 Run the following under `systemd`:
 
 ### Queue Worker
+
 ```bash
 php artisan queue:work --sleep=3 --tries=3 --timeout=120
 ```
 
 ### Reverb
+
 ```bash
 php artisan reverb:start --host=127.0.0.1 --port=8080
 ```
 
 ### Geo Service
+
 ```bash
 /var/www/fwber/repo/fwber-geo/target/release/fwber-geo
 ```
 
 ### Scheduler
+
 Use cron or a persistent scheduler process:
+
 ```cron
 * * * * * cd /var/www/fwber/repo/fwber-backend && /usr/bin/php artisan schedule:run >> /var/log/fwber-scheduler.log 2>&1
 ```
@@ -285,20 +308,25 @@ Use cron or a persistent scheduler process:
 ## 8. Nginx Proxy Layout
 
 ### `api.fwber.online`
+
 - Serve Laravel `public/`
 - Pass PHP to `php8.4-fpm`
 
 ### `ws.fwber.online`
+
 - Reverse proxy to Reverb on `127.0.0.1:8080`
 - Ensure websocket upgrade headers are passed through
 
 ### `geo.fwber.online`
+
 - Reverse proxy to Rust geo service on `127.0.0.1:8081`
 
 The detailed Hetzner/Vercel production blueprint lives in:
+
 - `docs/ai/deployment/hetzner-vercel-production.md`
 
 Ready-to-copy infrastructure templates also live in:
+
 - `ops/hetzner/nginx/`
 - `ops/hetzner/systemd/`
 - `ops/hetzner/scripts/`
@@ -310,6 +338,7 @@ Ready-to-copy infrastructure templates also live in:
 Always verify the following after a major version bump or infrastructure move:
 
 Automation support now exists in:
+
 - `ops/hetzner/scripts/smoke-check.sh`
 - `ops/hetzner/scripts/deploy-backend.sh` (`FWBER_RUN_SMOKE_CHECK=1`)
 - timestamped smoke-check report artifacts under `logs/deploy-reports/` (or `FWBER_DEPLOY_REPORT_DIR`)
@@ -362,25 +391,32 @@ Run this checklist before enabling live billing:
 Earlier DreamHost deployment guidance should now be treated as **legacy reference only**. fwber’s active production recommendation is **Hetzner VPS + Vercel frontend**.
 
 ### Autonomous Monitoring
+
 To enable real-time monitoring of the autonomous protocol, ensure the `autonomous_actions` and `autonomous_settings` tables are migrated. The dashboard is available at `/admin/monitoring` for users with the `is_moderator` flag.
 
 ### OkCupid Matching Engine (v2.1.5+)
+
 The new matching engine requires additional Prisma models. Ensure you run `npx prisma generate` in `fwber-backend-ts` after deployment.
+
 - **Required Tables**: `matching_questions`, `matching_options`, `user_matching_answers`.
 - **Seeding**: Run `node dist/lib/seeds/matching-questions.js` (or use the provided seed script via the backend maintenance console) to populate initial value-based questions.
 
 ### Staging Operations
+
 The platform supports a dedicated staging environment for pre-production validation.
 
 **Staging Deployment**:
+
 1. Push changes to the `staging` branch.
 2. The GitHub Action `Deploy Backend (Hetzner Staging)` will automatically trigger.
 3. To manually deploy from the Hetzner terminal:
+
    ```bash
    /var/www/fwber/repo/ops/hetzner/scripts/deploy-backend-ts.sh staging
    ```
 
 **Staging Validation**:
+
 1. Check staging health: `https://api-staging.fwber.online/api/health`
 2. Run automated regression: `cd fwber-backend-ts && npm run test`
 3. Verify matching engine UI at `/settings/matching` on the staging frontend.
@@ -388,6 +424,7 @@ The platform supports a dedicated staging environment for pre-production validat
 ## 12. Local Developer Operations & System Tray Controller (v2.3.53)
 
 For local development and debugging on Windows/local servers, FWBer provides a native Windows notification area controller:
+
 - **Launcher**: `start.bat --tray` or `tools/fwber-tray.bat`
 - **Script**: `tools/fwber-tray.ps1`
 - **Managed Services**:

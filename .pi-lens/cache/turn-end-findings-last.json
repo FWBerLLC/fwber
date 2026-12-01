@@ -1,6 +1,6 @@
 {
-  "signature": "fwber-frontend/app/dashboard/page.tsx::ℹ️ Advisory — no action required this turn:\nCode-quality warnings introduced/touched this turn: 3 across 1 file(s).\nTop rules: high-complexity×1, high-fan-out×1, high-import-coupling×1\nDetails written to .pi-lens/cache/code-quality-warnings.json\nNo action required unless you are already refactoring these areas.",
+  "signature": "DEPLOY.md|fwber-frontend/lib/utils/avatar.ts|HANDOFF.md|MEMORY.md|TODO.md::ℹ️ Advisory — no action required this turn:\nCode-quality warnings introduced/touched this turn: 3 across 2 file(s).\nTop rules: MD060×2, MD041×1\nDetails written to .pi-lens/cache/code-quality-warnings.json\nNo action required unless you are already refactoring these areas.",
   "sessionId": "019eefaf-b346-7ef3-82cf-bd21fc7724d6",
-  "projectSeqStart": 132,
-  "projectSeqEnd": 133
+  "projectSeqStart": 135,
+  "projectSeqEnd": 144
 }

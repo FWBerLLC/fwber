@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.3.129] - 2026-12-01
+
+### Dashboard UI Consolidation (v2.4.0)
+
+- Complete rewrite of `dashboard/page.tsx` — data-driven architecture, 1896 → 579 lines
+- 150+ features organized into 9 value-first categories with progressive disclosure
+- Tooltips on every metric card and feature tile explaining what each does
+- Category filter pills + instant search across all features
+- Primary categories (Discover, Chat, Local) always expanded; secondary collapsed
+- Compact responsive tile grid (2-5 columns) replacing sprawling FeatureTiles
+- Adding a new feature = one line in the data array, no JSX changes needed
+
+### Domain Migration
+
+- Primary domain changed from `fwber.me` (expired) to `fwber.online`
+- All code references updated
+- Nginx configs confirmed for `fwber.online` + subdomains
+
 ## [2.3.128] - 2026-11-30
 
 ### Trust Score Widget
@@ -416,7 +434,7 @@
 
 - **Backend Health & Centralized Version Provenance (`fwber-backend-ts/src/lib/version.ts`, `src/routes/health.ts`, `src/routes/webfinger.ts`, `src/index.ts`, `tests/HealthEndpoints.test.ts`):**
   - Fixed a silent production health-check blind spot: `src/index.ts` mounted `app.use('/api/health', healthRoutes)`, while `src/routes/health.ts` only implemented `GET /metrics` — causing `GET /api/health` on `api.fwber.online` and `fwber.online` (and `tools/check_rewrites.py`) to fall through to the `app.use('/api', ...)` catch-all and return `200 []` even if MySQL were completely disconnected.
-  - Implemented `GET /api/health` (`router.get('/', ...)`) executing `prisma.$queryRaw\`SELECT 1\`` and returning `200 { status: 'ok', database: 'connected', version: '2.0.0-ts', app_version, uptime_seconds }` or `503` on failure; updated `GET /api/health/metrics` to use `SELECT 1` and return `503` when degraded; consolidated `getAppVersion()` into `src/lib/version.ts` (shared across `/health`, `/api/health`, `/api/health/metrics`, `/`, and `/nodeinfo/2.1`).
+  - Implemented `GET /api/health` (`router.get('/', ...)`) executing `prisma.$queryRaw\`SELECT 1\`` and returning `200 { status: 'ok', database: 'connected', version: '2.0.0-ts', app_version, uptime_seconds }` or `503` on failure; updated `GET /api/health/metrics` to use `SELECT 1` and return `503` when degraded; consolidated `getAppVersion()` into `src/lib/version.ts` (shared across `/health`,`/api/health`,`/api/health/metrics`,`/`, and`/nodeinfo/2.1`).
   - Removed the unreachable dead duplicate `app.get('/.well-known/webfinger', ...)` shadow handler from `src/index.ts` (superseded by `webfingerRoutes`).
   - Added `tests/HealthEndpoints.test.ts` (4 cases) verifying `getAppVersion()`, `GET /api/health` (`200` non-array JSON + `503` on DB error), and `GET /api/health/metrics`.
 - **Rewrite Verifier & Deploy Script Safety (`tools/check_rewrites.py`, `ops/hetzner/scripts/deploy-backend-ts.sh`, `.github/workflows/deploy-backend.yml`, `fwber-geo/Cargo.toml`):**
@@ -670,7 +688,6 @@
 - Dry-run no longer overwrites image-url-migration-journal.json (only --apply writes). Restored the v2.3.37 committed journal (1 nulled avatar record) after the dry-run clobbered the server working copy.
 - CDP 9222 verified live read-only: muse.ai Chat-Bobbi tab plus Gemini and ChatGPT tabs present.
 
-
 ## [2.3.59] - 2026-11-12
 
 ### Fixed (unguarded .map() crash sites)
@@ -717,7 +734,6 @@
 - Register x2 PASS (QA Alpha ID 188, Beta ID 189; `POST /api/auth/register` 201 twice). Socket badge "Connected" both sides PASS — the old Disconnected defect did not reproduce. Profile views register.
 - Friend request FAIL (this fix), messaging FAIL (no Message/compose UI; chat match-gated), block NOT APPLICABLE (no block-creation UI exists; backend + unblock UI do). See TODO for the UI follow-ups.
 
-
 ## [2.3.54] - 2026-11-03
 
 ### DEPLOYED to Hetzner live prod
@@ -732,10 +748,10 @@
 - `app/photos/page.tsx`: explicit `(photo: any)` on reorder map, `DragEndEvent` value-import replaced (was TS2709 against the shim).
 - Verified: frontend `tsc --noEmit` EXIT 0, backend `tsc --noEmit` EXIT 0.
 
-
 ## [2.3.53] - 2026-11-04
 
 ### Dashboard High-Value Redesign & Comprehensive Tooltip Wiring
+
 - Redesigned and restructured the dashboard into 10 high-value priority sections:
   1. Discover & Connect (Recommendations, Matches, Admirers, Personality Preferences, Match Analytics, Group Matching, NFC Tap, Search, Scenes & Vibe Hub, Discover Feed, Rate My Cat showcase, Connections Hub)
   2. Real-Time Chat & Social Spaces (Messages, Friends, Chatrooms, Audio Rooms, Live Spaces, Groups, Topics & Threads, Bulletins, Ephemeral QR Burner, Burner Links Hub, Notifications, Activity Stream)
@@ -751,12 +767,14 @@
 - Linked previously standalone hubs: /scenes, /connections, /plans, /places, /economy, /commerce, /operations, /support, /settings/account, /tier-demo, /rate-my-pussy (Rate My Cat), /help, /privacy, /verify, /subscription, /roast, /content-generation, /wingman/vibe, /settings/identity, /settings/notifications, and /settings/verification.
 
 ### System Tray & Scripts Modernization
+
 - Audited tools/fwber-tray.ps1 and tools/fwber-tray.bat for process spawning, port reclamation (4003, 3000), and clean exit.
 - Added cross-platform port & log monitor tools/fwber-tray-check.py.
 - Archived one-off duplicate migration tools to tools/legacy/.
 - Updated build.bat and start.bat with tray launch guidance and clean exit handling.
 
 ### Verified
+
 - tools/check_nav_coverage.py: 135 linked routes.
 - tools/fwber-tray-check.py: Clean port inspection and diagnostics.
 - VERSION and VERSION.md bumped to 2.3.53.
@@ -771,6 +789,7 @@
 ### Verified
 
 - `tools/check_nav_coverage.py`: 131 linked / 17 excluded-with-reason / 0 dead hrefs. `tsc --noEmit`: 8 errors, zero in touched files (unchanged pre-existing set).
+
 ## [2.3.51] - 2026-11-01
 
 ### Added (coverage 131 of 179)
@@ -785,6 +804,7 @@
 ### Verified
 
 - `tools/check_nav_coverage.py`: 131 linked, 0 dead dashboard hrefs. `tsc --noEmit`: 8 errors, zero in touched files (unchanged pre-existing set).
+
 ## [2.3.50] - 2026-11-01
 
 ### Fixed (dead-link purge + duplicate disambiguation)
@@ -799,6 +819,7 @@
 ### Verified
 
 - `tsc --noEmit`: 8 errors, zero in touched files (same pre-existing set as v2.3.49). `tools/check_nav_coverage.py`: 128 linked, 0 dead dashboard hrefs.
+
 ## [2.3.49] - 2026-11-01
 
 ### Added (dashboard coverage from nav audit)
@@ -814,6 +835,7 @@
 ### Known (pre-existing, in TODO)
 
 - 8 `tsc` errors in untouched files: dnd-kit declarations + implicit any (photos), `PhantomWalletAdapter`/`SolflareWalletAdapter` export drift (SolanaProvider — needs adapter import migration), missing `@sentry/replay` dep (instrumentation-client), laravel-echo declarations.
+
 ## [2.3.48] - 2026-10-31
 
 ### Fixed
@@ -828,6 +850,7 @@
 - `node_modules/csstype/index.d.ts` was truncated mid-file (14,335 of 21,806 lines), breaking `tsc`; restored from the registry tarball. 7 type errors remain, all in untouched files: dnd-kit declarations + implicit any (photos), `PhantomWalletAdapter` export drift (SolanaProvider), missing `@sentry/replay` dep (instrumentation-client), laravel-echo declarations.
 - All 5 local feature branches already merged into main (0 unique commits); `git fetch` clean with nothing to pull; no submodules registered.
 - Tray (`tools/fwber-tray.ps1`) menu verified from source: Open Frontend/Backend, Start/Stop All, Open Log Folder, Refresh Status, Quit Servers and Tray. GUI not launched in this session.
+
 ## [2.3.47] - 2026-10-26
 
 ### Added / Fixed (Robert-authorized: deploy + wallet hardening + Muse review)

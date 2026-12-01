@@ -12,7 +12,7 @@ const DICEBEAR_BASE = 'https://api.dicebear.com/7.x/avataaars/svg';
  * @returns A valid URL string
  */
 // Legacy upload URLs pointing to decommissioned hosts — skip these entirely.
-// Covers every retired spelling (api.fwber.me, fwber.me, fwber.site, …) but
+// Covers every retired spelling (api.fwber.online, fwber.online, fwber.site, …) but
 // deliberately NOT fwber.online (the live canonical domain).
 const DEAD_HOSTS = /https?:\/\/(?:www\.)?(?:api\.)?fwber\.(?:me|site)\//;
 
