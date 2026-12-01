@@ -101,12 +101,7 @@ export const metadata: Metadata = {
     'X-DNS-Prefetch-Control': 'on',
     'mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-status-bar-style': 'black-translucent',
-  },
-  // Bing Webmaster Tools verification
-  verification: {
-    other: {
-      'msvalidate.01': '3687B14003662979659C80945D506F38',
-    },
+    'msvalidate.01': '3687B14003662979659C80945D506F38',
   },
 }
 
