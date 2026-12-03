@@ -19,6 +19,7 @@ import { AnimatedParticles } from '@/components/AnimatedParticles'
 import SafeWalkTracker from '@/components/safety/SafeWalkTracker'
 import AssetRecovery from '@/components/AssetRecovery'
 import { AuthenticatedRealtimeProvider } from '@/components/AuthenticatedRealtimeProvider'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import GlobalSubpageNav from '@/components/GlobalSubpageNav'
 import NativeForegroundNotificationBridge from '@/components/NativeForegroundNotificationBridge'
 
@@ -112,7 +113,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* DNS prefetch for better performance */}
         <link rel="dns-prefetch" href="//api.fwber.online" />
         <link rel="preconnect" href="https://api.fwber.online" />
-        <meta name="msvalidate.01" content="3687B14003662979659C80945D506F38" />
       </head>
 
       <body
@@ -142,9 +142,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <NativeForegroundNotificationBridge />
                     <NotificationListener />
                     <SafeWalkTracker />
+                    <TooltipProvider>
                     <div className="relative flex min-h-screen flex-col">
                       <div className="flex-1">{children}</div>
                     </div>
+                    </TooltipProvider>
                     <FeedbackModal />
                     <PerformanceMonitor />
                     {/* Version badge — reads from centralized root VERSION file at build time via next.config.js */}
