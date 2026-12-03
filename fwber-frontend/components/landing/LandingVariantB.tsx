@@ -57,7 +57,9 @@ export default function LandingVariantB() {
       <div className="flex min-h-screen items-center justify-center bg-card dark:bg-background">
         <div className="text-center">
           <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-blue-500"></div>
-          <p className="text-muted-foreground dark:text-muted-foreground">Redirecting to dashboard...</p>
+          <p className="text-muted-foreground dark:text-muted-foreground">
+            Redirecting to dashboard...
+          </p>
         </div>
       </div>
     )
@@ -69,7 +71,7 @@ export default function LandingVariantB() {
         <ReferralBanner />
       </Suspense>
       {/* Navigation */}
-      <nav className="sticky top-0 z-50 border-b border-slate-200/70 bg-card backdrop-blur-xl dark:border-slate-800/80 dark:dark:bg-card/90 dark:bg-slate-950/85">
+      <nav className="sticky top-0 z-50 border-b border-slate-200/70 bg-card backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-950/85 dark:dark:bg-card/90">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 justify-between">
             <div className="flex items-center">
@@ -83,10 +85,16 @@ export default function LandingVariantB() {
 
             {/* Desktop Menu */}
             <div className="hidden items-center space-x-8 md:flex">
-              <Link href="#features" className="font-medium text-muted-foreground hover:text-blue-600">
+              <Link
+                href="#features"
+                className="font-medium text-muted-foreground hover:text-blue-600"
+              >
                 Features
               </Link>
-              <Link href="#safety" className="font-medium text-muted-foreground hover:text-blue-600">
+              <Link
+                href="#safety"
+                className="font-medium text-muted-foreground hover:text-blue-600"
+              >
                 Safety
               </Link>
               <ThemeToggle />
@@ -131,7 +139,7 @@ export default function LandingVariantB() {
               with end-to-end encryption.
             </p>
 
-            <div className="mx-auto mb-10 w-full max-w-2xl rounded-[28px] border border-white/70 bg-card p-4 shadow-[0_24px_60px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-white/10 dark:dark:bg-card/70 dark:bg-slate-900/35">
+            <div className="mx-auto mb-10 w-full max-w-2xl rounded-[28px] border border-white/70 bg-card p-4 shadow-[0_24px_60px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/35 dark:dark:bg-card/70">
               <InspireQuote />
             </div>
 
@@ -295,7 +303,9 @@ export default function LandingVariantB() {
                 <Ghost className="h-6 w-6 text-purple-500" />
               </div>
               <div>
-                <h3 className="mb-2 text-xl font-bold text-foreground dark:text-foreground">AI Avatars</h3>
+                <h3 className="mb-2 text-xl font-bold text-foreground dark:text-foreground">
+                  AI Avatars
+                </h3>
                 <p className="text-muted-foreground dark:text-muted-foreground">
                   Be anyone you want. Browse anonymously with a custom AI persona until you&apos;re
                   ready to reveal the real you.
@@ -425,7 +435,7 @@ export default function LandingVariantB() {
       </div>
 
       {/* Safety Section */}
-      <div id="safety" className="dark:bg-background py-24 text-white">
+      <div id="safety" className="py-24 text-white dark:bg-background">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center justify-between md:flex-row">
             <div className="mb-12 md:mb-0 md:w-1/2">
@@ -450,8 +460,10 @@ export default function LandingVariantB() {
               </ul>
             </div>
             <div className="md:w-5/12">
-              <div className="rounded-2xl border dark:border-border dark:bg-card p-8">
-                <h3 className="mb-4 text-2xl font-bold">Join FWBer — be one of the first members</h3>
+              <div className="rounded-2xl border p-8 dark:border-border dark:bg-card">
+                <h3 className="mb-4 text-2xl font-bold">
+                  Join FWBer — be one of the first members
+                </h3>
                 <p className="mb-8 text-muted-foreground">
                   Create your free account today and start exploring matches in your area.
                 </p>
@@ -479,13 +491,22 @@ export default function LandingVariantB() {
               <p className="mt-2 text-muted-foreground">© 2026 fwber. All rights reserved.</p>
             </div>
             <div className="flex space-x-8">
-              <Link href="/privacy" className="text-muted-foreground hover:text-foreground dark:text-foreground">
+              <Link
+                href="/privacy"
+                className="text-muted-foreground hover:text-foreground dark:text-foreground"
+              >
                 Privacy Policy
               </Link>
-              <Link href="/terms" className="text-muted-foreground hover:text-foreground dark:text-foreground">
+              <Link
+                href="/terms"
+                className="text-muted-foreground hover:text-foreground dark:text-foreground"
+              >
                 Terms of Service
               </Link>
-              <Link href="/contact" className="text-muted-foreground hover:text-foreground dark:text-foreground">
+              <Link
+                href="/contact"
+                className="text-muted-foreground hover:text-foreground dark:text-foreground"
+              >
                 Contact Us
               </Link>
             </div>

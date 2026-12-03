@@ -37,10 +37,7 @@ const getBackendVersion = () => {
 
 const getFrontendVersion = () => {
   // Prefer centralized root VERSION first so footer/admin version badges never drift
-  for (const candidate of [
-    path.join(__dirname, '../VERSION'),
-    path.join(__dirname, 'VERSION'),
-  ]) {
+  for (const candidate of [path.join(__dirname, '../VERSION'), path.join(__dirname, 'VERSION')]) {
     try {
       const v = fs.readFileSync(candidate, 'utf8').trim()
       if (v) return v

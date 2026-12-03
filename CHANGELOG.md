@@ -1,5 +1,31 @@
 # Changelog
 
+## [2.3.130] - 2026-12-03
+
+### Visual Testing & Quality Assurance
+
+- Comprehensive CDP-based visual audit of 9 public pages via Edge DevTools Protocol
+- Fixed TooltipProvider missing at root layout (Radix tooltip errors on all pages)
+- Fixed CSP `img-src` missing DiceBear avatar domain (images blocked)
+- Fixed Logo component showing "fwber.me" → "fwber.online"
+- Fixed H1 tags on landing (Variant B), login, register, forgot-password pages (SEO)
+- Fixed Nginx static file serving (persistent chunk directory outside .next/)
+- Deploy script now preserves old JS/CSS chunks across builds (prevents 404s)
+- Full process restart on deploy (clears Next.js HTML cache)
+- 163 missing photo files converted to DiceBear avatar URLs
+- Rust toolchain upgraded 1.75 → 1.100.1 (geo service rebuilt)
+- Stripe live keys wired + webhook registered
+- Bing verification (DNS CNAME) + IndexNow submission (8 pages)
+
+### Testing Results
+
+- 0 broken images across all pages
+- 0 missing alt tags (accessibility)
+- 0 JavaScript exceptions (only expected 401/404s)
+- HTML5 form validation working on all forms
+- Theme toggle (light/dark) functional
+- All 17 landing page links valid
+
 ## [2.3.129] - 2026-12-01
 
 ### Dashboard UI Consolidation (v2.4.0)

@@ -143,9 +143,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <NotificationListener />
                     <SafeWalkTracker />
                     <TooltipProvider>
-                    <div className="relative flex min-h-screen flex-col">
-                      <div className="flex-1">{children}</div>
-                    </div>
+                      <div className="relative flex min-h-screen flex-col">
+                        <div className="flex-1">{children}</div>
+                      </div>
                     </TooltipProvider>
                     <FeedbackModal />
                     <PerformanceMonitor />

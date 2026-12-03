@@ -1162,215 +1162,213 @@ export default function DashboardPage() {
 
   return (
     <ProtectedRoute>
-        <div className="min-h-screen bg-muted/50 dark:bg-background">
-          <AppHeader />
-          <DailyStreakModal
-            isOpen={isStreakModalOpen}
-            currentStreak={dailyStreak}
-            onClose={() => setIsStreakModalOpen(false)}
-          />
+      <div className="min-h-screen bg-muted/50 dark:bg-background">
+        <AppHeader />
+        <DailyStreakModal
+          isOpen={isStreakModalOpen}
+          currentStreak={dailyStreak}
+          onClose={() => setIsStreakModalOpen(false)}
+        />
 
-          <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-            {/* ── Greeting ── */}
-            <div className="mb-6">
-              <h2 className="text-2xl font-bold text-foreground">
-                Hey, {(user as any)?.display_name || (user as any)?.name || 'there'} 👋
-              </h2>
-              <p className="mt-1 text-muted-foreground">
-                Everything you need — organized by what matters most.
-              </p>
+        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          {/* ── Greeting ── */}
+          <div className="mb-6">
+            <h1 className="text-2xl font-bold text-foreground">
+              Hey, {(user as any)?.display_name || (user as any)?.name || 'there'} 👋
+            </h1>
+            <p className="mt-1 text-muted-foreground">
+              Everything you need — organized by what matters most.
+            </p>
+          </div>
+
+          {/* ── Key Metrics ── */}
+          {statsLoading ? (
+            <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="h-24 animate-pulse rounded-2xl bg-muted" />
+              ))}
             </div>
-
-            {/* ── Key Metrics ── */}
-            {statsLoading ? (
-              <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
-                {[...Array(5)].map((_, i) => (
-                  <div key={i} className="h-24 animate-pulse rounded-2xl bg-muted" />
-                ))}
-              </div>
-            ) : (
-              <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
-                <MetricCard
-                  href="/matches"
-                  icon={<Heart className="h-5 w-5" />}
-                  value={stats?.total_matches || 0}
-                  label="Matches"
-                  detail={`${stats?.pending_matches || 0} pending`}
-                  accent="pink"
-                  tip="People who mutually liked you. Click to see your match list."
-                />
-                <MetricCard
-                  href="/messages"
-                  icon={<MessageSquare className="h-5 w-5" />}
-                  value={stats?.conversations || 0}
-                  label="Chats"
-                  detail={`${stats?.response_rate || 0}% response`}
-                  accent="blue"
-                  tip="Active conversations. Your response rate affects your visibility."
-                />
-                <MetricCard
-                  href="/profile-views"
-                  icon={<Eye className="h-5 w-5" />}
-                  value={stats?.profile_views || 0}
-                  label="Views"
-                  detail={`${stats?.today_views || 0} today`}
-                  accent="green"
-                  tip="Total profile views. More views = more potential matches."
-                />
-                <MetricCard
-                  href="/matching"
-                  icon={<TrendingUp className="h-5 w-5" />}
-                  value={`${stats?.match_score_avg || 0}%`}
-                  label="Compatibility"
-                  detail="avg score"
-                  accent="purple"
-                  tip="Your average compatibility score across all matches. Higher = better connections."
-                />
-                <MetricCard
-                  href="/daily-checkin"
-                  icon={<Flame className="h-5 w-5" />}
-                  value={dailyStreak}
-                  label="Streak"
-                  detail={dailyStreak > 0 ? 'days active' : 'Start today!'}
-                  accent="orange"
-                  tip="Daily check-in streak. Longer streaks = bonus tokens and better visibility."
-                />
-              </div>
-            )}
-
-            {/* ── Activity + Sidebar ── */}
-            <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <div className="space-y-6 lg:col-span-2">
-                <QuestBoard />
-                <DailyCheckinWidget />
-                <ActivityFeed maxItems={5} showRefresh />
-              </div>
-              <div className="space-y-4">
-                <ProfileCompletenessWidget />
-                <AchievementsList />
-              </div>
+          ) : (
+            <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+              <MetricCard
+                href="/matches"
+                icon={<Heart className="h-5 w-5" />}
+                value={stats?.total_matches || 0}
+                label="Matches"
+                detail={`${stats?.pending_matches || 0} pending`}
+                accent="pink"
+                tip="People who mutually liked you. Click to see your match list."
+              />
+              <MetricCard
+                href="/messages"
+                icon={<MessageSquare className="h-5 w-5" />}
+                value={stats?.conversations || 0}
+                label="Chats"
+                detail={`${stats?.response_rate || 0}% response`}
+                accent="blue"
+                tip="Active conversations. Your response rate affects your visibility."
+              />
+              <MetricCard
+                href="/profile-views"
+                icon={<Eye className="h-5 w-5" />}
+                value={stats?.profile_views || 0}
+                label="Views"
+                detail={`${stats?.today_views || 0} today`}
+                accent="green"
+                tip="Total profile views. More views = more potential matches."
+              />
+              <MetricCard
+                href="/matching"
+                icon={<TrendingUp className="h-5 w-5" />}
+                value={`${stats?.match_score_avg || 0}%`}
+                label="Compatibility"
+                detail="avg score"
+                accent="purple"
+                tip="Your average compatibility score across all matches. Higher = better connections."
+              />
+              <MetricCard
+                href="/daily-checkin"
+                icon={<Flame className="h-5 w-5" />}
+                value={dailyStreak}
+                label="Streak"
+                detail={dailyStreak > 0 ? 'days active' : 'Start today!'}
+                accent="orange"
+                tip="Daily check-in streak. Longer streaks = bonus tokens and better visibility."
+              />
             </div>
+          )}
 
-            {/* ── Feature Browser ── */}
-            <div className="mb-4">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <h3 className="text-lg font-bold text-foreground">
-                  Explore{' '}
-                  <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
-                    fwber
-                  </span>
-                </h3>
-                <div className="flex items-center gap-2">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <input
-                      type="text"
-                      placeholder="Search features..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="h-9 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500 sm:w-56"
-                    />
-                  </div>
+          {/* ── Activity + Sidebar ── */}
+          <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <div className="space-y-6 lg:col-span-2">
+              <QuestBoard />
+              <DailyCheckinWidget />
+              <ActivityFeed maxItems={5} showRefresh />
+            </div>
+            <div className="space-y-4">
+              <ProfileCompletenessWidget />
+              <AchievementsList />
+            </div>
+          </div>
+
+          {/* ── Feature Browser ── */}
+          <div className="mb-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h3 className="text-lg font-bold text-foreground">
+                Explore{' '}
+                <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
+                  fwber
+                </span>
+              </h3>
+              <div className="flex items-center gap-2">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    type="text"
+                    placeholder="Search features..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="h-9 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500 sm:w-56"
+                  />
                 </div>
               </div>
+            </div>
 
-              {/* Category Filter Pills */}
-              <div className="mt-3 flex flex-wrap gap-1.5">
+            {/* Category Filter Pills */}
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              <button
+                onClick={() => setActiveCategory('all')}
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-all ${
+                  activeCategory === 'all'
+                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-sm'
+                    : 'border border-border bg-card text-muted-foreground hover:border-purple-300'
+                }`}
+              >
+                All
+              </button>
+              {categories.map((cat) => (
                 <button
-                  onClick={() => setActiveCategory('all')}
+                  key={cat.id}
+                  onClick={() => setActiveCategory(activeCategory === cat.id ? 'all' : cat.id)}
                   className={`rounded-full px-3 py-1 text-xs font-medium transition-all ${
-                    activeCategory === 'all'
+                    activeCategory === cat.id
                       ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-sm'
                       : 'border border-border bg-card text-muted-foreground hover:border-purple-300'
                   }`}
                 >
-                  All
+                  {cat.label}
                 </button>
-                {categories.map((cat) => (
+              ))}
+            </div>
+          </div>
+
+          {/* ── Feature Categories ── */}
+          <div className="space-y-4">
+            {filteredCategories.map((cat) => {
+              const isExpanded =
+                expandedCategories.has(cat.id) || searchQuery.length > 0 || activeCategory !== 'all'
+              const visibleItems = isExpanded ? cat.items : cat.items.filter((i) => !i.secondary)
+              const hiddenCount = cat.items.length - visibleItems.length
+
+              return (
+                <div
+                  key={cat.id}
+                  className="overflow-hidden rounded-2xl border border-border bg-card"
+                >
+                  {/* Category Header */}
                   <button
-                    key={cat.id}
-                    onClick={() => setActiveCategory(activeCategory === cat.id ? 'all' : cat.id)}
-                    className={`rounded-full px-3 py-1 text-xs font-medium transition-all ${
-                      activeCategory === cat.id
-                        ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-sm'
-                        : 'border border-border bg-card text-muted-foreground hover:border-purple-300'
-                    }`}
+                    onClick={() => toggleCategory(cat.id)}
+                    className="flex w-full items-center gap-3 px-5 py-4 text-left transition-colors hover:bg-muted/50"
                   >
-                    {cat.label}
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500/10 to-pink-500/10 text-purple-600 dark:text-purple-400">
+                      {cat.icon}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="font-semibold text-foreground">{cat.label}</h4>
+                      <p className="text-xs text-muted-foreground">{cat.description}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-muted-foreground">
+                        {cat.items.length} features
+                      </span>
+                      <ChevronDown
+                        className={`h-4 w-4 text-muted-foreground transition-transform ${
+                          isExpanded ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </div>
                   </button>
-                ))}
-              </div>
-            </div>
 
-            {/* ── Feature Categories ── */}
-            <div className="space-y-4">
-              {filteredCategories.map((cat) => {
-                const isExpanded =
-                  expandedCategories.has(cat.id) ||
-                  searchQuery.length > 0 ||
-                  activeCategory !== 'all'
-                const visibleItems = isExpanded ? cat.items : cat.items.filter((i) => !i.secondary)
-                const hiddenCount = cat.items.length - visibleItems.length
-
-                return (
-                  <div
-                    key={cat.id}
-                    className="overflow-hidden rounded-2xl border border-border bg-card"
-                  >
-                    {/* Category Header */}
-                    <button
-                      onClick={() => toggleCategory(cat.id)}
-                      className="flex w-full items-center gap-3 px-5 py-4 text-left transition-colors hover:bg-muted/50"
-                    >
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500/10 to-pink-500/10 text-purple-600 dark:text-purple-400">
-                        {cat.icon}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h4 className="font-semibold text-foreground">{cat.label}</h4>
-                        <p className="text-xs text-muted-foreground">{cat.description}</p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-muted-foreground">
-                          {cat.items.length} features
-                        </span>
-                        <ChevronDown
-                          className={`h-4 w-4 text-muted-foreground transition-transform ${
-                            isExpanded ? 'rotate-180' : ''
-                          }`}
-                        />
-                      </div>
-                    </button>
-
-                    {/* Feature Grid */}
-                    <AnimatePresence>
-                      {isExpanded && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.2 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="grid grid-cols-2 gap-2 px-4 pb-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                            {visibleItems.map((item) => (
-                              <FeatureTile key={item.href} item={item} />
-                            ))}
-                          </div>
-                          {hiddenCount > 0 && !isExpanded && (
-                            <button
-                              onClick={() => toggleCategory(cat.id)}
-                              className="flex w-full items-center justify-center gap-1 border-t border-border py-2 text-xs text-muted-foreground hover:text-foreground"
-                            >
-                              Show {hiddenCount} more <ChevronDown className="h-3 w-3" />
-                            </button>
-                          )}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                )
-              })}
-            </div>
+                  {/* Feature Grid */}
+                  <AnimatePresence>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="grid grid-cols-2 gap-2 px-4 pb-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                          {visibleItems.map((item) => (
+                            <FeatureTile key={item.href} item={item} />
+                          ))}
+                        </div>
+                        {hiddenCount > 0 && !isExpanded && (
+                          <button
+                            onClick={() => toggleCategory(cat.id)}
+                            className="flex w-full items-center justify-center gap-1 border-t border-border py-2 text-xs text-muted-foreground hover:text-foreground"
+                          >
+                            Show {hiddenCount} more <ChevronDown className="h-3 w-3" />
+                          </button>
+                        )}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              )
+            })}
+          </div>
         </main>
       </div>
     </ProtectedRoute>
