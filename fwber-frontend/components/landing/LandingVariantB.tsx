@@ -122,9 +122,9 @@ export default function LandingVariantB() {
               <Logo className="text-6xl md:text-8xl" showDotMe={true} />
             </div>
 
-            <h2 className="mb-4 animate-gradient-x cursor-default bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-[length:200%_auto] bg-clip-text text-3xl font-bold text-transparent hover:animate-bounce md:text-5xl">
+            <h1 className="mb-4 animate-gradient-x cursor-default bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-[length:200%_auto] bg-clip-text text-3xl font-bold text-transparent hover:animate-bounce md:text-5xl">
               Real Connections. Zero Trace.
-            </h2>
+            </h1>
 
             <p className="mx-auto mb-8 max-w-2xl text-lg font-medium text-slate-900 md:text-xl dark:text-slate-300">
               The open-source social network built on privacy. Meet locals, verify with AI, and chat

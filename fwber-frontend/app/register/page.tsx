@@ -155,9 +155,9 @@ function RegisterForm() {
   return (
     <div className="w-full max-w-md space-y-8">
       <div>
-        <h2 className="mt-6 text-center text-2xl font-bold text-foreground dark:text-foreground">
+        <h1 className="mt-6 text-center text-2xl font-bold text-foreground dark:text-foreground">
           Join fwber
-        </h2>
+        </h1>
         <p className="mt-2 text-center text-sm text-muted-foreground dark:text-muted-foreground">
           Free to join. Your privacy is built in from day one.
         </p>

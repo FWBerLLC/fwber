@@ -147,9 +147,9 @@ Nonce: ${nonce}`
         </div>
         <div className="max-w-md w-full space-y-8">
           <div>
-            <h2 className="mt-6 text-center text-3xl font-extrabold text-foreground dark:text-foreground">
+            <h1 className="mt-6 text-center text-3xl font-extrabold text-foreground dark:text-foreground">
               Two-Factor Authentication
-            </h2>
+            </h1>
             <p className="mt-2 text-center text-sm text-muted-foreground dark:text-muted-foreground">
               Please confirm access to your account by entering the authentication code provided by your authenticator application.
             </p>
@@ -241,9 +241,9 @@ Nonce: ${nonce}`
       </div>
       <div className="max-w-md w-full space-y-8">
         <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-foreground dark:text-foreground">
+          <h1 className="mt-6 text-center text-3xl font-extrabold text-foreground dark:text-foreground">
             Sign in to <span className="text-transparent bg-clip-text bg-gradient-to-br from-pink-500 via-purple-500 to-cyan-500 animate-gradient-chaos">FWBer</span>
-          </h2>
+          </h1>
           <p className="mt-2 text-center text-sm text-muted-foreground dark:text-muted-foreground">
             Or{' '}
             <Link

@@ -62,7 +62,7 @@ export default function ForgotPasswordPage() {
               <div className="mx-auto w-16 h-16 bg-orange-100 dark:bg-orange-900/30 rounded-full flex items-center justify-center mb-6">
                 <Mail className="w-8 h-8 text-orange-600 dark:text-orange-400" />
               </div>
-              <h2 className="text-2xl font-bold text-foreground dark:text-foreground mb-2">Forgot Password?</h2>
+              <h1 className="text-2xl font-bold text-foreground dark:text-foreground mb-2">Forgot Password?</h1>
               <p className="text-muted-foreground dark:text-muted-foreground">
                 Enter your email and we&apos;ll send you a reset link.
               </p>
