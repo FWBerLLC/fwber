@@ -1,3 +1,26 @@
+## Session 2026-12-03 — Visual QA, TooltipProvider, CSP, Branding, Chunk Preservation (v2.3.130)
+
+- **Comprehensive CDP visual audit**: 9 public pages tested via Edge DevTools Protocol (port 9222). All pages verified for broken images, missing alt tags, H1 tags, form validation, CSS loading, console errors. Result: 0 broken images, 0 missing alt tags, 0 JS exceptions.
+- **TooltipProvider fix**: Radix UI tooltips threw `must be used within TooltipProvider` on every page. Root cause: `TooltipProvider` was only in individual components, not the root layout. Fix: wrapped `<TooltipProvider>` in `app/layout.tsx` around all page content. This covers every page automatically.
+- **CSP img-src fix**: DiceBear avatar images blocked by Content Security Policy. Added `https://api.dicebear.com` to `img-src` directive in `next.config.js`.
+- **Branding fix**: Logo component hardcoded `.me` suffix — changed to `.online`. Verified across landing, login, register pages.
+- **SEO H1 fixes**: Landing Variant B used `<h2>` for hero heading (should be `<h1>`). Login, register, forgot-password pages also used `<h2>` for main headings. All fixed.
+- **Chunk preservation**: Every build deleted old JS/CSS chunks causing 404s for cached browsers. Fix: persistent chunk directory at `/var/www/fwber/static-persistent/` (outside `.next/` which gets deleted). Deploy script merges old + new chunks. Nginx serves from persistent dir. Full process restart on deploy (not just restart) clears Next.js HTML cache.
+- **163 missing photos**: DB referenced files that don't exist on disk. Converted all to DiceBear avatar URLs.
+- **Rust upgrade**: 1.75 → 1.100.1 via rustup. Geo service rebuilt from source.
+- **Stripe**: Live keys wired (`sk_live`, `pk_live`), webhook registered.
+- **Bing**: DNS CNAME verification + IndexNow submission (8 pages accepted).
+- **Backend suite**: 55/55 suites, 246/246 tests PASS.
+- **TypeScript**: Clean across frontend.
+- **Disk**: 81% used (15GB free). PM2 logs rotated. Monitor going forward.
+
+### Known Issues / Next Steps
+- Resend email DNS not yet configured (password resets won't work)
+- Stripe test purchase not yet done
+- muse.ai integration: testing request sent to FWBer side chat but Bobbi remained idle (needs manual trigger)
+- `/elite-networking`, `/about`, `/blog`, `/guidelines` return 404 (pages don't exist, not linked from anywhere)
+- 8 `console.log` statements in production code (minor)
+
 ## Session 2026-11-30 (cont. 8) — Orphan-backend audit: trust-score was the only true orphan; widget shipped (v2.3.128)
 
 - Scanned all 86 backend route families for any frontend textual reference: only 4 zero-hit families, and 3 are consumed under different mount paths (`/integrations/contacts*`, `/api/venue/*`). `/api/trust-score` had no consumer at all while /reputation promised "profile trust signals". Built `TrustScoreWidget` on /reputation (score ring, level badge, factor checklist, next-level guidance). Battery 62 → 64; new `reputation.cy.js` (2 tests). The orphan class is now audited-clean; future orphans would need a new route family with no consumer.
