@@ -132,7 +132,7 @@ export function TierUnlockGuide({ matchId }: TierUnlockGuideProps) {
                             />
                         </div>
                     </div>
-                    <button className="text-muted-foreground hover:text-white transition-colors">
+                    <button aria-label="Close guide" className="text-muted-foreground hover:text-white transition-colors">
                         {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                     </button>
                 </div>

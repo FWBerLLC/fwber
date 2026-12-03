@@ -46,7 +46,7 @@ export default function BoostPurchaseModal({ isOpen, onClose }: BoostPurchaseMod
               Boost Your Profile
             </Dialog.Title>
             <Dialog.Close asChild>
-              <button className="text-muted-foreground hover:text-muted-foreground dark:hover:text-muted-foreground">
+              <button aria-label="Close dialog" className="text-muted-foreground hover:text-muted-foreground dark:hover:text-muted-foreground">
                 <X className="w-5 h-5" />
               </button>
             </Dialog.Close>
