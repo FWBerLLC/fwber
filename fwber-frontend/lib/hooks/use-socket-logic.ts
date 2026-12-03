@@ -44,13 +44,13 @@ function attachListeners(socket: Socket, userId: string | undefined) {
   _listenersAttached = true;
 
   socket.on('connect', () => {
-    console.log('[Socket.io] Connected to server');
+    // Socket connected — _connectedSetters handle UI state
     _connectedSetters.forEach(s => s(true));
   });
 
 
   socket.on('disconnect', (reason) => {
-    console.log('[Socket.io] Disconnected from server:', reason);
+    console.warn('[Socket.io] Disconnected:', reason);
     _connectedSetters.forEach(s => s(false));
   });
 

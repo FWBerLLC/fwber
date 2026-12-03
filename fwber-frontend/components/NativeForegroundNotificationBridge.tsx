@@ -15,7 +15,7 @@ export default function NativeForegroundNotificationBridge() {
     useEffect(() => {
         // Setup global callback for the mobile native bridge
         (window as any).handleNativeNotification = (content: any) => {
-            console.log('Native Notification Received:', content);
+            // Native notification dispatched to toast system
             
             const title = content.title || 'New Notification';
             const body = content.body || '';

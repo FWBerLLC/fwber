@@ -109,7 +109,7 @@ export function NFCProfileExchange() {
             });
 
             ndef.addEventListener("reading", async ({ message, serialNumber }: any) => {
-                console.log(`NFC: Read from ${serialNumber}`);
+                // NFC read logged via toast below
                 const record = message.records[0];
                 const textDecoder = new TextDecoder();
                 const peerData = JSON.parse(textDecoder.decode(record.data));

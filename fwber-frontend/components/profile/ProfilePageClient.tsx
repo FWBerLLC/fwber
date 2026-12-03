@@ -130,16 +130,7 @@ export default function ProfilePage() {
 		async (data: ProfileFormData | null) => {
 			if (!effectiveToken || !data) return;
 			try {
-				console.log(
-					"[AutoSave] drinking_status:",
-					data.drinking_status,
-					"smoking_status:",
-					data.smoking_status,
-					"cannabis_status:",
-					data.cannabis_status,
-					"prefs.drinking:",
-					data.preferences?.drinking,
-				);
+				// Lifestyle preference sync — save to both top-level columns and preferences
 				await updateUserProfile(effectiveToken, {
 					...data,
 					// Sync lifestyle preferences to top-level DB columns
