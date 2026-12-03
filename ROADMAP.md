@@ -1,7 +1,7 @@
 # ROADMAP.md — fwber Project Trajectory
 
-> **Current Version:** 2.3.128
-> **Last Updated:** 2026-11-16
+> **Current Version:** 2.3.130
+> **Last Updated:** 2026-12-03
 
 ---
 

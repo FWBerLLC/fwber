@@ -1,13 +1,15 @@
 # TODO — fwber Immediate Action Items
 
-> **Version:** 2.3.128
-> **Last Updated:** 2026-11-16
+> **Version:** 2.3.130
+> **Last Updated:** 2026-12-03
 
 ---
 
 ## 🔧 Open & Recently Closed Items (2026-11-06 – 2026-11-15, v2.3.55–v2.3.98)
 
 ### High Priority
+
+- [x] **Visual QA & production hardening (SHIPPED 2026-12-03, v2.3.130)**: Comprehensive CDP visual audit of 9 public pages (Edge DevTools Protocol). Fixed TooltipProvider at root layout (Radix errors on all pages), CSP img-src for DiceBear avatars, logo branding fwber.me→fwber.online, SEO H1 tags on 4 pages, Nginx chunk preservation across builds (persistent dir outside .next/), full process restart on deploy. 163 missing photos→DiceBear URLs. Rust 1.75→1.100.1. Local LLM (Ollama) restored and enabled on boot. Prisma P2025 error noise suppressed. 6 debug console.log statements removed. Backend 246/246 tests green.
 
 - [x] **Trust Score widget (SHIPPED 2026-11-30, v2.3.128)**: route-family orphan audit (86 families) — `/api/trust-score` was the only true backend-without-UI (contacts/venue families are consumed under other paths). Widget on /reputation with score/level/factors/next-level; battery 62 → 64; new `reputation.cy.js`.
 - [x] **Daily check-in widget (SHIPPED 2026-11-30, v2.3.127)**: `/user/checkin` backend had zero frontend surface — new dashboard sidebar widget (status/streak/claim, invalidates achievements + wallet). Battery 57 → 62 pinning the claim money math (10 claim + 10 achievement = exactly 20, re-claim no-op).
