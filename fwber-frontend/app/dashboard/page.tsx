@@ -107,7 +107,7 @@ import AppHeader from '@/components/AppHeader'
 import { ActivityFeed } from '@/components/ActivityFeed'
 import { DailyStreakModal } from '@/components/gamification/DailyStreakModal'
 import QuestBoard from '@/components/quests/QuestBoard'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip'
 
 // ─── Types ────────────────────────────────────────────────────────────
 
@@ -1161,6 +1161,7 @@ export default function DashboardPage() {
   const dailyStreak = stats?.current_streak || 0
 
   return (
+    <TooltipProvider>
     <ProtectedRoute>
       <div className="min-h-screen bg-muted/50 dark:bg-background">
         <AppHeader />
@@ -1372,6 +1373,7 @@ export default function DashboardPage() {
         </main>
       </div>
     </ProtectedRoute>
+    </TooltipProvider>
   )
 }
 
