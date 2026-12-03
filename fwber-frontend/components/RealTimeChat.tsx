@@ -335,7 +335,7 @@ export default function RealTimeChat({
 							content: messageContent,
 							message_type: "text",
 						});
-					} catch (_) {}
+					} catch { /* messaging service unavailable — real-time channel handles delivery */ }
 				}
 
 				setMessage("");

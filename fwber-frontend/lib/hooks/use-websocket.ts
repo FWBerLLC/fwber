@@ -50,7 +50,7 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
     updatePresence: async (status?: any, metadata?: any) => {
       try {
         await api.post('/websocket/presence', { status: status || 'online', metadata });
-      } catch {}
+      } catch { /* presence update is best-effort — WS reconnect handles retry */ }
     },
     sendNotification: async () => {},
     loadConversationHistory: async () => {},
