@@ -369,7 +369,7 @@ export default function LandingVariantA() {
             <Link key={item.label} href={item.href}
               className={`flex h-full w-full flex-col items-center justify-center transition-all duration-200 ${item.active || item.highlight ? 'text-purple-600 dark:text-purple-400' : 'text-muted-foreground dark:text-muted-foreground'} ${item.highlight ? 'font-bold' : ''}`}>
               <item.icon className={`h-5 w-5 ${item.active || item.highlight ? 'drop-shadow-[0_0_6px_rgba(168,85,247,0.5)]' : ''}`} />
-              <span className="mt-0.5 text-[10px] font-medium">{item.label}</span>
+              <span className="mt-0.5 text-[11px] font-medium">{item.label}</span>
             </Link>
           ))}
         </div>

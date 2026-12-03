@@ -197,10 +197,10 @@ export default function LandingVariantB() {
                     <h3 className="text-lg font-black text-foreground dark:text-foreground">
                       EARN GOLD COINS & REAL MONEY 💸
                     </h3>
-                    <span className="rounded-full bg-gradient-to-r from-yellow-400 to-amber-500 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-white shadow-sm">
+                    <span className="rounded-full bg-gradient-to-r from-yellow-400 to-amber-500 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-white shadow-sm">
                       referral rewards
                     </span>
-                    <span className="animate-pulse rounded-full bg-green-500 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-white">
+                    <span className="animate-pulse rounded-full bg-green-500 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-white">
                       real cash
                     </span>
                   </div>
