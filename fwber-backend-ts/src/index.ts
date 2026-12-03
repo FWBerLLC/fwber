@@ -302,7 +302,14 @@ app.use('/api', (req, res) => {
 // Unhandled route errors: report to Sentry, answer JSON (never HTML).
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   captureException(err);
-  console.error('[server] unhandled error:', err?.message || err);
+  // Suppress noisy Prisma P2025 (record not found on update) — known race
+  // condition in background streak/check-in tasks. Log at debug level instead.
+  const msg = err?.message || String(err);
+  if (msg.includes('Record to update not found')) {
+    console.debug('[server] prisma P2025 (benign race):', msg);
+  } else {
+    console.error('[server] unhandled error:', msg);
+  }
   if (!res.headersSent) {
     res.status(500).json({ error: 'Internal server error' });
   }
