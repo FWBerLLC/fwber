@@ -19,8 +19,13 @@ the current-stack record until a full audit is commissioned.
 
 ## Open items (carried from the 2026-01 audit, still relevant in spirit)
 
-- ⚠️ **Token revocation / logout endpoint** — verify the TS backend implements
-  logout revocation (the old audit flagged this for the PHP stack; unverified here).
+- ✅ **Token revocation / logout endpoint — IMPLEMENTED 2026-12-04** (was unverified,
+  then found missing: 30-day JWTs with zero revocation). `users.token_valid_after`
+  cutoff (raw ALTER on local dev DB — see note), middleware rejects tokens issued
+  before it, `POST /api/auth/logout` bumps it (kills all sessions for the user).
+  Verified: tsc clean, jest 55 suites / 246 tests pass.
+  **Deploy note:** the live DB needs the same column: `ALTER TABLE users ADD COLUMN
+  token_valid_after DATETIME NULL` (nullable additive — safe).
 - ⚠️ **Error tracking (Sentry or equivalent)** — no evidence found in this pass.
 - 🔧 The medium/low tiers of the old audit (secrets manager, dependency scanning,
   MFA, RBAC) apply to the current stack equally and remain future work.

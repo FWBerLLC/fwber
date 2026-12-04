@@ -40,7 +40,7 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret') as { id: number };
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret') as { id: number; iat?: number };
 
     const user = await prisma.users.findUnique({
       where: { id: BigInt(decoded.id) },
@@ -51,6 +51,13 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
 
     if (!user) {
       return res.status(401).json({ message: 'User not found' });
+    }
+
+    // Revocation: tokens issued before token_valid_after (logout bumps it) are dead,
+    // even though the JWT signature/expiry still check out.
+    const cutoff = user.token_valid_after ? new Date(user.token_valid_after).getTime() : 0;
+    if ((decoded.iat ?? 0) * 1000 < cutoff) {
+      return res.status(401).json({ message: 'Session expired, please log in again' });
     }
 
     req.user = sanitizeUser({ ...user, id: Number(user.id) });

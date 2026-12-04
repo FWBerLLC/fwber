@@ -102,6 +102,20 @@ twoFactorRouter.post('/', loginLimiter, authController.twoFactorChallenge);
 router.get('/wallet-nonce', loginLimiter, authController.walletNonce);
 router.post('/login-wallet', loginLimiter, authController.loginWallet);
 router.get('/me', authenticate, authController.me);
+
+// POST /api/auth/logout
+// Revocation: bumps token_valid_after so every JWT issued before NOW dies —
+// including this one. (30-day tokens with no revocation was flagged in the
+// 2026-01 security audit; implemented 2026-12-04 for the current TS stack.)
+router.post('/logout', authenticate, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user.id;
+    await prisma.users.update({ where: { id: BigInt(userId) }, data: { token_valid_after: new Date() } });
+    return res.json({ message: 'Logged out; all sessions revoked' });
+  } catch (e: any) {
+    return res.status(500).json({ message: e?.message || 'Logout failed' });
+  }
+});
 router.post('/forgot-password', forgotLimiter, authController.forgotPassword);
 router.post('/reset-password', resetLimiter, authController.resetPassword);
 

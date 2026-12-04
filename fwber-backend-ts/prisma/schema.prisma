@@ -2126,6 +2126,9 @@ model users {
   user_matching_answers                                                user_matching_answers[]
   user_quests                                                          user_quests[]
 
+  // Revocation cutoff: tokens issued before this instant are rejected (logout).
+  token_valid_after                                        DateTime?
+
   @@index([decoy_user_id], map: "users_decoy_user_id_foreign")
   @@index([last_active_at], map: "users_last_active_at_index")
   @@index([last_seen_at], map: "users_last_seen_at_index")
