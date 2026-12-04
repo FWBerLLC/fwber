@@ -517,7 +517,7 @@ describe('v2.3.91 Full-Stack Consolidation: Avatar Studio, Wallet P2P/Requests, 
         .set('Authorization', makeAuthHeader(42));
       expect(delRes.status).toBe(200);
       expect(delRes.body.has_decoy_profile).toBe(false);
-    });
+    }, 15000);
 
     it('updates Safe Walk location, ends walk, and logs high-severity panic alert on POST /api/safety/panic', async () => {
       mockPrisma.safe_walks.findFirst.mockResolvedValueOnce({

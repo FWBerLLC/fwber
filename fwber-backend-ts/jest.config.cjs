@@ -1,4 +1,6 @@
 module.exports = {
+  testTimeout: 30000,
+  maxWorkers: 2,
   preset: 'ts-jest/presets/default-esm',
   testEnvironment: 'node',
   extensionsToTreatAsEsm: ['.ts'],

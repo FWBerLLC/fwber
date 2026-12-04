@@ -91,7 +91,7 @@ export function VouchClient({ code }: VouchClientProps) {
         <div className="bg-muted dark:bg-background p-8 text-center border-b border-border">
           <div className="w-24 h-24 mx-auto bg-purple-100 rounded-full flex items-center justify-center mb-4 relative">
             {referrer.avatar ? (
-                <img src={getAvatarUrl(referrer.avatar, referrer.name)} alt={referrer.name} className="w-full h-full rounded-full object-cover" />
+                <img src={getAvatarUrl(referrer.avatar, referrer.name)} alt={referrer.name} width={96} height={96} className="w-full h-full rounded-full object-cover" />
             ) : (
                 <User className="w-12 h-12 text-purple-400" />
             )}
