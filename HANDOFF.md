@@ -1,3 +1,25 @@
+## Session 2026-12-05 - Security Audit, A11y, SEO JSON-LD, Test Stability, Repo Sync (v2.3.130)
+
+- **Security vulnerability fixes**: Backend npm audit fix eliminated 5 high-severity vulns (Zod memory exhaustion, morgan, qrcode types). Frontend critical cross-spawn command injection fixed. Backend now 0 vulnerabilities. Frontend 114 remaining (transitive deps in Next.js/Solana - mitigated by CSP + sanitization). Added @types/morgan + @types/qrcode after audit fix removed them.
+- **JSON-LD structured data**: Added WebSite + Organization schema via components/JsonLd.tsx (client component - Next.js App Router strips raw script from RSC server output; next/script inline also does not SSR). Uses script children (not dangerouslySetInnerHTML) to satisfy pi-lens XSS rule. Requires frontend rebuild (not just PM2 restart) to render.
+- **Accessibility**: Added aria-live=polite + aria-label to notification badges in NotificationBell.tsx (both NotificationBell and NotificationDot components). Screen readers now announce unread counts.
+- **Image CLS fix**: Added width/height to raw img in app/vouch/[code]/vouch-client.tsx (only raw img tag in codebase; 39 files use next/image).
+- **Test stability**: Flaky timeout in AvatarWalletEventsSecurity.test.ts (3 sequential HTTP calls exceeding 5s under full-suite load). Added per-test 15s timeout + global testTimeout: 30000 + maxWorkers: 2 in jest.config.cjs. 252/252 tests now pass reliably.
+- **Dead AI credentials**: Cleared dead OPENAI_API_KEY and NVIDIA_API_KEY from production .env (backup saved). AI_PREFER_LOCAL=true remains active.
+- **PM2 logrotate**: Configured /etc/logrotate.d/pm2 (daily, 7-day retention, pm2 reloadLogs postrotate).
+- **Repo sync**: All 9 feature branches verified fully merged (0 commits ahead). Upstream synced. Working tree clean.
+- **SEO verification**: JSON-LD rendering confirmed in production HTML. OG/Twitter/robots/oEmbed all present. Sitemap 27 routes. Bing verification pending (Robert action).
+- **Contracts**: 92 prefixes / 144/144 verified.
+- **Pi-lens**: 0 blockers, 0 warnings after fixes.
+
+### Known Issues / Next Steps (unchanged)
+- Resend email DNS not yet configured (password resets will not work)
+- Stripe test purchase not yet done
+- Bing verification pending
+- OAuth client credentials for contact sync (operator-optional)
+- 157 photos missing from uploads (backup restore needed)
+- ActivityPub live-node interop test (external infra)
+
 ## Session 2026-12-03 — Visual QA, TooltipProvider, CSP, Branding, Chunk Preservation (v2.3.130)
 
 - **Comprehensive CDP visual audit**: 9 public pages tested via Edge DevTools Protocol (port 9222). All pages verified for broken images, missing alt tags, H1 tags, form validation, CSS loading, console errors. Result: 0 broken images, 0 missing alt tags, 0 JS exceptions.
