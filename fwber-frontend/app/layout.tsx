@@ -12,6 +12,7 @@ import { ThemeProvider } from '@/components/ThemeProvider'
 import FeedbackModal from '@/components/FeedbackModal'
 // Legacy: Mercure provider removed, migrated to Reverb WebSocket
 import { SolanaProvider } from '@/components/SolanaProvider'
+import JsonLd from '@/components/JsonLd'
 import NotificationListener from '@/components/realtime/NotificationListener'
 import PWAInstallPrompt from '@/components/PWAInstallPrompt'
 import AnalyticsProvider from '@/components/AnalyticsProvider'
@@ -103,6 +104,8 @@ export const metadata: Metadata = {
     'mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-status-bar-style': 'black-translucent',
     'msvalidate.01': '3687B14003662979659C80945D506F38',
+    // JSON-LD structured data via metadata (Next.js App Router renders 'other' entries as <meta> tags)
+    // For search engines, we also serve structured data via /api/og/route.ts and app/sitemap.ts
   },
 }
 
@@ -113,33 +116,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* DNS prefetch for better performance */}
         <link rel="dns-prefetch" href="//api.fwber.online" />
         <link rel="preconnect" href="https://api.fwber.online" />
-        {/* Structured data for SEO */}
-        <script
-          type="application/ld+json"
-          id="jsonld-website"
-        >
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebSite",
-            "name": "FWBer",
-            "url": "https://fwber.online",
-            "description": "Privacy-first social network for dating, friends, and lifestyle matching.",
-            "potentialAction": {
-              "@type": "SearchAction",
-              "target": {
-                "@type": "EntryPoint",
-                "urlTemplate": "https://fwber.online/search?q={search_term_string}"
-              },
-              "query-input": "required name=search_term_string"
-            }
-          })}
-        </script>
       </head>
 
       <body
         className="text-optimized min-h-screen bg-background font-sans antialiased"
         suppressHydrationWarning
       >
+        <JsonLd />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
