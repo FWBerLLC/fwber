@@ -1640,7 +1640,32 @@
         }
       ],
       "trend": "stable"
+    },
+    "fwber-frontend\\components\\JsonLd.tsx": {
+      "latest": {
+        "commit": "ed1aee227",
+        "timestamp": "2026-12-05T16:54:01.570Z",
+        "mi": 72.3,
+        "cognitive": 0,
+        "nesting": 0,
+        "lines": 53,
+        "maxCyclomatic": 1,
+        "entropy": 4.22
+      },
+      "history": [
+        {
+          "commit": "ed1aee227",
+          "timestamp": "2026-12-05T16:54:01.570Z",
+          "mi": 72.3,
+          "cognitive": 0,
+          "nesting": 0,
+          "lines": 53,
+          "maxCyclomatic": 1,
+          "entropy": 4.22
+        }
+      ],
+      "trend": "stable"
     }
   },
-  "capturedAt": "2026-12-04T01:13:21.146Z"
+  "capturedAt": "2026-12-05T16:54:06.580Z"
 }

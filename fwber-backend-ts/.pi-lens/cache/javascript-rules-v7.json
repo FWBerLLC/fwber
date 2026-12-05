@@ -1,0 +1,41 @@
+{
+  "version": "v7",
+  "timestamp": 1796347382014,
+  "ruleHash": "407b75262ee720e8",
+  "queries": [
+    {
+      "id": "switch-case-termination-js",
+      "name": "Switch Cases Should End With Terminating Statement",
+      "severity": "error",
+      "language": "javascript",
+      "message": "Switch case should end with break, return, throw, or continue",
+      "query": "(switch_body\n  (switch_case) @CASE\n  .\n  [(switch_case) (switch_default)])\n",
+      "metavars": [
+        "CASE"
+      ],
+      "post_filter": "no_terminating_statement",
+      "defect_class": "correctness",
+      "inline_tier": "blocking",
+      "skip_test_files": false,
+      "has_fix": false,
+      "filePath": "C:\\Users\\hyper\\.pi\\agent\\npm\\node_modules\\pi-lens\\rules\\tree-sitter-queries\\javascript\\switch-case-termination-js.yml"
+    },
+    {
+      "id": "switch-non-case-labels-js",
+      "name": "Switch Should Not Contain Non-Case Labels",
+      "severity": "error",
+      "language": "javascript",
+      "message": "switch statements should not contain non-case labels",
+      "query": "(switch_statement\n  body: (switch_body\n    (switch_case\n      (labeled_statement\n        (statement_identifier) @LABEL) @LABELED)))\n",
+      "metavars": [
+        "LABEL",
+        "LABELED"
+      ],
+      "defect_class": "correctness",
+      "inline_tier": "blocking",
+      "skip_test_files": false,
+      "has_fix": false,
+      "filePath": "C:\\Users\\hyper\\.pi\\agent\\npm\\node_modules\\pi-lens\\rules\\tree-sitter-queries\\javascript\\switch-non-case-labels.yml"
+    }
+  ]
+}

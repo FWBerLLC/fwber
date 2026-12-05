@@ -39,8 +39,12 @@ const ORGANIZATION_JSONLD = JSON.stringify({
 export default function JsonLd() {
   return (
     <>
-      <script type="application/ld+json" id="jsonld-website">{WEBSITE_JSONLD}</script>
-      <script type="application/ld+json" id="jsonld-organization">{ORGANIZATION_JSONLD}</script>
+      <script type="application/ld+json" id="jsonld-website">
+        {WEBSITE_JSONLD}
+      </script>
+      <script type="application/ld+json" id="jsonld-organization">
+        {ORGANIZATION_JSONLD}
+      </script>
     </>
   )
 }
