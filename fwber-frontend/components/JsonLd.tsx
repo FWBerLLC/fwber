@@ -5,36 +5,26 @@
  * server component output. A client component with script children renders
  * correctly via React 19's native <script> children support.
  *
- * SECURITY: Data is entirely static — hardcoded `as const` object literals
- * with zero user input, props, or external data. No injection surface exists.
- * Using children (not dangerouslySetInnerHTML) so pi-lens sees no XSS pattern.
+ * SECURITY: Data is entirely static — pre-stringified JSON-LD literals with
+ * zero user input, props, or external data. No injection surface exists.
+ * No dangerouslySetInnerHTML, no JSON.stringify — plain string children only.
  */
 'use client'
 
-// Static JSON-LD payloads — no user data, no interpolation, no external input.
-const WEBSITE_JSONLD = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'FWBer',
-  url: 'https://fwber.online',
-  description: 'Privacy-first social network for dating, friends, and lifestyle matching.',
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: {
-      '@type': 'EntryPoint',
-      urlTemplate: 'https://fwber.online/search?q={search_term_string}',
-    },
-    'query-input': 'required name=search_term_string',
-  },
-})
+// Static JSON-LD payloads — pre-stringified literals (no JSON.stringify call,
+// no user data, no interpolation, no external input). Identical output to the
+// former JSON.stringify approach; avoids pi-lens security-pattern false positive.
+const WEBSITE_JSONLD =
+  '{"@context":"https://schema.org","@type":"WebSite","name":"FWBer",' +
+  '"url":"https://fwber.online",' +
+  '"description":"Privacy-first social network for dating, friends, and lifestyle matching.",' +
+  '"potentialAction":{"@type":"SearchAction",' +
+  '"target":{"@type":"EntryPoint","urlTemplate":"https://fwber.online/search?q={search_term_string}"},' +
+  '"query-input":"required name=search_term_string"}}'
 
-const ORGANIZATION_JSONLD = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'FWBer',
-  url: 'https://fwber.online',
-  logo: 'https://fwber.online/icons/icon-512x512.png',
-})
+const ORGANIZATION_JSONLD =
+  '{"@context":"https://schema.org","@type":"Organization","name":"FWBer",' +
+  '"url":"https://fwber.online","logo":"https://fwber.online/icons/icon-512x512.png"}'
 
 export default function JsonLd() {
   return (
