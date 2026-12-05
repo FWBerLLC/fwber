@@ -71,4 +71,20 @@ if command -v pm2 &> /dev/null; then
   pm2 save
 fi
 
+# CHUNK PRESERVATION: Nginx serves /_next/static/ from /var/www/fwber/static-persistent/
+# (alias maps /_next/static/ -> static-persistent/, so /_next/static/chunks/foo.js
+# resolves to static-persistent/chunks/foo.js). Old chunks must be MERGED (cp -rn),
+# never deleted â browsers with cached HTML reference chunk names from previous
+# builds. Without this, every deploy causes mass 404s for users with stale cached HTML.
+echo "📦 Preserving JS chunks in static-persistent/ (old + new merge)..."
+mkdir -p /var/www/fwber/static-persistent/chunks /var/www/fwber/static-persistent/media
+if [ -d "$FRONTEND_DIR/.next/static/chunks" ]; then
+  cp -rn "$FRONTEND_DIR/.next/static/chunks/"* /var/www/fwber/static-persistent/chunks/ 2>/dev/null || true
+fi
+if [ -d "$FRONTEND_DIR/.next/static/media" ]; then
+  cp -rn "$FRONTEND_DIR/.next/static/media/"* /var/www/fwber/static-persistent/media/ 2>/dev/null || true
+fi
+echo "  chunks: $(ls /var/www/fwber/static-persistent/chunks/ | wc -l) files"
+echo "  media:  $(ls /var/www/fwber/static-persistent/media/ | wc -l) files"
+
 echo "✅ fwber-frontend atomic standalone deployment complete."
