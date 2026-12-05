@@ -16,6 +16,10 @@
 - **Version alignment**: All 7 sources aligned to 2.3.130 (backend/frontend/geo/mobile package files + VERSION files + API health). Geo service rebuilt from source (Rust 1.100.1 via ~/.cargo/bin PATH).
 - **JSON-LD security hardening**: Replaced JSON.stringify with pre-stringified literals in JsonLd.tsx to eliminate pi-lens security-pattern false positive.
 
+- **Chunk 404 fix (P0)**: Dashboard broke with mass JS chunk 404s after frontend rebuild. Root cause: nginx alias maps `/_next/static/` -> `static-persistent/`, so `/_next/static/chunks/foo.js` resolves to `static-persistent/chunks/foo.js` — but chunks were copied flat into `static-persistent/` without the `chunks/` subdirectory. Fixed by creating `static-persistent/chunks/` and `static-persistent/media/` and copying build output there. **Permanent fix**: deploy script now includes chunk preservation (cp -rn merge, never delete) so old chunks survive every build. 942 chunks preserved, 27/27 HTML-referenced chunks verified 200.
+- **Bing CNAME verified**: `c96625b34e0b444082ff2d7b156bdabc.fwber.online` -> `verify.bing.com` resolving. Bing verification complete.
+- **Email DNS complete**: MX + SPF + DKIM all verified. Resend test email delivered.
+
 - **Contracts**: 92 prefixes / 144/144 verified.
 - **Pi-lens**: 0 blockers, 0 warnings after fixes.
 
