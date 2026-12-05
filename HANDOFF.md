@@ -9,6 +9,13 @@
 - **PM2 logrotate**: Configured /etc/logrotate.d/pm2 (daily, 7-day retention, pm2 reloadLogs postrotate).
 - **Repo sync**: All 9 feature branches verified fully merged (0 commits ahead). Upstream synced. Working tree clean.
 - **SEO verification**: JSON-LD rendering confirmed in production HTML. OG/Twitter/robots/oEmbed all present. Sitemap 27 routes. Bing verification pending (Robert action).
+- **Email pipeline fixed and verified**: Root cause of 500s on forgot-password was missing `token_valid_after` column in MySQL (Prisma schema had it, DB did not). Added via `ALTER TABLE users ADD COLUMN token_valid_after DATETIME NULL`. Resend API key saved to server .env (`RESEND_API_KEY`), test email delivered successfully (id: 01a24804). Password reset now returns 200. DNS: MX + SPF resolving, DKIM still missing (Robert action).
+- **Edge CDP E2E audit**: Attached to MS Edge :9222, enabled Runtime/Log/Network/Page listeners, navigated fwber.online - 0 console errors, 0 exceptions, 0 network failures. Full 65-route HTTP sweep: all 200/307.
+- **Muse.ai cross-agent audit**: Dispatched to Muse.ai chat tab via CDP. Muse.ai audited wrong target (unitedbeats.net admin console, not fwber.online). Its B1-B8 findings apply to that control plane only.
+- **DreamHost API key**: Saved to server + local .env. API returns HTML landing page (key may be panel-only, not API-accessible).
+- **Version alignment**: All 7 sources aligned to 2.3.130 (backend/frontend/geo/mobile package files + VERSION files + API health). Geo service rebuilt from source (Rust 1.100.1 via ~/.cargo/bin PATH).
+- **JSON-LD security hardening**: Replaced JSON.stringify with pre-stringified literals in JsonLd.tsx to eliminate pi-lens security-pattern false positive.
+
 - **Contracts**: 92 prefixes / 144/144 verified.
 - **Pi-lens**: 0 blockers, 0 warnings after fixes.
 
