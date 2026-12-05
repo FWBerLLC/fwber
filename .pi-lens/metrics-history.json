@@ -968,13 +968,13 @@
     },
     "fwber-frontend\\components\\landing\\LandingVariantB.tsx": {
       "latest": {
-        "commit": "df66c9516",
-        "timestamp": "2026-06-11T21:29:22.208Z",
-        "mi": 18.1,
+        "commit": "f00c7c987",
+        "timestamp": "2026-12-03T16:29:35.723Z",
+        "mi": 42,
         "cognitive": 8,
         "nesting": 4,
-        "lines": 387,
-        "maxCyclomatic": 5,
+        "lines": 500,
+        "maxCyclomatic": 4,
         "entropy": 6.77
       },
       "history": [
@@ -987,9 +987,19 @@
           "lines": 387,
           "maxCyclomatic": 5,
           "entropy": 6.77
+        },
+        {
+          "commit": "f00c7c987",
+          "timestamp": "2026-12-03T16:29:35.723Z",
+          "mi": 42,
+          "cognitive": 8,
+          "nesting": 4,
+          "lines": 500,
+          "maxCyclomatic": 4,
+          "entropy": 6.77
         }
       ],
-      "trend": "stable"
+      "trend": "improving"
     },
     "fwber-frontend\\components\\ActivityFeed.tsx": {
       "latest": {
@@ -1043,14 +1053,14 @@
     },
     "fwber-backend-ts\\src\\index.ts": {
       "latest": {
-        "commit": "unknown",
-        "timestamp": "2026-06-22T22:37:46.458Z",
-        "mi": 26,
-        "cognitive": 26,
+        "commit": "8265f8266",
+        "timestamp": "2026-12-03T20:59:44.441Z",
+        "mi": 54.3,
+        "cognitive": 32,
         "nesting": 4,
-        "lines": 260,
+        "lines": 287,
         "maxCyclomatic": 4,
-        "entropy": 5.16
+        "entropy": 5.26
       },
       "history": [
         {
@@ -1072,9 +1082,19 @@
           "lines": 260,
           "maxCyclomatic": 4,
           "entropy": 5.16
+        },
+        {
+          "commit": "8265f8266",
+          "timestamp": "2026-12-03T20:59:44.441Z",
+          "mi": 54.3,
+          "cognitive": 32,
+          "nesting": 4,
+          "lines": 287,
+          "maxCyclomatic": 4,
+          "entropy": 5.26
         }
       ],
-      "trend": "stable"
+      "trend": "improving"
     },
     "fwber-frontend\\components\\ProfileCompletenessWidget.tsx": {
       "latest": {
@@ -1253,14 +1273,14 @@
     },
     "fwber-frontend\\components\\NotificationBell.tsx": {
       "latest": {
-        "commit": "f287734a0",
-        "timestamp": "2026-06-18T18:33:52.467Z",
-        "mi": 19.6,
-        "cognitive": 171,
-        "nesting": 5,
+        "commit": "26324a51f",
+        "timestamp": "2026-12-04T00:57:45.587Z",
+        "mi": 45.8,
+        "cognitive": 89,
+        "nesting": 1,
         "lines": 284,
-        "maxCyclomatic": 82,
-        "entropy": 6.08
+        "maxCyclomatic": 57,
+        "entropy": 6.07
       },
       "history": [
         {
@@ -1272,9 +1292,19 @@
           "lines": 284,
           "maxCyclomatic": 82,
           "entropy": 6.08
+        },
+        {
+          "commit": "26324a51f",
+          "timestamp": "2026-12-04T00:57:45.587Z",
+          "mi": 45.8,
+          "cognitive": 89,
+          "nesting": 1,
+          "lines": 284,
+          "maxCyclomatic": 57,
+          "entropy": 6.07
         }
       ],
-      "trend": "stable"
+      "trend": "improving"
     },
     "fwber-backend-ts\\src\\routes\\notifications.ts": {
       "latest": {
@@ -1378,14 +1408,14 @@
     },
     "fwber-frontend\\next.config.js": {
       "latest": {
-        "commit": "0eb14e0d7",
-        "timestamp": "2026-07-14T01:41:37.066Z",
-        "mi": 56,
-        "cognitive": 21,
+        "commit": "1ba80502f",
+        "timestamp": "2026-12-03T07:18:31.629Z",
+        "mi": 54.4,
+        "cognitive": 46,
         "nesting": 4,
-        "lines": 169,
+        "lines": 204,
         "maxCyclomatic": 2,
-        "entropy": 6.01
+        "entropy": 5.93
       },
       "history": [
         {
@@ -1397,9 +1427,19 @@
           "lines": 169,
           "maxCyclomatic": 2,
           "entropy": 6.01
+        },
+        {
+          "commit": "1ba80502f",
+          "timestamp": "2026-12-03T07:18:31.629Z",
+          "mi": 54.4,
+          "cognitive": 46,
+          "nesting": 4,
+          "lines": 204,
+          "maxCyclomatic": 2,
+          "entropy": 5.93
         }
       ],
-      "trend": "stable"
+      "trend": "regressing"
     },
     "fwber-frontend\\app\\sitemap.ts": {
       "latest": {
@@ -1500,7 +1540,107 @@
         }
       ],
       "trend": "stable"
+    },
+    "fwber-frontend\\components\\Logo.tsx": {
+      "latest": {
+        "commit": "e4fc409bd",
+        "timestamp": "2026-12-03T16:37:28.715Z",
+        "mi": 75.3,
+        "cognitive": 1,
+        "nesting": 1,
+        "lines": 34,
+        "maxCyclomatic": 1,
+        "entropy": 4.01
+      },
+      "history": [
+        {
+          "commit": "e4fc409bd",
+          "timestamp": "2026-12-03T16:37:28.715Z",
+          "mi": 75.3,
+          "cognitive": 1,
+          "nesting": 1,
+          "lines": 34,
+          "maxCyclomatic": 1,
+          "entropy": 4.01
+        }
+      ],
+      "trend": "stable"
+    },
+    "fwber-frontend\\components\\ThemeToggle.tsx": {
+      "latest": {
+        "commit": "894be6f4b",
+        "timestamp": "2026-12-03T20:18:17.066Z",
+        "mi": 63.8,
+        "cognitive": 2,
+        "nesting": 2,
+        "lines": 45,
+        "maxCyclomatic": 1,
+        "entropy": 4.89
+      },
+      "history": [
+        {
+          "commit": "894be6f4b",
+          "timestamp": "2026-12-03T20:18:17.066Z",
+          "mi": 63.8,
+          "cognitive": 2,
+          "nesting": 2,
+          "lines": 45,
+          "maxCyclomatic": 1,
+          "entropy": 4.89
+        }
+      ],
+      "trend": "stable"
+    },
+    "fwber-frontend\\app\\vouch\\[code]\\vouch-client.tsx": {
+      "latest": {
+        "commit": "26324a51f",
+        "timestamp": "2026-12-04T01:07:18.433Z",
+        "mi": 48.5,
+        "cognitive": 22,
+        "nesting": 3,
+        "lines": 223,
+        "maxCyclomatic": 11,
+        "entropy": 6.1
+      },
+      "history": [
+        {
+          "commit": "26324a51f",
+          "timestamp": "2026-12-04T01:07:18.433Z",
+          "mi": 48.5,
+          "cognitive": 22,
+          "nesting": 3,
+          "lines": 223,
+          "maxCyclomatic": 11,
+          "entropy": 6.1
+        }
+      ],
+      "trend": "stable"
+    },
+    "fwber-backend-ts\\tests\\AvatarWalletEventsSecurity.test.ts": {
+      "latest": {
+        "commit": "26324a51f",
+        "timestamp": "2026-12-04T01:13:16.145Z",
+        "mi": 40.8,
+        "cognitive": 9,
+        "nesting": 1,
+        "lines": 510,
+        "maxCyclomatic": 3,
+        "entropy": 6.85
+      },
+      "history": [
+        {
+          "commit": "26324a51f",
+          "timestamp": "2026-12-04T01:13:16.145Z",
+          "mi": 40.8,
+          "cognitive": 9,
+          "nesting": 1,
+          "lines": 510,
+          "maxCyclomatic": 3,
+          "entropy": 6.85
+        }
+      ],
+      "trend": "stable"
     }
   },
-  "capturedAt": "2026-12-01T20:42:01.408Z"
+  "capturedAt": "2026-12-04T01:13:21.146Z"
 }

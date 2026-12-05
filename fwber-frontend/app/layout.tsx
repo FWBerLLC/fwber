@@ -113,6 +113,27 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* DNS prefetch for better performance */}
         <link rel="dns-prefetch" href="//api.fwber.online" />
         <link rel="preconnect" href="https://api.fwber.online" />
+        {/* Structured data for SEO */}
+        <script
+          type="application/ld+json"
+          id="jsonld-website"
+        >
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "FWBer",
+            "url": "https://fwber.online",
+            "description": "Privacy-first social network for dating, friends, and lifestyle matching.",
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://fwber.online/search?q={search_term_string}"
+              },
+              "query-input": "required name=search_term_string"
+            }
+          })}
+        </script>
       </head>
 
       <body

@@ -1,6 +1,0 @@
-{
-  "signature": "fwber-backend-ts/src/lib/email.ts|fwber-frontend/app/contact/page.tsx::Unresolved from this turn — fwber-frontend/app/contact/page.tsx:\n🔴 STOP — 7 issue(s) must be fixed:\n  L15: Nested <a> tags are invalid HTML and cause unexpected behavior\n  L16: Nested <a> tags are invalid HTML and cause unexpected behavior\n  L18: Nested <a> tags are invalid HTML and cause unexpected behavior\n  L19: Nested <a> tags are invalid HTML and cause unexpected behavior\n  L25: Nested <a> tags are invalid HTML and cause unexpected behavior\n  L26: Nested <a> tags are invalid HTML and cause unexpected behavior\n  L41: Nested <a> tags are invalid HTML and cause unexpected behavior\n\nℹ️ Advisory — no action required this turn:\nCode-quality warnings introduced/touched this turn: 17 across 1 file(s).\nTop rules: ast-grep:no-console-except-error×8, async-noise×3, ast-grep:no-any-type×2\nDetails written to .pi-lens/cache/code-quality-warnings.json\nNo action required unless you are already refactoring these areas.",
-  "sessionId": "019eefaf-b346-7ef3-82cf-bd21fc7724d6",
-  "projectSeqStart": 150,
-  "projectSeqEnd": 152
-}

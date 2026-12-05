@@ -4,10 +4,21 @@ import { AuthService } from '../services/AuthService.js';
 import { serialize } from '../lib/prisma.js';
 import { AuthError } from '../lib/AuthError.js';
 
+// Password policy (security hardening 2026-12-04): >= 10 chars with upper,
+// lower and digit. Applied to register AND reset — a reset must not weaken an
+// account back below policy. (Completes the auth trio: rate limits, revocation,
+// password policy.)
+export const passwordPolicy = z
+  .string()
+  .min(10, 'Password must be at least 10 characters')
+  .regex(/[a-z]/, 'Password needs a lowercase letter')
+  .regex(/[A-Z]/, 'Password needs an uppercase letter')
+  .regex(/[0-9]/, 'Password needs a digit');
+
 const registerSchema = z.object({
   name: z.string().min(2),
   email: z.string().email(),
-  password: z.string().min(8),
+  password: passwordPolicy,
   referral_code: z.string().optional(),
 });
 
@@ -198,6 +209,10 @@ export class AuthController {
     try {
       const { token, password } = req.body;
       if (!token || !password) return res.status(400).json({ message: 'Token and password required' });
+      const policyCheck = passwordPolicy.safeParse(password);
+      if (!policyCheck.success) {
+        return res.status(400).json({ message: policyCheck.error.issues[0]?.message || 'Password does not meet policy' });
+      }
 
       await this.authService.executePasswordReset({ token, password });
       res.json({ success: true, message: 'Password has been reset successfully' });
