@@ -153,3 +153,7 @@ patch_*.py
 test_*.py
 *.log
 node_modules/
+
+# HyperNexus runtime state (never track)
+.hypernexus/
+**/.hypernexus/
