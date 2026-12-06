@@ -16,7 +16,7 @@ const Tooltip: React.FC<
   // hover-out" quirk, present since 1.0.7). Plain-text info tooltips have
   // nothing worth hovering, so we close the moment the pointer leaves the
   // trigger. Per-usage opt-out: <Tooltip disableHoverableContent={false}>.
-  // (Findings: TODO tooltip ticket.)
+  // Radix tooltip primitive — see components/Tooltip.tsx for the wrapper with provider handling.
   <TooltipPrimitive.Root
     {...props}
     disableHoverableContent={props.disableHoverableContent ?? true}
