@@ -6,6 +6,13 @@ Inspects managed app ports (4003, 3000, 8081), local backing-service ports
 """
 import os
 import socket
+import sys
+
+# Windows console defaults to cp1252 which cannot encode the unicode
+# status glyphs (◇ ◆ etc) this tool prints, crashing it on the platform it
+# is designed for. Force UTF-8 output with lossy fallback.
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 import urllib.request
 import urllib.error
 from pathlib import Path
