@@ -51,6 +51,32 @@ export default function Home() {
 
       await Notifications.requestPermissionsAsync();
 
+      // Register the Expo push token with the backend so video_call_incoming
+      // and other push notifications can wake backgrounded devices via APNs/FCM.
+      // The token is stored in push_subscriptions with content_encoding='expo'
+      // to distinguish it from browser Web Push subscriptions (aes128gcm).
+      try {
+        const { status: pushStatus } = await Notifications.getPermissionsAsync();
+        if (pushStatus === 'granted') {
+          const tokenData = await Notifications.getExpoPushTokenAsync();
+          const expoToken = tokenData?.data;
+          if (expoToken) {
+            // Forward to the WebView session so the authenticated web app can
+            // persist it via POST /api/notifications/subscribe with the user's JWT.
+            const js = `
+              if (window.handleNativeExpoPushToken) {
+                window.handleNativeExpoPushToken(${JSON.stringify(expoToken)});
+              }
+              true;
+            `;
+            webViewRef.current?.injectJavaScript(js);
+            console.log('[ExpoPush] Token registered with WebView bridge');
+          }
+        }
+      } catch (pushErr) {
+        console.warn('Expo push token registration failed', pushErr);
+      }
+
       try {
         const supported = await NfcManager.isSupported();
         setNfcSupported(supported);

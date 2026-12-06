@@ -23,6 +23,7 @@ import { AuthenticatedRealtimeProvider } from '@/components/AuthenticatedRealtim
 import { TooltipProvider } from '@/components/ui/tooltip'
 import GlobalSubpageNav from '@/components/GlobalSubpageNav'
 import NativeForegroundNotificationBridge from '@/components/NativeForegroundNotificationBridge'
+import NativeExpoPushTokenBridge from '@/components/NativeExpoPushTokenBridge'
 
 const inter = Inter({
   variable: '--font-inter',
@@ -144,6 +145,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <AnimatedParticles />
                   <AuthenticatedRealtimeProvider>
                     <NativeForegroundNotificationBridge />
+                    <NativeExpoPushTokenBridge />
                     <NotificationListener />
                     <SafeWalkTracker />
                     <TooltipProvider>
