@@ -56,7 +56,17 @@ export default function PublicProfilePage() {
 
     try {
       setIsLoading(true);
-      const data = await getPublicProfile(token, numericId);
+      // Settle-or-render guard (IDEAS.md #1): race the fetch against a hard
+      // timeout so a hung request can never leave the user on an infinite
+      // spinner. Without this, a dropped connection or stalled API leaves
+      // isLoading=true forever with no error state and no retry affordance.
+      const timeoutMs = 8000;
+      const data = await Promise.race([
+        getPublicProfile(token, numericId),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('Profile request timed out. Check your connection and try again.')), timeoutMs)
+        ),
+      ]);
       setProfile(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load profile');
