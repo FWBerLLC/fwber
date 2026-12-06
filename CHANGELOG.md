@@ -1,5 +1,27 @@
 # Changelog
 
+## [2.3.131] - 2026-12-06
+
+### Features (7 shipped from IDEAS.md / TODO.md)
+- **Merchant QR Scanner** (`a949d293d`): New `/merchant/scanner` page with BarcodeDetector/getUserMedia camera scanning for DigitalReceipt QR codes, manual FWB-XXXX-YYYY fallback, 2/s rate limiter against duplicate redemptions, camera stopped on unmount + on success. "Scan QR" quick-action added to merchant dashboard. Implements IDEAS.md "Camera QR Scanner inside Merchant POS".
+- **WebRTC Video Call Signaling E2E Smoke** (`0b83f6351`): New `cypress/e2e/webrtc-video-call.cy.js` adapted from IDEAS.md "Playwright Two-Context WebRTC Loopback E2E Smoke" to existing Cypress infra. Covers initiate->offer->candidate->answer->connected->ended lifecycle, mic/camera track toggles, ICE candidate generation, SDP structure, call state machine transitions, media track cleanup. Stubbed RTCPeerConnection/MediaStream/getUserMedia for CI-safe runs.
+- **Expo Push Token Auto-Registration Bridge** (`73ce80e60`): Mobile shell (`mobile/app/index.js`) obtains Expo push token via `getExpoPushTokenAsync()` and injects it into the WebView; new `NativeExpoPushTokenBridge.tsx` persists it via `POST /api/notifications/subscribe` with `content_encoding='expo'` to distinguish from Web Push (aes128gcm). Enables `video_call_incoming` to wake backgrounded mobile devices.
+- **Production Checklist Runner** (`0ae5be107`): New `tools/prod_checklist.py` — 11 automated checks (Health, Frontend, Login, Map, Matching, Messages, Upload placeholder guard, Image optimizer, WebSocket, Geo, Ollama). Read-only GETs + safe login probe. `--token` for authed checks, `--json` for CI. Verified 10/10 PASS on production.
+- **Deploy Pipeline Integration** (`cd458203e`): Post-deploy checklist appended to `ops/hetzner/scripts/deploy-frontend.sh` — non-blocking verification after every deploy. Closes TODO.md "Verified" deploy standard (rollback tags + log watch + automated checklist all complete).
+- **AsyncGate Settle-or-Render Pattern** (`f9d1b5f7e`): New `components/ui/async-gate.tsx` implementing IDEAS.md #1. Every async gate settles within 8s into success/error/timeout — never an infinite spinner. Render-prop form (TS-enforced terminal states) + `useSettledState` hook. Applied timeout guard to `app/profile/[id]/page.tsx` via Promise.race.
+- **Additive CSP Hardening** (`13042b42d`): Added `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` to Content-Security-Policy. Blocks `<object>`/`<embed>` injection, `<base>` hijacking, form exfiltration. Zero-risk additive directives.
+
+### Fixes
+- **Version drift**: VERSION.md was 2.3.128 while production ran 2.3.130 — aligned.
+
+### Decisions
+- **Nonce-based CSP migration deferred** (IDEAS.md): stripping `'unsafe-inline'` on live prod without staging risks breaking all JS if any inline script (Stripe/Sentry/RSC) misses its nonce. Needs a staging environment to validate safely. Additive directives above close real gaps with zero risk.
+
+### Documentation
+- TODO.md: marked "Email DNS", "Dead AI credentials", "Verified deploy standard" complete.
+- tools/prod_checklist.py + deploy pipeline documented in DEPLOY.md flow.
+
+
 ## [2.3.130] - 2026-12-03
 
 ### Visual Testing & Quality Assurance

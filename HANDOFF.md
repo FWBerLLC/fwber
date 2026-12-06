@@ -1,3 +1,38 @@
+## Session 2026-12-06 - IDEAS.md Feature Sprint + Deploy Standard Completion (v2.3.131)
+
+### What Shipped (7 features, all from IDEAS.md / TODO.md)
+1. **Merchant QR Scanner** (`a949d293d`): `/merchant/scanner` — BarcodeDetector camera scanning for DigitalReceipt QR codes, manual fallback, 2/s rate limit. "Scan QR" button on merchant dashboard. NOTE: renders behind ProtectedRoute (auth spinner in SSR, correct behavior).
+2. **WebRTC E2E Smoke** (`0b83f6351`): `cypress/e2e/webrtc-video-call.cy.js` + `npm run test:e2e:webrtc`. Adapts IDEAS.md Playwright idea to existing Cypress infra. Stubbed RTCPeerConnection/MediaStream/getUserMedia — no real camera/mic/STUN needed in CI.
+3. **Expo Push Token Bridge** (`73ce80e60`): `mobile/app/index.js` -> `NativeExpoPushTokenBridge.tsx` -> `POST /api/notifications/subscribe` with `content_encoding='expo'`. Stored in `push_subscriptions` (endpoint column = Expo token). Backend dispatcher can branch on encoding: 'aes128gcm' -> Web Push, 'expo' -> Expo push API.
+4. **Prod Checklist Runner** (`0ae5be107`): `tools/prod_checklist.py` — 11 checks, `--json` for CI, exit code 0/1. 10/10 PASS on production (Ollama SKIP expected remotely).
+5. **Deploy Pipeline** (`cd458203e`): Post-deploy checklist in `deploy-frontend.sh` (non-blocking). "Verified" deploy standard now COMPLETE: rollback tags + log watch + automated checklist.
+6. **AsyncGate** (`f9d1b5f7e`): `components/ui/async-gate.tsx` — settle-or-render pattern (IDEAS.md #1). 8s timeout -> error/timeout terminal states, never infinite spinners. Applied to `app/profile/[id]/page.tsx` via Promise.race.
+7. **CSP Hardening** (`13042b42d`): `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` added to CSP. Verified live in production headers.
+
+### Key Learnings (non-obvious)
+- **ProtectedRoute pages show 0 body chars in SSR** — auth spinner renders instead of content. Not a bug; SSR grep for feature strings fails on auth-gated pages. Use the RSC flight data (`"c":["","merchant","scanner"]`) or JS chunk grep to verify deployment instead.
+- **`npm install <pkg>` can break Prisma** — the typescript reinstall wiped `query_engine-windows.dll.node`. `npx prisma generate` restores it. 252/252 tests after regen.
+- **Server git diverges easily** — deploy script's `git pull` fails when server has untracked files or local commits. `git reset --hard origin/main` is the safe fix when local server commits are already pushed to GitHub (verify `git log origin/main..HEAD` first).
+- **NativeExpoPushTokenBridge returns null** — no UI, so SSR HTML grep for its name returns 0. Check JS chunks instead (`grep -rl "handleNativeExpoPushToken" .next/static/chunks/`).
+- **pi-lens reformats files in place** after writes — this is expected cosmetic churn, not a defect. Files I wrote appear as "undone non-text changes" in advisories.
+
+### Steering Decisions
+- **Nonce-based CSP migration DEFERRED**: stripping `'unsafe-inline'` on live prod without staging risks breaking ALL JS if any inline script (Stripe, Sentry, RSC `self.__next_f.push`) misses its nonce. Needs staging to validate. Additive directives shipped instead (zero risk).
+- **WebRTC test in Cypress, not Playwright**: project has 20+ Cypress specs and no Playwright dep. Adding a second e2e framework for one test is over-engineering.
+
+### Verified State
+- Services: Frontend/API/Geo/WebSocket/Ollama all 200
+- Tests: 252/252 (56 suites)
+- Contracts: 144/144
+- Prod checklist: 10/10 PASS
+- CSP: `object-src 'none'; base-uri 'self'; form-action 'self'` confirmed live
+
+### Next Steps (need operator input)
+- OAuth keys (GOOGLE/MICROSOFT/FACEBOOK) for contact sync
+- Photo backup artifact (157 lost photos)
+- Staging environment (to safely land nonce CSP migration)
+- ActivityPub live interop (needs real Mastodon instance)
+
 ## Session 2026-12-05 - Security Audit, A11y, SEO JSON-LD, Test Stability, Repo Sync (v2.3.130)
 
 - **Security vulnerability fixes**: Backend npm audit fix eliminated 5 high-severity vulns (Zod memory exhaustion, morgan, qrcode types). Frontend critical cross-spawn command injection fixed. Backend now 0 vulnerabilities. Frontend 114 remaining (transitive deps in Next.js/Solana - mitigated by CSP + sanitization). Added @types/morgan + @types/qrcode after audit fix removed them.
