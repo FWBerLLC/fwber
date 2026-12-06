@@ -11,8 +11,13 @@ import sys
 # Windows console defaults to cp1252 which cannot encode the unicode
 # status glyphs (◇ ◆ etc) this tool prints, crashing it on the platform it
 # is designed for. Force UTF-8 output with lossy fallback.
-if hasattr(sys.stdout, 'reconfigure'):
-    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+#
+# `sys.stdout` is typed as `TextIO`, which does not declare `reconfigure` —
+# but the real object is a `TextIOWrapper` (Python 3.7+) that does. Access it
+# via getattr so the call is both type-safe and runtime-safe on older streams.
+_reconfigure = getattr(sys.stdout, "reconfigure", None)
+if callable(_reconfigure):
+    _reconfigure(encoding="utf-8", errors="replace")
 import urllib.request
 import urllib.error
 from pathlib import Path
