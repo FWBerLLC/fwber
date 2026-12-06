@@ -342,7 +342,7 @@ export default function SafetyPage() {
                                                 </div>
                                                 <p className="text-sm text-muted-foreground font-mono">{contact.phone}</p>
                                             </div>
-                                            <Button variant="ghost" size="icon" className="text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20" onClick={() => handleDeleteContact(contact.id)} aria-label="Delete emergency contact" title="Delete contact">>
+                                            <Button variant="ghost" size="icon" className="text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20" onClick={() => handleDeleteContact(contact.id)} aria-label="Delete emergency contact" title="Delete contact">
                                                 <Trash2 className="w-4 h-4" />
                                             </Button>
                                         </div>
