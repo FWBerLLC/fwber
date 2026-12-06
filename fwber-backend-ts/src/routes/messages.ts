@@ -46,7 +46,11 @@ async function getBlockedPartnerSet(userId: bigint): Promise<Set<string>> {
       const other = b.blocker_id?.toString() === myIdStr ? b.blocked_id?.toString() : b.blocker_id?.toString();
       if (other) set.add(other);
     }
-  } catch {}
+  } catch (err) {
+    // Block lookup is enrichment only - a DB blip here degrades the filter
+    // but must not break the whole messages list. Log and continue.
+    console.warn('[Messages] block lookup failed:', err instanceof Error ? err.message : String(err));
+  }
   return set;
 }
 
@@ -216,7 +220,11 @@ router.get('/conversations', async (req: any, res) => {
           lastMessages.set(pidStr, msg);
         }
       }
-    } catch (_) {}
+    } catch (err) {
+      // Last-message preview is enrichment - skip on failure rather than
+      // failing the whole conversation list.
+      console.warn('[Messages] conversation preview failed:', err instanceof Error ? err.message : String(err));
+    }
 
     const conversations = Array.from(partnerRecords.entries()).map(([pidStr, rec]) => {
       const otherUser = rec.otherUser;
@@ -300,6 +308,9 @@ router.post("/mark-all-read/:id", async (req: any, res) => {
     });
     res.json({ success: true, marked_count: result.count });
   } catch (error: any) {
+    // Read receipts are best-effort: return success with count 0 so the
+    // frontend does not surface a transient DB blip as a user-facing error.
+    console.warn('[Messages] mark-all-read failed:', error?.message);
     res.json({ success: true, marked_count: 0 });
   }
 });
@@ -593,25 +604,6 @@ router.post('/:id/react', async (req: any, res) => {
   res.json({ success: true });
 });
 
-// POST /api/messages/mark-all-read/:id � mark all messages from user :id as read
-router.post('/mark-all-read/:id', async (req: any, res) => {
-  try {
-    const userId = BigInt(req.user.id);
-    const partnerId = BigInt(req.params.id);
-    const result = await prisma.messages.updateMany({
-      where: {
-        sender_id: partnerId,
-        receiver_id: userId,
-        is_read: false,
-      },
-      data: { is_read: true, read_at: new Date() },
-    });
-    res.json({ success: true, marked_count: result.count });
-  } catch (error: any) {
-    console.error('[Messages] Mark read error:', error.message);
-    res.json({ success: true, marked_count: 0 });
-  }
-});
 
 // POST /api/messages/read � mark a specific message as read
 router.post('/read', async (req: any, res) => {
@@ -627,6 +619,8 @@ router.post('/read', async (req: any, res) => {
     });
     res.json({ success: true });
   } catch (error: any) {
+    // Idempotent read receipt - always succeed, but log for observability.
+    console.warn('[Messages] mark-read failed:', error?.message);
     res.json({ success: true });
   }
 });
