@@ -224,7 +224,7 @@ export default function FriendsPage() {
             onChange={(e) => setSearchQuery(e.target.value)}
             className="max-w-xs"
           />
-          <Button type="submit" size="icon">
+          <Button type="submit" size="icon" aria-label="Search friends" title="Search friends">
             <Search className="h-4 w-4" />
           </Button>
         </form>

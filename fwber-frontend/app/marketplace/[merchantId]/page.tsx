@@ -68,7 +68,7 @@ export default function MarketplacePage() {
             <AppHeader />
             <main className="max-w-4xl mx-auto px-4 py-8">
                 <div className="flex items-center gap-4 mb-8">
-                    <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                    <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Go back" title="Go back">
                         <ArrowLeft className="w-5 h-5" />
                     </Button>
                     <div>

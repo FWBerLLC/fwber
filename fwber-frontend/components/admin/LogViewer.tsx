@@ -83,7 +83,7 @@ export function LogViewer() {
           <div className="flex justify-between items-center">
             <CardTitle className="text-lg">Log Files</CardTitle>
             <Button variant="ghost" size="icon" onClick={fetchLogs} disabled={loading}>
-              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
             </Button>
           </div>
         </CardHeader>

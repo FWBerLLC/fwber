@@ -139,7 +139,7 @@ export default function VoiceIntroRecorder({
                                 className="w-12 h-12 rounded-full"
                                 onClick={stopRecording}
                             >
-                                <Square className="w-6 h-6" />
+                                <Square className="w-6 h-6" aria-hidden="true" />
                             </Button>
                         </div>
                     )}

@@ -125,7 +125,7 @@ export default function MerchantAnalyticsPage() {
                 <div className="flex items-center gap-4">
                     <Link href="/merchant/dashboard">
                         <Button variant="ghost" size="icon" className="rounded-full">
-                            <ArrowLeft className="w-5 h-5" />
+                            <ArrowLeft className="w-5 h-5" aria-hidden="true" />
                         </Button>
                     </Link>
                     <div>
