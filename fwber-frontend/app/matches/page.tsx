@@ -361,8 +361,7 @@ export default function MatchesPage() {
 									variant="outline"
 									className="h-14 w-14 rounded-full border-2 border-red-500 text-red-500 hover:bg-red-50 shadow-lg hover:scale-110 transition-transform bg-card dark:dark:bg-card/10 backdrop-blur-md"
 									onClick={() => handleAction("pass")} aria-label="Pass on this match" title="Pass">
-								>
-									<X className="h-8 w-8" />
+																	<X className="h-8 w-8" />
 								</Button>
 
 								<Button
@@ -370,8 +369,7 @@ export default function MatchesPage() {
 									variant="outline"
 									className="h-10 w-10 rounded-full border-2 border-blue-400 text-blue-400 hover:bg-blue-50 mt-2 shadow-lg hover:scale-110 transition-transform bg-card dark:dark:bg-card/10 backdrop-blur-md"
 									onClick={() => handleAction("super_like")} aria-label="Super like this match" title="Super like">
-								>
-									<Star className="h-5 w-5" />
+																	<Star className="h-5 w-5" />
 								</Button>
 
 								<Button
@@ -379,8 +377,7 @@ export default function MatchesPage() {
 									variant="outline"
 									className="h-14 w-14 rounded-full border-2 border-green-500 text-green-500 hover:bg-green-50 shadow-lg hover:scale-110 transition-transform bg-card dark:dark:bg-card/10 backdrop-blur-md"
 									onClick={() => handleAction("like")} aria-label="Like this match" title="Like">
-								>
-									<Heart className="h-8 w-8" />
+																	<Heart className="h-8 w-8" />
 								</Button>
 							</div>
 						</div>
