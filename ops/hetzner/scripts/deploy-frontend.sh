@@ -88,3 +88,26 @@ echo "  chunks: $(ls /var/www/fwber/static-persistent/chunks/ | wc -l) files"
 echo "  media:  $(ls /var/www/fwber/static-persistent/media/ | wc -l) files"
 
 echo "✅ fwber-frontend atomic standalone deployment complete."
+
+# POST-DEPLOY VERIFICATION ("Verified" standard, TODO.md 2026-12-06):
+# Run the production checklist immediately after every deploy so regressions
+# are caught before they reach users. Non-blocking (WARN only) — a transient
+# check failure should not abort the deploy that already went live.
+echo "🔍 Running post-deploy production checklist..."
+if [ -f "$REPO_ROOT/tools/prod_checklist.py" ]; then
+  python3 "$REPO_ROOT/tools/prod_checklist.py" --json 2>/dev/null | python3 -c "
+import json, sys
+try:
+    d = json.load(sys.stdin)
+    for r in d['results']:
+        icon = {'PASS': '[+]', 'WARN': '[!]', 'FAIL': '[X]', 'SKIP': '[-]'}.get(r['status'], '[?]')
+        print(f\"  {icon} {r['name']:<14} {r['status']:<5} {r['detail'][:60]}\")
+    print(f\"  Post-deploy: {d['passed']} passed, {d['failed']} failed\")
+    if d['failed'] > 0:
+        print('  ⚠️  FAILURES DETECTED — investigate before next deploy')
+except Exception as e:
+    print(f'  Checklist parse error (non-blocking): {e}')
+" || echo "  ⚠️  Checklist unavailable (non-blocking)"
+else
+  echo "  (checklist not found — skip)"
+fi
