@@ -215,6 +215,8 @@ export default function MatchesPage() {
 												/>
 												<button type="button"
 													onClick={toggleAudio}
+													aria-label={isPlaying ? 'Pause voice introduction' : 'Play voice introduction'}
+													title={isPlaying ? 'Pause voice intro' : 'Play voice intro'}
 													className="w-full py-4 bg-purple-600 hover:bg-purple-700 text-white rounded-2xl font-black flex items-center justify-center gap-3 hover:scale-[1.02] transition active:scale-95"
 												>
 													{isPlaying ? (
