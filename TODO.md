@@ -9,6 +9,12 @@
 
 ### High Priority
 
+- [ ] **`POST /analytics/failed-jobs/retry-all` and `/:uuid/retry` DELETE instead of retrying (OPEN, P1 data loss, found 2026-12-08)**: both handlers in `src/routes/analytics.ts` call `deleteMany({})` / `delete()` and return `{ success: true, retried: n }`. Nothing is ever re-enqueued. An operator pressing "retry all" after a job failure silently destroys every failed-job payload while being told it succeeded — the payloads are unrecoverable. `retry-all` must re-publish `job.payload` to its queue and only delete on success. Pinned by `tests/AnalyticsRoutes.test.ts`.
+
+- [ ] **`POST /analytics/events` verifies tokens against a hardcoded `secret` fallback (OPEN, found 2026-12-08)**: the unauthenticated beacon does `jwt.verify(token, process.env.JWT_SECRET || 'secret')`. If `JWT_SECRET` is ever unset, any token signed with the literal `secret` forges a `last_seen_at` heartbeat for an arbitrary user id. Fail closed when the env var is missing. Pinned by `tests/AnalyticsRoutes.test.ts`.
+
+- [ ] **`GET /analytics/moderation` reports invented AI quality metrics (OPEN, found 2026-12-08)**: `ai_accuracy: 96.4`, `false_positive_rate: 2.1`, `average_review_time: 12` are hardcoded constants in `src/routes/analytics.ts`, rendered to admins alongside genuinely computed counters. Either measure them or label them as placeholders. Pinned by `tests/AnalyticsRoutes.test.ts`.
+
 - [ ] **`value_match_score` computed then dropped from the recommendations response (OPEN, found 2026-12-08)**: `src/routes/recommendations.ts` GET `/` computes a value-match score via `MatchingHeuristicService`, averages it into `compatibility_score`, and assigns `(rec as any).value_match_score = valueScore`. But the response mapper immediately below rebuilds each recommendation from a fixed field list that never copies it, so the raw value-match score is invisible to every client. Either surface it in the mapper or delete the dead assignment. Pinned by `tests/RecommendationsRoutes.test.ts`.
 
 - [ ] **`POST /api/recommendations/feedback` and `GET /api/recommendations/analytics` are stubs (OPEN, found 2026-12-08)**: /feedback returns a fabricated `fb-<timestamp>` id and persists nothing — a client that renders "thanks, recorded" has recorded nothing, so recommendation feedback is silently discarded. /analytics is hardcoded to all zeros. Both pinned by `tests/RecommendationsRoutes.test.ts`.
