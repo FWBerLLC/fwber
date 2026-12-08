@@ -1,0 +1,512 @@
+/**
+ * Profile Routes Contract Tests
+ *
+ * WHY: `src/routes/profile.ts` is the largest route file in the backend
+ * (1369 lines, 14 endpoints) and had ZERO test coverage. It owns the most
+ * security-sensitive writes in the product: password change, GDPR account
+ * deletion/anonymisation, profile view recording (a privacy surface), and
+ * the wallet address used for P2P SPL transfers. A regression in any of
+ * these is either a lockout, a data leak, or a wrong-account payout.
+ *
+ * COVERAGE:
+ * - POST /:id/view          live handler contract: self-views skipped,
+ *                           X-Forwarded-For IP capture, duplicate tolerated,
+ *                           error → recorded:false
+ * - GET  /:id/views         403 cross-user (security boundary), row mapping,
+ *                           error fallback
+ * - GET  /:id/view-stats    403 cross-user, aggregation shape, error fallback
+ * - PUT  /password          422 x3 (missing / too short / mismatch), 404,
+ *                           422 wrong current, 200 with a REAL bcrypt
+ *                           round-trip, 500
+ * - POST /delete            422 missing password, 404, 422 wrong password,
+ *                           200 anonymises + runs ordered cleanup + deletes,
+ *                           500
+ * - GET  /:id/wallet        `me` alias, 400 bad id, 404, 200 shape, 500
+ * - GET  /completeness      empty summary when no profile, error fallback
+ *
+ * KNOWN DEFECT (asserted below, tracked in TODO.md):
+ * `POST /:id/view` is registered TWICE (profile.ts lines ~995 and ~1136).
+ * Express serves the FIRST registration, so the second — which carries the
+ * 24-hour deduplication and the `reason: 'already_viewed'` response — is
+ * unreachable dead code. Dedup therefore relies solely on a DB unique
+ * constraint swallowing the insert.
+ *
+ * MOCKS: Prisma + auth + FederationService mocked (no MySQL needed).
+ * bcryptjs is REAL so the password hashing contract is genuinely exercised.
+ */
+
+import { jest, describe, it, expect, beforeEach } from '@jest/globals';
+import bcrypt from 'bcryptjs';
+
+// Explicit mock signature: a bare `jest.fn()` infers a `never` resolved type,
+// which makes every `mockResolvedValue(...)` a TS2345. Typing the return as
+// `Promise<any>` keeps the Prisma surface loose without lying about the call.
+type MockFn = jest.Mock<(...args: any[]) => Promise<any>>;
+
+const m: Record<string, MockFn> = {
+  usersFindUnique: jest.fn(),
+  usersUpdate: jest.fn(),
+  usersDelete: jest.fn(),
+  profileFindFirst: jest.fn(),
+  profileFindMany: jest.fn(),
+  profileUpdate: jest.fn(),
+  profileDeleteMany: jest.fn(),
+  photosDeleteMany: jest.fn(),
+  photosFindMany: jest.fn(),
+  matchesDeleteMany: jest.fn(),
+  messagesDeleteMany: jest.fn(),
+  blocksDeleteMany: jest.fn(),
+  reportsDeleteMany: jest.fn(),
+  tokensDeleteMany: jest.fn(),
+  viewsCreate: jest.fn(),
+  viewsFindMany: jest.fn(),
+  viewsFindFirst: jest.fn(),
+  viewsCount: jest.fn(),
+  viewsGroupBy: jest.fn(),
+};
+
+const mockPrisma = {
+  users: {
+    findUnique: m.usersFindUnique,
+    update: m.usersUpdate,
+    delete: m.usersDelete,
+  },
+  user_profiles: {
+    findFirst: m.profileFindFirst,
+    findMany: m.profileFindMany,
+    update: m.profileUpdate,
+    deleteMany: m.profileDeleteMany,
+  },
+  photos: { deleteMany: m.photosDeleteMany, findMany: m.photosFindMany },
+  matches: { deleteMany: m.matchesDeleteMany },
+  messages: { deleteMany: m.messagesDeleteMany },
+  blocks: { deleteMany: m.blocksDeleteMany },
+  reports: { deleteMany: m.reportsDeleteMany },
+  api_tokens: { deleteMany: m.tokensDeleteMany },
+  profile_views: {
+    create: m.viewsCreate,
+    findMany: m.viewsFindMany,
+    findFirst: m.viewsFindFirst,
+    count: m.viewsCount,
+    groupBy: m.viewsGroupBy,
+  },
+};
+
+jest.unstable_mockModule('../src/lib/prisma.js', () => ({ default: mockPrisma }));
+jest.unstable_mockModule('../src/middleware/auth.js', () => ({
+  // Seeds req.user; the harness chains handlers without Express `next`.
+  authenticate: (req: any, _res: any) => {
+    req.user = { id: 42 };
+  },
+}));
+// Instantiated at module load (`const federationService = new FederationService()`),
+// so it must be stubbed before the router import or the suite pulls in the
+// federation transport.
+jest.unstable_mockModule('../src/services/FederationService.js', () => ({
+  FederationService: class {
+    async broadcastProfileUpdate() {}
+    async publishUpdate() {}
+  },
+}));
+
+const { default: profileRouter } = await import('../src/routes/profile.js');
+
+// ─── Harness ────────────────────────────────────────────────────────────────
+type Handler = (req: any, res: any) => Promise<any> | any;
+
+function makeRes() {
+  const res: any = {
+    statusCode: 200,
+    body: null,
+    status(code: number) {
+      this.statusCode = code;
+      return this;
+    },
+    json(payload: any) {
+      this.body = payload;
+      return this;
+    },
+  };
+  return res;
+}
+
+function getHandler(method: string, path: string): Handler {
+  const stack = (profileRouter as any).stack || [];
+  for (const layer of stack) {
+    if (layer.route && layer.route.path === path && layer.route.methods[method]) {
+      const handlers = layer.route.stack.map((s: any) => s.handle);
+      return async (req: any, res: any) => {
+        for (const h of handlers) {
+          await h(req, res);
+          if (res.body !== null) {
+            return;
+          }
+        }
+      };
+    }
+  }
+  throw new Error(`Route ${method.toUpperCase()} ${path} not found`);
+}
+
+function call(method: string, path: string, req: any = {}) {
+  const res = makeRes();
+  return getHandler(method, path)(
+    {
+      params: {},
+      query: {},
+      body: {},
+      headers: { 'user-agent': 'jest-agent', 'x-forwarded-for': '203.0.113.9, 10.0.0.1' },
+      socket: { remoteAddress: '127.0.0.1' },
+      ip: '127.0.0.1',
+      get(h: string) {
+        return this.headers[h];
+      },
+      ...req,
+    },
+    res,
+  ).then(() => res);
+}
+
+const USER = 42n;
+const OTHER = 7n;
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  m.usersFindUnique.mockResolvedValue(null);
+  m.usersUpdate.mockResolvedValue({});
+  m.usersDelete.mockResolvedValue({});
+  m.profileFindFirst.mockResolvedValue(null);
+  m.profileFindMany.mockResolvedValue([]);
+  m.profileUpdate.mockResolvedValue({});
+  m.profileDeleteMany.mockResolvedValue({ count: 0 });
+  m.photosDeleteMany.mockResolvedValue({ count: 0 });
+  m.photosFindMany.mockResolvedValue([]);
+  m.matchesDeleteMany.mockResolvedValue({ count: 0 });
+  m.messagesDeleteMany.mockResolvedValue({ count: 0 });
+  m.blocksDeleteMany.mockResolvedValue({ count: 0 });
+  m.reportsDeleteMany.mockResolvedValue({ count: 0 });
+  m.tokensDeleteMany.mockResolvedValue({ count: 0 });
+  m.viewsCreate.mockResolvedValue({});
+  m.viewsFindMany.mockResolvedValue([]);
+  m.viewsFindFirst.mockResolvedValue(null);
+  m.viewsCount.mockResolvedValue(0);
+  m.viewsGroupBy.mockResolvedValue([]);
+});
+
+describe('Profile Routes', () => {
+  // ── Profile view recording ───────────────────────────────────────────────
+  describe('POST /:id/view', () => {
+    it('DOCUMENTED DEFECT: :id/view is registered twice, second is dead code', () => {
+      // Express serves the FIRST registration only. The second (which holds
+      // the 24-hour dedup + `reason: 'already_viewed'`) can never run.
+      // If this assertion fails, someone reordered the file — fold the dedup
+      // into the live handler and update this test deliberately.
+      const stack = (profileRouter as any).stack || [];
+      const dupes = stack.filter(
+        (l: any) => l.route && l.route.path === '/:id/view' && l.route.methods.post,
+      );
+      expect(dupes).toHaveLength(2);
+    });
+
+    it('skips self-views', async () => {
+      const res = await call('post', '/:id/view', {
+        params: { id: String(USER) },
+      });
+      expect(res.body.recorded).toBe(false);
+      expect(res.body.message).toContain('Self-views');
+      expect(m.viewsCreate).not.toHaveBeenCalled();
+    });
+
+    it('records a view using the leftmost X-Forwarded-For hop', async () => {
+      const res = await call('post', '/:id/view', { params: { id: String(OTHER) } });
+      expect(res.body).toEqual({ recorded: true });
+      // The first hop is the real client; later hops are our own proxies.
+      expect(m.viewsCreate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            viewed_user_id: OTHER,
+            viewer_user_id: USER,
+            viewer_ip: '203.0.113.9',
+            user_agent: 'jest-agent',
+          }),
+        }),
+      );
+    });
+
+    it('relies on the DB unique constraint for dedup (24h handler is unreachable)', async () => {
+      m.viewsCreate.mockRejectedValue(new Error('Unique constraint failed'));
+      const res = await call('post', '/:id/view', { params: { id: String(OTHER) } });
+      // Duplicate must not surface as an error to the client.
+      expect(res.statusCode).toBe(200);
+      expect(res.body.recorded).toBe(true);
+      // Proof the dedup handler never ran: it would have called findFirst.
+      expect(m.viewsFindFirst).not.toHaveBeenCalled();
+    });
+
+    it('returns recorded:false rather than 500 on an unexpected failure', async () => {
+      m.viewsCreate.mockRejectedValue(new Error('boom'));
+      // Force a path where the inner catch can't swallow it: bad param.
+      const res = await call('post', '/:id/view', { params: { id: 'not-a-number' } });
+      expect(res.statusCode).toBe(200);
+      expect(res.body.recorded).toBe(false);
+    });
+  });
+
+  // ── Profile view history (privacy boundary) ──────────────────────────────
+  describe('GET /:id/views', () => {
+    it('403s when requesting another user view history', async () => {
+      const res = await call('get', '/:id/views', { params: { id: String(OTHER) } });
+      expect(res.statusCode).toBe(403);
+      // The query must never run for a forbidden request.
+      expect(m.viewsFindMany).not.toHaveBeenCalled();
+    });
+
+    it('maps the caller own view history', async () => {
+      m.viewsFindMany.mockResolvedValue([
+        {
+          id: 1n,
+          created_at: new Date('2026-01-01'),
+          users_profile_views_viewer_user_idTousers: {
+            id: OTHER,
+            name: 'Viewer',
+            user_profiles: { display_name: 'V', avatar_url: '/uploads/v.jpg' },
+          },
+        },
+      ]);
+
+      const res = await call('get', '/:id/views', { params: { id: String(USER) } });
+      expect(res.body.total).toBe(1);
+      expect(res.body.views[0]).toMatchObject({ id: 1, viewer_name: 'V' });
+    });
+
+    it('degrades to an empty list on DB error', async () => {
+      m.viewsFindMany.mockRejectedValue(new Error('boom'));
+      const res = await call('get', '/:id/views', { params: { id: String(USER) } });
+      expect(res.body).toEqual({ views: [], total: 0 });
+    });
+  });
+
+  describe('GET /:id/view-stats', () => {
+    it('403s when requesting another user stats', async () => {
+      const res = await call('get', '/:id/view-stats', { params: { id: String(OTHER) } });
+      expect(res.statusCode).toBe(403);
+      expect(m.viewsCount).not.toHaveBeenCalled();
+    });
+
+    it('aggregates totals and unique viewers', async () => {
+      m.viewsCount
+        .mockResolvedValueOnce(100) // all-time
+        .mockResolvedValueOnce(4) // today
+        .mockResolvedValueOnce(21); // this week
+      m.viewsGroupBy.mockResolvedValue([{ viewer_user_id: 1n }, { viewer_user_id: 2n }]);
+
+      const res = await call('get', '/:id/view-stats', { params: { id: String(USER) } });
+      expect(res.body).toEqual({ total_views: 100, unique_viewers: 2, today: 4, this_week: 21 });
+    });
+
+    it('degrades to zeros on DB error', async () => {
+      m.viewsCount.mockRejectedValue(new Error('boom'));
+      const res = await call('get', '/:id/view-stats', { params: { id: String(USER) } });
+      expect(res.body).toEqual({ total_views: 0, unique_viewers: 0, today: 0, this_week: 0 });
+    });
+  });
+
+  // ── Password change (security critical) ─────────────────────────────────
+  describe('PUT /password', () => {
+    const goodHash = () => bcrypt.hashSync('old-password', 10);
+
+    it('422s when current or new password is missing', async () => {
+      const res = await call('put', '/password', { body: { password: 'new-password' } });
+      expect(res.statusCode).toBe(422);
+    });
+
+    it('422s when the new password is under 8 characters', async () => {
+      const res = await call('put', '/password', {
+        body: { current_password: 'x', password: 'short' },
+      });
+      expect(res.statusCode).toBe(422);
+      expect(res.body.message).toContain('at least 8');
+    });
+
+    it('422s when confirmation does not match', async () => {
+      const res = await call('put', '/password', {
+        body: { current_password: 'x', password: 'new-password', password_confirmation: 'different' },
+      });
+      expect(res.statusCode).toBe(422);
+      expect(res.body.message).toContain('do not match');
+    });
+
+    it('404s when the account cannot be loaded', async () => {
+      m.usersFindUnique.mockResolvedValue(null);
+      const res = await call('put', '/password', {
+        body: { current_password: 'old-password', password: 'new-password' },
+      });
+      expect(res.statusCode).toBe(404);
+    });
+
+    it('422s when the current password is wrong', async () => {
+      m.usersFindUnique.mockResolvedValue({ id: USER, password: goodHash() });
+      const res = await call('put', '/password', {
+        body: { current_password: 'WRONG', password: 'new-password' },
+      });
+      expect(res.statusCode).toBe(422);
+      expect(res.body.message).toContain('incorrect');
+      // A rejected change must never touch the stored hash.
+      expect(m.usersUpdate).not.toHaveBeenCalled();
+    });
+
+    it('200s and stores a verifiable bcrypt hash (round-trip)', async () => {
+      m.usersFindUnique.mockResolvedValue({ id: USER, password: goodHash() });
+
+      const res = await call('put', '/password', {
+        body: { current_password: 'old-password', password: 'brand-new-pass' },
+      });
+
+      expect(res.body).toMatchObject({ success: true });
+      const written = m.usersUpdate.mock.calls[0][0].data.password;
+      // The stored value must be a real hash, never the plaintext.
+      expect(written).not.toBe('brand-new-pass');
+      expect(written).toMatch(/^\$2/);
+      expect(await bcrypt.compare('brand-new-pass', written)).toBe(true);
+    });
+
+    it('500s on a DB throw', async () => {
+      m.usersFindUnique.mockRejectedValue(new Error('boom'));
+      const res = await call('put', '/password', {
+        body: { current_password: 'x', password: 'new-password' },
+      });
+      expect(res.statusCode).toBe(500);
+    });
+  });
+
+  // ── GDPR account deletion ────────────────────────────────────────────────
+  describe('POST /delete', () => {
+    const hash = () => bcrypt.hashSync('correct-horse', 10);
+
+    it('422s without a password', async () => {
+      const res = await call('post', '/delete', { body: {} });
+      expect(res.statusCode).toBe(422);
+    });
+
+    it('404s when the user cannot be loaded', async () => {
+      m.usersFindUnique.mockResolvedValue(null);
+      const res = await call('post', '/delete', { body: { password: 'correct-horse' } });
+      expect(res.statusCode).toBe(404);
+    });
+
+    it('422s on a wrong password and deletes nothing', async () => {
+      m.usersFindUnique.mockResolvedValue({ id: USER, password: hash() });
+      const res = await call('post', '/delete', { body: { password: 'WRONG' } });
+      expect(res.statusCode).toBe(422);
+      expect(m.usersDelete).not.toHaveBeenCalled();
+      expect(m.usersUpdate).not.toHaveBeenCalled();
+    });
+
+    it('anonymises the account, cleans dependents, then deletes the user', async () => {
+      m.usersFindUnique.mockResolvedValue({ id: USER, password: hash() });
+
+      const res = await call('post', '/delete', { body: { password: 'correct-horse' } });
+
+      expect(res.body).toEqual({ message: 'Account deleted successfully' });
+
+      // GDPR: identity is scrubbed before the row is removed.
+      const anonymised = m.usersUpdate.mock.calls[0][0].data;
+      expect(anonymised.name).toBe('Deleted User');
+      expect(anonymised.email).toContain('deleted_');
+      // The replacement password must be a random hash, never recoverable.
+      expect(anonymised.password).not.toBe('correct-horse');
+      expect(anonymised.password).toMatch(/^\$2/);
+
+      // Every dependent table gets cleaned.
+      expect(m.photosDeleteMany).toHaveBeenCalled();
+      expect(m.profileDeleteMany).toHaveBeenCalled();
+      expect(m.matchesDeleteMany).toHaveBeenCalled();
+      expect(m.messagesDeleteMany).toHaveBeenCalled();
+      expect(m.blocksDeleteMany).toHaveBeenCalled();
+      expect(m.reportsDeleteMany).toHaveBeenCalled();
+      expect(m.tokensDeleteMany).toHaveBeenCalled();
+
+      // The account row is removed LAST, after scrubbing + cleanup.
+      expect(m.usersDelete).toHaveBeenCalledWith({ where: { id: USER } });
+      const delOrder = m.usersDelete.mock.invocationCallOrder[0];
+      const updateOrder = m.usersUpdate.mock.invocationCallOrder[0];
+      expect(updateOrder).toBeLessThan(delOrder);
+    });
+
+    it('still deletes when one cleanup table is missing (graceful skip)', async () => {
+      m.usersFindUnique.mockResolvedValue({ id: USER, password: hash() });
+      m.photosDeleteMany.mockRejectedValue(new Error('no such table'));
+
+      const res = await call('post', '/delete', { body: { password: 'correct-horse' } });
+      // One missing table must not abort the whole GDPR flow.
+      expect(res.body.message).toContain('deleted');
+      expect(m.usersDelete).toHaveBeenCalled();
+    });
+
+    it('500s on an unexpected throw before deletion', async () => {
+      m.usersFindUnique.mockRejectedValue(new Error('boom'));
+      const res = await call('post', '/delete', { body: { password: 'correct-horse' } });
+      expect(res.statusCode).toBe(500);
+      expect(m.usersDelete).not.toHaveBeenCalled();
+    });
+  });
+
+  // ── Wallet lookup (P2P transfer target) ─────────────────────────────────
+  describe('GET /:id/wallet', () => {
+    it('resolves the "me" alias to the caller', async () => {
+      m.usersFindUnique.mockResolvedValue({ id: USER, wallet_address: 'Sol123' });
+      const res = await call('get', '/:id/wallet', { params: { id: 'me' } });
+      expect(m.usersFindUnique).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: USER } }),
+      );
+      expect(res.body).toEqual({ user_id: 42, wallet_address: 'Sol123' });
+    });
+
+    it('400s on a non-numeric id', async () => {
+      const res = await call('get', '/:id/wallet', { params: { id: 'nope' } });
+      expect(res.statusCode).toBe(400);
+    });
+
+    it('404s when the user does not exist', async () => {
+      m.usersFindUnique.mockResolvedValue(null);
+      const res = await call('get', '/:id/wallet', { params: { id: '7' } });
+      expect(res.statusCode).toBe(404);
+    });
+
+    it('returns null rather than an error when no wallet is configured', async () => {
+      m.usersFindUnique.mockResolvedValue({ id: OTHER, wallet_address: null });
+      const res = await call('get', '/:id/wallet', { params: { id: '7' } });
+      expect(res.body).toEqual({ user_id: 7, wallet_address: null });
+    });
+
+    it('500s on a DB throw', async () => {
+      m.usersFindUnique.mockRejectedValue(new Error('boom'));
+      const res = await call('get', '/:id/wallet', { params: { id: '7' } });
+      expect(res.statusCode).toBe(500);
+    });
+  });
+
+  // ── Completeness ─────────────────────────────────────────────────────────
+  describe('GET /completeness', () => {
+    it('returns an empty summary when no profile exists', async () => {
+      m.profileFindFirst.mockResolvedValue(null);
+      const res = await call('get', '/completeness');
+      expect(res.statusCode).toBe(200);
+      // Shape is stable even for a brand-new account: the onboarding wizard
+      // keys off `missing_required` to know what to prompt for next.
+      expect(res.body).toMatchObject({
+        percentage: 0,
+        required_complete: false,
+        missing_required: ['profile'],
+      });
+      expect(res.body.sections).toHaveProperty('basic');
+    });
+
+    it('degrades to the empty summary on DB error', async () => {
+      m.profileFindFirst.mockRejectedValue(new Error('boom'));
+      const res = await call('get', '/completeness');
+      expect(res.statusCode).toBe(200);
+      expect(res.body).toMatchObject({ percentage: 0, required_complete: false });
+    });
+  });
+});

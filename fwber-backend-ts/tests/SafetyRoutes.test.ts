@@ -39,7 +39,12 @@
 // on describe/it/expect leaking in from the runtime.
 import { jest, describe, it, expect, beforeEach } from '@jest/globals';
 
-const m = {
+// Explicit mock signature: a bare `jest.fn()` infers a `never` resolved type,
+// which makes every `mockResolvedValue(...)` a TS2345. Typing the return as
+// `Promise<any>` keeps the Prisma surface loose without lying about the call.
+type MockFn = jest.Mock<(...args: any[]) => Promise<any>>;
+
+const m: Record<string, MockFn> = {
   walkFindFirst: jest.fn(),
   walkCreate: jest.fn(),
   walkUpdate: jest.fn(),

@@ -1,13 +1,15 @@
 # TODO — fwber Immediate Action Items
 
-> **Version:** 2.3.130
-> **Last Updated:** 2026-12-03
+> **Version:** 2.3.131
+> **Last Updated:** 2026-12-08
 
 ---
 
 ## 🔧 Open & Recently Closed Items (2026-11-06 – 2026-11-15, v2.3.55–v2.3.98)
 
 ### High Priority
+
+- [ ] **Duplicate `POST /:id/view` registration in `profile.ts` (OPEN, found 2026-12-08)**: the route is registered twice (lines ~995 and ~1136). Express serves only the FIRST, so the second handler — the one carrying 24-hour deduplication and the `reason: 'already_viewed'` response — is unreachable dead code. Consequences: profile-view dedup relies solely on the DB unique constraint silently swallowing the insert, and clients can never receive `already_viewed`. Fix by merging the dedup lookup into the live (first) handler and deleting the dead one, then update `tests/ProfileRoutes.test.ts` (which currently asserts the duplication as a documented defect).
 
 - [x] **Visual QA & production hardening (SHIPPED 2026-12-03, v2.3.130)**: Comprehensive CDP visual audit of 9 public pages (Edge DevTools Protocol). Fixed TooltipProvider at root layout (Radix errors on all pages), CSP img-src for DiceBear avatars, logo branding fwber.me→fwber.online, SEO H1 tags on 4 pages, Nginx chunk preservation across builds (persistent dir outside .next/), full process restart on deploy. 163 missing photos→DiceBear URLs. Rust 1.75→1.100.1. Local LLM (Ollama) restored and enabled on boot. Prisma P2025 error noise suppressed. 6 debug console.log statements removed. Backend 246/246 tests green.
 
