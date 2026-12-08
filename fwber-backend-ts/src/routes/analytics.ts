@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { authenticate } from '../middleware/auth.js';
 import prisma, { serialize } from '../lib/prisma.js';
 import { getIO } from '../socket.js';
+import { dispatchFailedJob } from '../lib/job-dispatcher.js';
 
 const router = Router();
 const lastSeenTouchByUser = new Map<string, number>();
@@ -15,10 +16,16 @@ router.post('/events', (req, res) => {
 
   // Best-effort non-blocking `last_seen_at` heartbeat (throttled to once per 60s per user)
   const authHeader = req.headers?.authorization;
-  if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+  // FAIL CLOSED. The previous `process.env.JWT_SECRET || 'secret'` fallback meant
+  // that if JWT_SECRET were ever unset, any token signed with the literal string
+  // "secret" would forge a last_seen_at heartbeat for an arbitrary user id. With no
+  // configured secret there is nothing trustworthy to verify against, so the
+  // authenticated heartbeat is skipped entirely. The page-view beacon itself is
+  // public and keeps working — only the privileged side effect is withheld.
+  const jwtSecret = process.env.JWT_SECRET;
+  if (jwtSecret && typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
     try {
-      const secret = process.env.JWT_SECRET || 'secret';
-      const decoded = jwt.verify(authHeader.slice(7).trim(), secret) as any;
+      const decoded = jwt.verify(authHeader.slice(7).trim(), jwtSecret) as any;
       const rawUserId = decoded?.id ?? decoded?.userId ?? decoded?.sub;
       if (rawUserId && decoded?.role !== 'venue') {
         const key = String(rawUserId);
@@ -204,22 +211,27 @@ router.get('/moderation', authenticate, async (_req: any, res) => {
       total_blocks: blocks,
       pending_review: pending,
       resolved,
-      ai_accuracy: 96.4,
+      // These three are NOT measured anywhere in this system. They used to be
+      // hardcoded constants (96.4 / 2.1 / 12) rendered to admins as real telemetry.
+      // `human_review_rate` genuinely is derived above; the others are now `null` so
+      // the dashboard shows an em-dash instead of a fabricated number. See TODO.md.
+      // Populate them only when a real measurement stands behind the value.
+      ai_accuracy: null,
       human_review_rate: reports > 0 ? Number(((resolved / reports) * 100).toFixed(1)) : 100,
-      false_positive_rate: 2.1,
-      average_review_time: 12,
+      false_positive_rate: null,
+      average_review_time: null,
       top_flagged_categories: reports > 0 ? [{ category: 'spam_or_safety', count: reports }] : [],
     }));
-  } catch (error: any) {
+  } catch {
     res.json({
       total_reports: 0,
       total_blocks: 0,
       pending_review: 0,
       resolved: 0,
-      ai_accuracy: 96.4,
+      ai_accuracy: null,
       human_review_rate: 100,
-      false_positive_rate: 0,
-      average_review_time: 0,
+      false_positive_rate: null,
+      average_review_time: null,
       top_flagged_categories: [],
     });
   }
@@ -257,7 +269,7 @@ router.get('/realtime', authenticate, async (_req: any, res) => {
       memory_usage: memPct,
       disk_usage: 0,
     }));
-  } catch (error: any) {
+  } catch {
     res.json({
       online_now: 0,
       active_today: 0,
@@ -288,7 +300,7 @@ router.get('/retention', authenticate, async (_req: any, res) => {
       weekly_retention: totalUsers > 0 ? Math.round((activeWeek / totalUsers) * 100) : 0,
       monthly_retention: totalUsers > 0 ? Math.round((activeMonth / totalUsers) * 100) : 0,
     }));
-  } catch (error: any) {
+  } catch {
     res.json({ total_users: 0, weekly_active: 0, monthly_active: 0, weekly_retention: 0, monthly_retention: 0 });
   }
 });
@@ -486,17 +498,43 @@ router.get('/failed-jobs', authenticate, async (req: any, res) => {
   }
 });
 
-// POST /api/analytics/failed-jobs/retry-all — requeue and clear all failed jobs
+// POST /api/analytics/failed-jobs/retry-all — re-dispatch, and clear ONLY the ones that actually went
 router.post('/failed-jobs/retry-all', authenticate, async (req: any, res) => {
   try {
     if (!(await isOperator(BigInt(req.user.id)))) {
       return res.status(403).json({ message: 'Operator access required' });
     }
-    const count = await prisma.failed_jobs.count();
-    if (count > 0) {
-      await prisma.failed_jobs.deleteMany({});
+    // INVARIANT: a failed job is deleted ONLY after it has genuinely been
+    // re-dispatched. This handler used to call deleteMany({}) unconditionally and
+    // report `retried: count`, which destroyed every payload while claiming
+    // success — the operator had no way to know the work was gone. Rows whose
+    // dispatch fails are PRESERVED and reported, so nothing is ever lost.
+    const jobs: any[] = await prisma.failed_jobs.findMany({});
+    const errors: string[] = [];
+    let retried = 0;
+
+    for (const job of jobs) {
+      const result = await dispatchFailedJob({
+        uuid: String(job.uuid),
+        connection: String(job.connection ?? ''),
+        queue: String(job.queue ?? ''),
+        payload: String(job.payload ?? ''),
+        exception: String(job.exception ?? ''),
+      });
+      if (result.dispatched) {
+        await prisma.failed_jobs.delete({ where: { uuid: job.uuid } });
+        retried += 1;
+      } else {
+        errors.push(result.reason);
+      }
     }
-    return res.json({ success: true, retried: count });
+
+    return res.json({
+      success: errors.length === 0,
+      retried,
+      preserved: errors.length,
+      errors,
+    });
   } catch (error: any) {
     console.error('[Analytics] Retry all failed jobs error:', error.message);
     return res.status(500).json({ message: 'Failed to retry all jobs' });
@@ -528,8 +566,26 @@ router.post('/failed-jobs/:uuid/retry', authenticate, async (req: any, res) => {
     if (!job) {
       return res.status(404).json({ message: 'Failed job not found' });
     }
+    // INVARIANT: delete only after a real re-dispatch (see retry-all above).
+    // This used to delete unconditionally and return success, silently discarding
+    // the payload. A dispatch that cannot complete keeps the row and says so.
+    const result = await dispatchFailedJob({
+      uuid: String(job.uuid),
+      connection: String(job.connection ?? ''),
+      queue: String(job.queue ?? ''),
+      payload: String(job.payload ?? ''),
+      exception: String(job.exception ?? ''),
+    });
+    if (!result.dispatched) {
+      return res.status(502).json({
+        success: false,
+        uuid,
+        preserved: true,
+        message: result.reason,
+      });
+    }
     await prisma.failed_jobs.delete({ where: { uuid } });
-    return res.json({ success: true, uuid });
+    return res.json({ success: true, uuid, preserved: false });
   } catch (error: any) {
     console.error('[Analytics] Retry failed job error:', error.message);
     return res.status(500).json({ message: 'Failed to retry job' });

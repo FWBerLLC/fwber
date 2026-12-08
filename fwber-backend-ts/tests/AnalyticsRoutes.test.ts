@@ -6,23 +6,22 @@
  * untested. The failed-jobs family is operator-gated state mutation, so it is
  * exactly where a silent defect does the most damage.
  *
- * THREE DOCUMENTED DEFECTS, pinned rather than papered over (see TODO.md):
+ * FIXED THIS PASS (previously documented defects — see git history and HANDOFF.md):
  *
- *   1. `POST /failed-jobs/retry-all` and `POST /failed-jobs/:uuid/retry` DO NOT
- *      RETRY. They `deleteMany`/`delete` the failed job and return
- *      `{ success: true, retried: n }`. An operator pressing "retry all" after an
- *      outage silently DESTROYS the failed-job record and loses the payload
- *      forever. This is the most serious finding in this file.
+ *   1. `POST /failed-jobs/retry-all` and `POST /failed-jobs/:uuid/retry` used to
+ *      delete the rows and return `{ success: true, retried: n }` without ever
+ *      re-dispatching — an operator pressing "retry all" after an outage destroyed
+ *      every payload while being told it succeeded. They now dispatch through
+ *      `src/lib/job-dispatcher.ts` and delete ONLY rows that genuinely dispatched.
  *
- *   2. `POST /events` is unauthenticated (deliberate — it is a public page-view
- *      beacon) but verifies its optional Bearer token with
- *      `process.env.JWT_SECRET || 'secret'`. If the env var is ever unset, any
- *      token signed with the literal `secret` authenticates a `last_seen_at`
- *      heartbeat as an arbitrary user id.
+ *   2. `POST /events` verified its optional Bearer token with
+ *      `process.env.JWT_SECRET || 'secret'`. With the var unset, a token signed with
+ *      the literal `secret` forged a `last_seen_at` heartbeat for any user id. It
+ *      now fails closed and skips the heartbeat entirely.
  *
- *   3. `GET /moderation` returns HARDCODED `ai_accuracy: 96.4`,
- *      `false_positive_rate: 2.1`, `average_review_time: 12`. The counters are
- *      real; the quality metrics are invented and rendered to admins as truth.
+ *   3. `GET /moderation` returned hardcoded `ai_accuracy: 96.4`,
+ *      `false_positive_rate: 2.1`, `average_review_time: 12` as real measurements.
+ *      Those fields are now `null`; `human_review_rate` remains genuinely derived.
  *
  * MOCKING: follows the repo's ESM pattern — `jest.unstable_mockModule` then
  * `await import(...)` of the router. `jest.mock` does not work here.
@@ -76,6 +75,7 @@ jest.unstable_mockModule('../src/middleware/auth.js', () => ({
 }));
 
 const { default: router } = await import('../src/routes/analytics.js');
+const { registerDispatchHandler, clearDispatchHandlers } = await import('../src/lib/job-dispatcher.js');
 
 const app = express();
 app.use(express.json());
@@ -143,19 +143,23 @@ describe('POST /api/analytics/events (public beacon)', () => {
     expect(m.usersUpdate.mock.calls[0][0]).toMatchObject({ where: { id: 7n }, data: expect.anything() });
   });
 
-  it('DOCUMENTED DEFECT: a token signed with the literal "secret" is accepted when JWT_SECRET is unset', async () => {
+  it('FIXED: fails CLOSED when JWT_SECRET is unset — a forged "secret" token is ignored', async () => {
     delete process.env.JWT_SECRET;
 
+    // The old code verified against `process.env.JWT_SECRET || 'secret'`, so this
+    // token signed with the literal string "secret" forged a heartbeat for any
+    // chosen user id. It now must be ignored entirely.
     const forged = jwt.sign({ id: '999' } as any, 'secret');
     const res = await request(app)
       .post('/api/analytics/events')
       .set('Authorization', `Bearer ${forged}`)
       .send({ event: 'page_view' });
 
+    // The public beacon still accepts the page-view ...
     expect(res.status).toBe(202);
-    // The heartbeat fired for a user id chosen entirely by the token forger.
-    expect(m.usersUpdate).toHaveBeenCalledTimes(1);
-    expect(m.usersUpdate.mock.calls[0][0].where.id).toBe(999n);
+    expect(res.body).toEqual({ success: true, accepted: 1 });
+    // ... but no privileged side effect happens without a trusted secret.
+    expect(m.usersUpdate).not.toHaveBeenCalled();
   });
 
   it('skips the heartbeat for venue-role tokens', async () => {
@@ -236,44 +240,105 @@ describe('operator gate (failed-jobs family)', () => {
   });
 });
 
-describe('failed-jobs mutations (DOCUMENTED DEFECT: they delete, they do not retry)', () => {
+describe('failed-jobs mutations (FIXED: a job is deleted only after a real re-dispatch)', () => {
   const asOperator = () => m.usersFindUnique.mockResolvedValue({ is_moderator: true, role: 'user' });
 
-  it('DESTRUCTIVE: "retry-all" deletes every failed job and reports the count as "retried"', async () => {
+  beforeEach(() => clearDispatchHandlers());
+
+  it('PRESERVES every job when no dispatch handler is registered (the old code deleted them)', async () => {
     asOperator();
-    m.failedCount.mockResolvedValue(7);
-    m.failedDeleteMany.mockResolvedValue({ count: 7 });
+    m.failedFindMany.mockResolvedValue([
+      { id: 1n, uuid: 'u-1', connection: 'redis', queue: 'default', payload: '{"a":1}', exception: 'x' },
+      { id: 2n, uuid: 'u-2', connection: 'redis', queue: 'default', payload: '{"a":2}', exception: 'x' },
+    ]);
 
     const res = await request(app).post('/api/analytics/failed-jobs/retry-all').send({});
 
-    // Nothing is re-enqueued — the job payloads are gone. The response claims success.
-    expect(m.failedDeleteMany).toHaveBeenCalledWith({});
-    expect(res.body).toEqual({ success: true, retried: 7 });
-    // Pin that no re-enqueue/re-publish path exists anywhere in this call.
-    expect(m.failedFindMany).not.toHaveBeenCalled();
-    expect(m.failedFindUnique).not.toHaveBeenCalled();
+    // NOTHING is destroyed. This is the whole point of the fix.
+    expect(m.failedDeleteMany).not.toHaveBeenCalled();
+    expect(m.failedDelete).not.toHaveBeenCalled();
+    expect(res.body).toMatchObject({ success: false, retried: 0, preserved: 2 });
+    expect(res.body.errors).toHaveLength(2);
+    expect(res.body.errors[0]).toContain('No dispatch handler is registered');
   });
 
-  it('is a no-op on "retry-all" when there is nothing to delete', async () => {
+  it('deletes a job only after the handler actually succeeds', async () => {
     asOperator();
-    m.failedCount.mockResolvedValue(0);
+    m.failedFindMany.mockResolvedValue([
+      { id: 1n, uuid: 'u-1', connection: 'redis', queue: 'default', payload: '{"a":1}', exception: 'x' },
+    ]);
+    const handler = jest.fn<(job: any) => void>();
+    registerDispatchHandler('redis', handler);
+
+    const res = await request(app).post('/api/analytics/failed-jobs/retry-all').send({});
+
+    expect(handler).toHaveBeenCalledWith(expect.objectContaining({ uuid: 'u-1', payload: '{"a":1}' }));
+    expect(m.failedDelete).toHaveBeenCalledWith({ where: { uuid: 'u-1' } });
+    expect(res.body).toMatchObject({ success: true, retried: 1, preserved: 0 });
+  });
+
+  it('PARTIAL: deletes only the dispatched rows and reports the rest as preserved', async () => {
+    asOperator();
+    m.failedFindMany.mockResolvedValue([
+      { id: 1n, uuid: 'u-ok', connection: 'redis', queue: 'default', payload: '{}', exception: 'x' },
+      { id: 2n, uuid: 'u-bad', connection: 'redis', queue: 'default', payload: '{}', exception: 'x' },
+    ]);
+    registerDispatchHandler('redis', (job) => {
+      if (job.uuid === 'u-bad') throw new Error('broker refused it');
+    });
+
+    const res = await request(app).post('/api/analytics/failed-jobs/retry-all').send({});
+
+    expect(m.failedDelete).toHaveBeenCalledTimes(1);
+    expect(m.failedDelete).toHaveBeenCalledWith({ where: { uuid: 'u-ok' } });
+    expect(res.body).toMatchObject({ success: false, retried: 1, preserved: 1 });
+    expect(res.body.errors[0]).toContain('broker refused it');
+  });
+
+  it('is a clean no-op when there are no failed jobs', async () => {
+    asOperator();
+    m.failedFindMany.mockResolvedValue([]);
 
     const res = await request(app).post('/api/analytics/failed-jobs/retry-all').send({});
 
     expect(m.failedDeleteMany).not.toHaveBeenCalled();
-    expect(res.body).toEqual({ success: true, retried: 0 });
+    expect(res.body).toMatchObject({ success: true, retried: 0, preserved: 0 });
   });
 
-  it('DESTRUCTIVE: single "retry" deletes the job and returns success', async () => {
+  it('single "retry" returns 502 and KEEPS the row when dispatch is impossible', async () => {
     asOperator();
-    m.failedFindUnique.mockResolvedValue({ id: 1n, uuid: 'u-1', payload: '{"job":"lost"}' });
+    m.failedFindUnique.mockResolvedValue({ id: 1n, uuid: 'u-1', connection: 'redis', queue: 'default', payload: '{"job":"kept"}', exception: 'x' });
+
+    const res = await request(app).post('/api/analytics/failed-jobs/u-1/retry').send({});
+
+    expect(res.status).toBe(502);
+    expect(res.body).toMatchObject({ success: false, uuid: 'u-1', preserved: true });
+    // The payload was NOT discarded.
+    expect(m.failedDelete).not.toHaveBeenCalled();
+  });
+
+  it('single "retry" deletes only after the handler succeeds', async () => {
+    asOperator();
+    m.failedFindUnique.mockResolvedValue({ id: 1n, uuid: 'u-1', connection: 'redis', queue: 'default', payload: '{}', exception: 'x' });
+    registerDispatchHandler('redis', jest.fn<(job: any) => void>());
 
     const res = await request(app).post('/api/analytics/failed-jobs/u-1/retry').send({});
 
     expect(m.failedDelete).toHaveBeenCalledWith({ where: { uuid: 'u-1' } });
-    expect(res.body).toEqual({ success: true, uuid: 'u-1' });
-    // The payload was never read for re-enqueue.
-    expect(m.failedFindUnique.mock.calls[0][0].select).toBeUndefined();
+    expect(res.body).toEqual({ success: true, uuid: 'u-1', preserved: false });
+  });
+
+  it('single "retry" keeps the row when the handler THROWS (never propagate into a delete)', async () => {
+    asOperator();
+    m.failedFindUnique.mockResolvedValue({ id: 1n, uuid: 'u-1', connection: 'redis', queue: 'default', payload: '{}', exception: 'x' });
+    registerDispatchHandler('redis', () => { throw new Error('queue down'); });
+
+    const res = await request(app).post('/api/analytics/failed-jobs/u-1/retry').send({});
+
+    expect(res.status).toBe(502);
+    expect(res.body.message).toContain('queue down');
+    expect(res.body.preserved).toBe(true);
+    expect(m.failedDelete).not.toHaveBeenCalled();
   });
 
   it('404s a single "retry" for an unknown uuid without touching the table', async () => {
@@ -340,16 +405,20 @@ describe('GET /api/analytics/moderation', () => {
     expect(res.body.human_review_rate).toBe(80);
   });
 
-  it('DOCUMENTED DEFECT: returns hardcoded AI quality metrics presented as real data', async () => {
+  it('FIXED: reports null for unmeasured AI quality metrics instead of invented constants', async () => {
     m.reportsCount.mockResolvedValue(0);
     m.blocksCount.mockResolvedValue(0);
 
     const res = await request(app).get('/api/analytics/moderation');
 
-    // These are constants in the source, not measurements.
-    expect(res.body.ai_accuracy).toBe(96.4);
-    expect(res.body.false_positive_rate).toBe(2.1);
-    expect(res.body.average_review_time).toBe(12);
+    // These used to be hardcoded constants (96.4 / 2.1 / 12) rendered to admins as
+    // real telemetry. Nothing in this system measures them, so they are now null
+    // and the dashboard renders an em-dash rather than a fabricated number.
+    expect(res.body.ai_accuracy).toBeNull();
+    expect(res.body.false_positive_rate).toBeNull();
+    expect(res.body.average_review_time).toBeNull();
+    // human_review_rate IS genuinely derived, so it stays numeric.
+    expect(res.body.human_review_rate).toBe(100);
   });
 
   it('reports 100% human review rate and an empty category list when there are no reports', async () => {
