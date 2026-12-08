@@ -1361,3 +1361,21 @@ Backend suite now **76 suites / 586 tests** (was 73/508 at the last entry).
 **Test-authoring note (my errors, not the code's):** two `VenuesRoutes` expectations were wrong on first run — `venueRow()` defaults to `verification_status: 'verified'` (+15), and a 2.22 km distance penalty exceeds the +15 verified bonus. Fixed by correcting the arithmetic in the tests, not by loosening the assertions. Worth remembering: the ranking formula is `100 - min(dist_km*2, 80) + 15*verified + 8*active_checkins`, floored at 0.
 
 **Still untested:** `merchant-portal.ts` (774), `event-*.ts` (931 combined).
+
+### 2026-12-08 — Six approved defect fixes (v2.3.132, commits `7ee6ccd9e`, `10fb92eea`)
+
+Robert approved fixing all six findings. All are done and pinned by tests. Backend suite now **76 suites / 593 tests**, both typechecks clean.
+
+1. **P1 data loss — FIXED.** `failed-jobs/retry-all` and `/:uuid/retry` deleted rows without re-dispatching. New invariant: **a failed job is deleted only after it has actually been re-dispatched.** New `src/lib/job-dispatcher.ts` is the dispatch seam; `dispatchFailedJob()` never throws, so a caller cannot catch-and-delete. Undispatchable rows are preserved and reported.
+   - **Important caveat for whoever adds a queue later:** there is *no job broker in this repo*. `failed_jobs` is a Laravel-style table (connection/queue/payload/exception) that nothing ever writes to, and there is no bullmq/agenda/pg-boss dependency — `ioredis` is used only by `GeoScreenerService`. So today every dispatch is refused and every row is preserved. That is the honest outcome, not a bug. Register a handler via `registerDispatchHandler(connection, fn)` when a real queue lands and the routes start working with no further changes.
+2. **JWT_SECRET fallback — FIXED.** `POST /analytics/events` now fails closed: no configured secret, no heartbeat. The public page-view beacon still works.
+3. **Invented moderation metrics — FIXED.** `ai_accuracy` / `false_positive_rate` / `average_review_time` are now `null` (the frontend's `formatPercent` already renders null as an em-dash). `human_review_rate` remains genuinely derived.
+4. **`value_match_score` — FIXED.** Now emitted by the recommendations mapper; `null` when the matching service failed.
+5. **Duplicate `POST /:id/view` — FIXED.** Merged into one handler with explicit 24h dedup and honest `already_viewed` (including on the unique-constraint race). The old live handler returned `recorded: true` even when nothing was written.
+6. **Recommendations error paths — FIXED.** All four catch blocks now return 503 + `degraded: true` instead of 200-with-empty-list.
+
+**Left OPEN deliberately (Robert did not ask for it):** `POST /api/recommendations/feedback` and `GET /api/recommendations/analytics` are still stubs — `/feedback` returns a fabricated `fb-<timestamp>` id and persists nothing. If that matters, it needs a real persistence decision.
+
+**Two cleanup notes worth knowing:**
+- `profile.ts GET /` had a `relationship_links` fetch that was **never returned** — a wasted DB roundtrip on every profile read. Removed. The sibling `GET /:id` does return `relationship_links`; if `GET /` should too, that is a one-line additive change (left out because it changes the API response shape and was not requested).
+- `recommendations.ts` parsed `gender` / `preferences` / `sexual_orientation` into locals nothing consumed. Removed with a note: **orientation/gender preference matching is not actually wired into scoring**. That is a product gap worth a deliberate decision, not a silent cleanup.
