@@ -1343,3 +1343,21 @@ Continued the zero-coverage router sweep. Two new suites, 70 tests, all green (b
 **Verification correction:** `npx tsc --noEmit -p tsconfig.json` is **not** authoritative for `tests/` — the project sets `rootDir: ./src`, so `tsc` never reads them. Use `npx tsc --ignoreConfig --noEmit --strict --types jest,node <test files>` instead. An earlier "clean" claim in this thread was wrong and has been corrected.
 
 **Still untested:** `analytics.ts` (558 lines), `venues.ts` (364), `merchant-portal.ts` (774).
+
+### 2026-12-08 (cont.) — analytics + venues suites (commits `ad2deb876`, `0da463c59`)
+
+Backend suite now **76 suites / 586 tests** (was 73/508 at the last entry).
+
+- `tests/AnalyticsRoutes.test.ts` (31) — `src/routes/analytics.ts` (558 lines, 14 endpoints).
+- `tests/VenuesRoutes.test.ts` (45) — `src/routes/venues.ts` (364 lines, 6 endpoints).
+
+**New defects logged in `TODO.md`:**
+1. **P1 data loss** — `POST /analytics/failed-jobs/retry-all` and `/:uuid/retry` DELETE the rows and return `{success:true, retried:n}` without re-enqueuing anything. "Retry all" destroys every failed-job payload while reporting success. **Needs a human decision before changing** — re-publishing payloads to a live queue is not something to do unattended.
+2. `POST /analytics/events` verifies its optional Bearer token with `process.env.JWT_SECRET || 'secret'`; with the var unset, a token signed with the literal `secret` forges a `last_seen_at` heartbeat for any user id.
+3. `GET /analytics/moderation` reports hardcoded `ai_accuracy: 96.4`, `false_positive_rate: 2.1`, `average_review_time: 12` as real measurements.
+
+**Positive finding worth keeping:** `src/routes/venues.ts` has a custom `serialize()` that strips `password` from every serialized row. That is a real security control and is now pinned by four separate assertions across search/detail/check-in/current-checkin. Do not let a future refactor drop it.
+
+**Test-authoring note (my errors, not the code's):** two `VenuesRoutes` expectations were wrong on first run — `venueRow()` defaults to `verification_status: 'verified'` (+15), and a 2.22 km distance penalty exceeds the +15 verified bonus. Fixed by correcting the arithmetic in the tests, not by loosening the assertions. Worth remembering: the ranking formula is `100 - min(dist_km*2, 80) + 15*verified + 8*active_checkins`, floored at 0.
+
+**Still untested:** `merchant-portal.ts` (774), `event-*.ts` (931 combined).
