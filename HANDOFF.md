@@ -1319,3 +1319,27 @@ Ran a full static contract sweep across `fwber-frontend/{app,components,lib,hook
    - Synchronized version 2.3.53 across VERSION, VERSION.md, CHANGELOG.md, TODO.md, ROADMAP.md, VISION.md, MEMORY.md, and HANDOFF.md.
 
 ---
+
+---
+
+## 2026-12-08 — Backend contract-test sweep (v2.3.131, commits `be9397376`, `997349fcb`)
+
+Continued the zero-coverage router sweep. Two new suites, 70 tests, all green (backend suite now **73 suites / 508 tests**).
+
+**Added**
+- `tests/ProfileRoutes.test.ts` (31) — `src/routes/profile.ts` (1369 lines, 14 endpoints, was untested): `PUT /password` (real bcrypt round-trip), `POST /delete` (GDPR anonymise → dependent cleanup → delete-last), `POST /:id/view` + views/view-stats (cross-user 403s), `GET /:id/wallet`, `GET /completeness`.
+- `tests/RecommendationsRoutes.test.ts` (39) — `src/routes/recommendations.ts` (452 lines): candidate exclusion, `limit*3` overfetch, distance-filter gating, haversine, every scoring bonus + cap, 7-day trending window.
+
+**Defects found and pinned in `TODO.md` (not silently fixed):**
+1. `POST /:id/view` is registered **twice** in `profile.ts` (~995, ~1136). Express serves the first; the second handler (24h dedup + `reason:'already_viewed'`) is unreachable dead code.
+2. `value_match_score` is computed and averaged into `compatibility_score`, then **dropped** by the response mapper's fixed field list — invisible to clients.
+3. `POST /recommendations/feedback` and `GET /recommendations/analytics` are stubs; `/feedback` returns a fabricated `fb-<timestamp>` id and persists nothing.
+4. Every error path in `recommendations.ts` returns HTTP 200 with an empty list — a backend outage is byte-identical to "no matches".
+
+**Two test-harness gotchas that cost real time (please don't rediscover):**
+- **`jest.mock` does NOT work under this repo's ESM setup.** Static imports evaluate before any module-body statement, so `router.use(authenticate)` binds the real JWT guard and every request 401s before reaching a handler. The working pattern is `jest.unstable_mockModule(...)` followed by `await import(...)` of the unit under test.
+- **A prototype spy is not a substitute for a class stub.** Spying `MatchingHeuristicService.prototype.calculateCompatibility` looked right but the real method ran against an unstubbed Prisma surface, threw, and the router's `catch` swallowed it — tests passed for the wrong reason and `value_match_score` was never set.
+
+**Verification correction:** `npx tsc --noEmit -p tsconfig.json` is **not** authoritative for `tests/` — the project sets `rootDir: ./src`, so `tsc` never reads them. Use `npx tsc --ignoreConfig --noEmit --strict --types jest,node <test files>` instead. An earlier "clean" claim in this thread was wrong and has been corrected.
+
+**Still untested:** `analytics.ts` (558 lines), `venues.ts` (364), `merchant-portal.ts` (774).
