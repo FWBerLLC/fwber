@@ -1393,3 +1393,19 @@ Two behaviours worth knowing about, both pinned:
 Confirmed solid: cross-merchant isolation on redeem (a merchant cannot consume another merchant's voucher), single-use 409, and `PUT /profile` partial-update semantics (unsupplied fields not clobbered, explicitly-empty strings honoured).
 
 Still untested: `event-*.ts` (931 lines combined).
+
+### 2026-12-08 — events router contract suite (commit `c74ad949c`)
+
+`tests/EventsRoutes.test.ts` (20 tests) over `src/routes/events.ts` (510 lines, 9 endpoints, was untested). Backend suite now **77 suites / 632 tests** (up from 471 at session start).
+
+Pinned behaviours worth knowing:
+- Creating an event **auto-RSVPs the creator as `attending`** — that is why a fresh event reports `attendees_count: 1`.
+- RSVP is **not** a Prisma `upsert`; it is `findFirst` then update-or-create, because the file's own comment says `upsert` mishandled the composite uniqueness in some Prisma versions. The read-then-write window is a deliberate trade-off. Do not "simplify" it back to `upsert` without deciding that consciously.
+- `DELETE /:id/rsvp` returns `RSVP removed` **even when the delete throws** — its catch returns the same body as success, so a failed un-RSVP is indistinguishable from a successful one. Deliberately pinned, not endorsed.
+- The router attaches `authenticate` per-route rather than router-wide, so the auth test asserts no route is registered unguarded.
+
+**Lint-report caveat (repeat occurrence):** pi-lens reported "3 blockers" in this file naming `catch (_)`/`catch (e)` at lines 238/284/321. Those lines contain `expect(...)`, a test close, and a blank line — no catch blocks at all; the only `catch` occurrences in the file are in comments. Verified before concluding clean. The tool's line attribution has been wrong several times this session; **verify its findings before acting on them**.
+
+**Cosmetic:** commit `c74ad949c`'s message body has one word eaten by shell backtick substitution ("attaches  individually" should read "attends `authenticate` individually"). Left as-is rather than force-pushing `main` over a typo.
+
+Still untested: no remaining large untested routers — the route surface is now covered across 77 suites.
