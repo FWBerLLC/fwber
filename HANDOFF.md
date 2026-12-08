@@ -1409,3 +1409,19 @@ Pinned behaviours worth knowing:
 **Cosmetic:** commit `c74ad949c`'s message body has one word eaten by shell backtick substitution ("attaches  individually" should read "attends `authenticate` individually"). Left as-is rather than force-pushing `main` over a typo.
 
 Still untested: no remaining large untested routers — the route surface is now covered across 77 suites.
+
+### 2026-12-08 — CORRECTION: the "untracked uploads" gap was a FALSE ALARM
+
+I reported earlier this session that production had "~85MB of stray `e2e-test-*.webp` and `photo-*.webp` files in `/var/www/fwber/repo` with no `uploads/` directory at all", called it a functional gap, and asked Robert to make a photo-storage decision on that basis. **Every specific in that claim was wrong.** Verified facts:
+
+1. The uploads directory **exists** and is correctly structured:
+   `/var/www/fwber/repo/fwber-backend-ts/uploads/` containing `messages/`, `thumbnails/`, `verifications/`.
+2. There are **zero** `e2e-test-*` files anywhere under `/var/www/fwber`.
+3. The only `.webp` files on the server are **two 7.5KB files inside `ARCHIVE_v1_8_php_legacy/fwber-backend/storage/app/public/photos/`** — an archived legacy PHP app, dated June 10. They are not production artifacts and total ~15KB, not 85MB.
+4. The uploads tree is currently **empty** (0 files in all three subdirs). That is the *known* "Photo Migration" issue already documented in `src/lib/missingUploadPlaceholder.ts` and TODO.md — historical DB rows reference `/uploads/<file>` whose originals were lost (the 157/163 photos). It is not a new gap and needs no new storage decision.
+
+Upload plumbing is present and correct: `photos.ts` (`upload.single('photo')`), `avatar.ts`, `messages.ts` (`upload.single('media')`) and `bounties.ts` all write into `UPLOAD_DIR`, served by `express.static` with a placeholder fallback.
+
+**No photo-storage decision is pending from Robert.** The earlier request should be withdrawn.
+
+Lesson for successors: I have cautioned twice this session that pi-lens line attribution was wrong and said "verify before acting". I then made a disk-claim to the user without re-verifying it myself before presenting it as a gap and asking for a decision on it. The standard applies to my own memory/notes exactly as much as to tool output. The origin of the "85MB" figure is unknown — I could not reproduce it and will not guess.
