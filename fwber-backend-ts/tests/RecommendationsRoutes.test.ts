@@ -192,12 +192,8 @@ describe('GET /api/recommendations', () => {
     expect(rec.compatibility_score).toBe(40);
   });
 
-  it('DOCUMENTED GAP: `value_match_score` is computed then dropped from the response', async () => {
-    // The handler sets `rec.value_match_score = valueScore`, but the response mapper
-    // below it rebuilds each recommendation from a fixed field list that never copies
-    // it — so the field is dead and clients can never see the raw value-match score.
-    // See TODO.md. Asserting the absence so reintroducing it is a deliberate act.
-    compatibilityMock.mockResolvedValue(0.5);
+  it('FIXED: value_match_score is surfaced alongside the blended score', async () => {
+    compatibilityMock.mockResolvedValue(0.5); // -> 50
     m.usersFindMany.mockResolvedValue([
       { id: 10n, name: 'A', user_profiles: [{ interests: '[]' }], photos: [] },
     ]);
@@ -205,7 +201,24 @@ describe('GET /api/recommendations', () => {
     const rec = (await call('/')).body.recommendations[0];
 
     expect(compatibilityMock).toHaveBeenCalled();
-    expect(rec).not.toHaveProperty('value_match_score');
+    // Previously the handler computed this and then dropped it, because the
+    // response mapper rebuilds each item from a fixed field list.
+    expect(rec.value_match_score).toBe(50);
+    expect(rec.compatibility_score).toBe(40); // (30 base + 50) / 2
+  });
+
+  it('reports value_match_score as null when the matching service failed', async () => {
+    compatibilityMock.mockRejectedValue(new Error('similarity service down'));
+    m.usersFindMany.mockResolvedValue([
+      { id: 10n, name: 'A', user_profiles: [{ interests: '[]' }], photos: [] },
+    ]);
+
+    const rec = (await call('/')).body.recommendations[0];
+
+    // Explicit null rather than a missing key, so clients can tell "no value-match"
+    // apart from "this field is not supported".
+    expect(rec.value_match_score).toBeNull();
+    expect(rec.compatibility_score).toBe(30);
   });
 
   it('falls back to the interest score when the matching service throws', async () => {
@@ -255,16 +268,19 @@ describe('GET /api/recommendations', () => {
     expect(res.body.recommendations).toHaveLength(1);
   });
 
-  it('DOCUMENTED DEFECT: answers 200 with an empty list when the query throws', async () => {
+  it('FIXED: answers 503 with a degraded flag when the query throws', async () => {
     m.usersFindMany.mockRejectedValue(new Error('db gone'));
 
     const res = await call('/');
 
-    // A real outage is indistinguishable from "no matches" — see TODO.md.
-    expect(res.status).toBe(200);
+    // This used to be 200 with an empty list, which made a real backend outage
+    // byte-identical to "no matches" — invisible to monitoring and to the user.
+    expect(res.status).toBe(503);
     expect(res.body.recommendations).toEqual([]);
     expect(res.body.metadata.total).toBe(0);
     expect(res.body.metadata.cache_hit).toBe(false);
+    expect(res.body.metadata.degraded).toBe(true);
+    expect(res.body.metadata.error).toBe('db gone');
   });
 
   it('always stamps generated_at as a valid ISO timestamp', async () => {
@@ -412,11 +428,13 @@ describe('GET /api/recommendations/feed', () => {
     expect(res.body.items[0]).toHaveProperty('reason', 'New in your area');
   });
 
-  it('falls back to an empty envelope when the query throws', async () => {
+  it('FIXED: answers 503 with a degraded flag when the query throws', async () => {
     m.usersFindMany.mockRejectedValue(new Error('boom'));
     const res = await call('/feed');
-    expect(res.status).toBe(200);
-    expect(res.body.items ?? res.body.recommendations ?? []).toEqual([]);
+    expect(res.status).toBe(503);
+    expect(res.body.items).toEqual([]);
+    expect(res.body.degraded).toBe(true);
+    expect(res.body.error).toBe('boom');
   });
 });
 

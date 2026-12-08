@@ -34,9 +34,11 @@ router.get('/', async (req: any, res) => {
     const myProfile = await prisma.user_profiles.findFirst({ where: { user_id: userId } });
     const myInterests: string[] = parseJsonArray(myProfile?.interests);
     const myLookingFor: string[] = parseJsonArray(myProfile?.looking_for);
-    const myGender = myProfile?.gender;
-    const myPrefs: any = parseJsonObject(myProfile?.preferences);
-    const myOrientation = myProfile?.sexual_orientation;
+    // NOTE: `gender`, `preferences` and `sexual_orientation` are deliberately NOT
+    // read here. Nothing in the scoring consumes them yet; if orientation/gender
+    // preference matching is ever wired into buildRecommendation, re-add the reads
+    // alongside the `looking_for` overlap bonus. They were previously parsed into
+    // unused locals (dead code) — see git history.
 
     // Fetch candidates
     const candidates = await prisma.users.findMany({
@@ -53,7 +55,7 @@ router.get('/', async (req: any, res) => {
 
     let results = await Promise.all(candidates.map(async (u: any) => {
       const p = (Array.isArray(u.user_profiles) ? u.user_profiles[0] : u.user_profiles) || {};
-      const rec = buildRecommendation(u, p, myInterests, myLookingFor, lat, lng, radius);
+      const rec = buildRecommendation(u, p, myInterests, myLookingFor, lat, lng);
 
       // Inject value-matching score
       try {
@@ -61,8 +63,10 @@ router.get('/', async (req: any, res) => {
         const valueScore = Math.round(valueScoreFloat * 100);
         rec.compatibility_score = Math.round((rec.compatibility_score + valueScore) / 2);
         (rec as any).value_match_score = valueScore;
-      } catch (err) {
-        // Fallback to interest-based score only
+      } catch {
+        // Deliberately swallowed: a value-match failure must not lose the whole
+        // recommendation. We fall back to the interest-based score only, and the
+        // client sees `value_match_score: null` rather than a partial number.
       }
 
       return rec;
@@ -93,7 +97,13 @@ router.get('/', async (req: any, res) => {
       distance_meters: r.distance_meters || 0,
       shared_interests: r.shared_interests || [],
       photos: r.user?.photos || [],
+      // The blended score the user sees (heuristic averaged with the value-match
+      // service), plus the raw value-match component so clients can explain WHY a
+      // score is what it is. This was computed on `r` upstream and then silently
+      // dropped here because this mapper rebuilds each item from a fixed field
+      // list — see TODO.md.
       compatibility_score: r.compatibility_score || 0,
+      value_match_score: typeof r.value_match_score === 'number' ? r.value_match_score : null,
       // Nested content for backward compat
       content: {
         id: String(r.id),
@@ -125,7 +135,7 @@ router.get('/', async (req: any, res) => {
     });
   } catch (err: any) {
     console.error('[GET /recommendations]', err.message);
-    res.json({ recommendations: [], metadata: { total: 0, types: [], context: {}, generated_at: new Date().toISOString(), cache_hit: false } });
+    res.status(503).json({ recommendations: [], metadata: { total: 0, types: [], context: {}, generated_at: new Date().toISOString(), cache_hit: false, degraded: true, error: err.message } });
   }
 });
 
@@ -164,7 +174,7 @@ router.get('/type/:type', async (req: any, res) => {
 
     let results = candidates.map((u: any) => {
       const p = (Array.isArray(u.user_profiles) ? u.user_profiles[0] : u.user_profiles) || {};
-      return buildRecommendation(u, p, myInterests, [], lat, lng, 50000);
+      return buildRecommendation(u, p, myInterests, [], lat, lng);
     });
 
     // Type-specific scoring adjustments
@@ -210,7 +220,7 @@ router.get('/type/:type', async (req: any, res) => {
     });
   } catch (err: any) {
     console.error(`[GET /recommendations/type/${req.params.type}]`, err.message);
-    res.json({ recommendations: [], metadata: { total: 0, types: [req.params.type], context: {}, generated_at: new Date().toISOString(), cache_hit: false } });
+    res.status(503).json({ recommendations: [], metadata: { total: 0, types: [req.params.type], context: {}, generated_at: new Date().toISOString(), cache_hit: false, degraded: true, error: err.message } });
   }
 });
 
@@ -273,7 +283,7 @@ router.get('/trending', async (req: any, res) => {
     res.json({ recommendations, metadata: { total: results.length, types: ['trending'], context: { timeframe: req.query.timeframe || '7d' }, generated_at: new Date().toISOString(), cache_hit: false } });
   } catch (err: any) {
     console.error('[GET /recommendations/trending]', err.message);
-    res.json({ recommendations: [], metadata: { total: 0, types: ['trending'], context: { timeframe: '7d' }, generated_at: new Date().toISOString(), cache_hit: false } });
+    res.status(503).json({ recommendations: [], metadata: { total: 0, types: ['trending'], context: { timeframe: '7d' }, generated_at: new Date().toISOString(), cache_hit: false, degraded: true, error: err.message } });
   }
 });
 
@@ -345,7 +355,7 @@ router.get('/feed', async (req: any, res) => {
     res.json({ items, page, per_page: perPage, total: items.length, total_pages: 1 });
   } catch (err: any) {
     console.error('[GET /recommendations/feed]', err.message);
-    res.json({ items: [], page: 1, per_page: 20, total: 0, total_pages: 0 });
+    res.status(503).json({ items: [], page: 1, per_page: 20, total: 0, total_pages: 0, degraded: true, error: err.message });
   }
 });
 
@@ -371,13 +381,12 @@ function parseJsonArray(val: any): string[] {
   return [];
 }
 
-function parseJsonObject(val: any): any {
-  if (val && typeof val === 'object') return val;
-  if (typeof val === 'string') { try { return JSON.parse(val); } catch { return {}; } }
-  return {};
-}
+// NOTE: a `parseJsonObject` helper used to live here. It became dead when the
+// unused `preferences` read was removed from GET / (nothing else consumed it),
+// so it was deleted rather than left as an unused function. Reintroduce it only
+// alongside real preference-aware scoring.
 
-function buildRecommendation(u: any, p: any, myInterests: string[], myLookingFor: string[], lat: number | null, lng: number | null, radius: number) {
+function buildRecommendation(u: any, p: any, myInterests: string[], myLookingFor: string[], lat: number | null, lng: number | null) {
   const theirInterests: string[] = parseJsonArray(p.interests);
   const shared = myInterests.filter(i => theirInterests.includes(i));
 

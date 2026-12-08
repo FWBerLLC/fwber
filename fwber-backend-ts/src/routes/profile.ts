@@ -53,29 +53,11 @@ router.get("/", authenticate, async (req: any, res) => {
 			});
 			return;
 		}
-		// Fetch established relationship links
-		let relationshipLinks: any[] = [];
-  try {
-    relationshipLinks = await prisma.relationship_links.findMany({
-			where: { user_id: userId, is_confirmed: true },
-			include: {
-				users_relationship_links_related_user_idTousers: {
-					select: {
-						id: true,
-						name: true,
-						user_profiles: {
-							select: {
-								display_name: true,
-								avatar_url: true,
-							},
-						},
-					},
-				},
-			},
-		});
-  } catch (e: any) {
-    console.warn('[Profile] relationship_links query skipped:', e.message);
-  }
+		// NOTE: an established-relationship-links query used to run here and was then
+		// never returned by GET / — a wasted roundtrip on every profile read. The
+		// sibling GET /:id endpoint does surface `relationship_links`, so if this
+		// endpoint should too, re-add the query alongside the response fields below.
+		// Removed rather than kept as an unused fetch (see git history).
 
 		const p = serialize(profile);
 		// Parse JSON fields back to objects
@@ -734,7 +716,11 @@ router.put("/", authenticate, async (req: any, res) => {
 			if (prefs.occupation && !data.occupation)
 				data.occupation = prefs.occupation;
 			if (prefs.education && !data.education) data.education = prefs.education;
-		} catch (e) {}
+		} catch {
+			// Preference hints (smoking/cannabis/occupation/education) are advisory
+			// enrichment only. A malformed or unexpected value must not fail the whole
+			// profile write, so the hint is skipped and the field keeps its prior value.
+		}
 
 		// Remove fields that should not be set directly
 		delete data.id;
@@ -789,7 +775,10 @@ router.put("/", authenticate, async (req: any, res) => {
 					...existingPrefs,
 					...incomingPrefs,
 				});
-			} catch (e) {}
+			} catch {
+				// Best-effort merge of the `preferences` JSON blob. A malformed existing
+				// blob must not fail the write; the user's other updates still land.
+			}
 		}
 		if (existing) {
 			const updated = await prisma.user_profiles.update({
@@ -907,7 +896,7 @@ router.post("/delete", authenticate, async (req: any, res) => {
 		];
 
 		for (const op of cleanupOps) {
-			try { await op(); } catch (_) { /* skip if table doesn't exist */ }
+			try { await op(); } catch { /* optional table may not exist yet; skip */ }
 		}
 
 		// Delete the user account itself
@@ -937,7 +926,7 @@ router.get("/completeness", authenticate, async (req: any, res) => {
 		}
 
 		res.json(await calculateProfileCompletenessSummary(userId, profile));
-	} catch (err) {
+	} catch {
 		res.json(getEmptyCompletenessSummary());
 	}
 });
@@ -986,12 +975,20 @@ router.get("/search", authenticate, async (req: any, res) => {
 				};
 			}),
 		);
-	} catch (err) {
+	} catch {
 		res.status(500).json({ message: "Search failed" });
 	}
 });
 
-// POST /api/profile/:id/view - Record a profile view
+// POST /api/profile/:id/view - Record a profile view.
+//
+// NOTE: this route was previously registered TWICE (here and again ~140 lines
+// below). Express serves only the FIRST registration, so the second handler —
+// the one carrying 24-hour deduplication and the `reason: 'already_viewed'`
+// response — was unreachable dead code. Deduplication therefore relied entirely
+// on the DB unique constraint silently swallowing the insert, and clients could
+// never be told `already_viewed`. The two handlers are merged here: this one now
+// performs the 24-hour dedup explicitly and reports it honestly.
 router.post("/:id/view", authenticate, async (req: any, res) => {
   try {
     const targetUserId = BigInt(req.params.id);
@@ -1000,6 +997,22 @@ router.post("/:id/view", authenticate, async (req: any, res) => {
 
     if (targetUserId === viewerUserId) {
       return res.json({ recorded: false, message: "Self-views not recorded" });
+    }
+
+    // 24-hour deduplication. Checked explicitly rather than relying on the unique
+    // constraint, so the client gets an honest `already_viewed` instead of a
+    // `recorded: true` for a row that was never written.
+    const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const existing = await prisma.profile_views.findFirst({
+      where: {
+        viewed_user_id: targetUserId,
+        viewer_user_id: viewerUserId,
+        created_at: { gte: dayAgo },
+      },
+    });
+
+    if (existing) {
+      return res.json({ recorded: false, reason: "already_viewed" });
     }
 
     // Record the profile view
@@ -1013,7 +1026,10 @@ router.post("/:id/view", authenticate, async (req: any, res) => {
         },
       });
     } catch {
-      // Already viewed (unique constraint) — silently ignore
+      // A concurrent request won the race and the unique constraint rejected this
+      // insert. Report it as the duplicate it is, not as a failure — nothing is
+      // wrong, and surfacing an error here would alarm the client over a non-problem.
+      return res.json({ recorded: false, reason: "already_viewed" });
     }
 
     res.json({ recorded: true });
@@ -1091,7 +1107,7 @@ router.get("/:id/views", authenticate, async (req: any, res) => {
 		});
 
 		res.json({ views: serializedViews, total: views.length });
-	} catch (err) {
+	} catch {
 		res.json({ views: [], total: 0 });
 	}
 });
@@ -1127,52 +1143,15 @@ router.get("/:id/view-stats", authenticate, async (req: any, res) => {
 		});
 
 		res.json({ total_views: totalViews, unique_viewers: uniqueViewers.length, today: viewsToday, this_week: viewsThisWeek });
-	} catch (err) {
+	} catch {
 		res.json({ total_views: 0, unique_viewers: 0, today: 0, this_week: 0 });
 	}
 });
 
-// POST /api/profile/:id/view - Record a profile view
-router.post("/:id/view", authenticate, async (req: any, res) => {
-	try {
-		const viewedUserId = BigInt(req.params.id);
-		const viewerUserId = BigInt(req.user.id);
-
-		// Don't record self-views
-		if (viewedUserId === viewerUserId) {
-			return res.json({ recorded: false });
-		}
-
-		// 24-hour deduplication
-		const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
-		const existing = await prisma.profile_views.findFirst({
-			where: {
-				viewed_user_id: viewedUserId,
-				viewer_user_id: viewerUserId,
-				created_at: { gte: dayAgo },
-			},
-		});
-
-		if (existing) {
-			return res.json({ recorded: false, reason: 'already_viewed' });
-		}
-
-		await prisma.profile_views.create({
-			data: {
-				viewed_user_id: viewedUserId,
-				viewer_user_id: viewerUserId,
-				viewer_ip: req.ip || null,
-				user_agent: req.get('user-agent')?.substring(0, 255) || null,
-			},
-		});
-
-		res.json({ recorded: true });
-	} catch (err: any) {
-		// Non-critical - don't fail the profile load
-		console.error('[Profile View] Failed to record:', err.message);
-		res.json({ recorded: false, error: err.message });
-	}
-});
+// (The duplicate `POST /:id/view` registration that lived here has been removed.
+//  Express serves only the FIRST registration of a route, so this copy was
+//  unreachable dead code. Its 24-hour deduplication and `reason: 'already_viewed'`
+//  response have been merged into the live handler near the top of this section.)
 
 
 

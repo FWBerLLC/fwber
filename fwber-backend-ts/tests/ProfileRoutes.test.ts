@@ -196,16 +196,15 @@ beforeEach(() => {
 describe('Profile Routes', () => {
   // ── Profile view recording ───────────────────────────────────────────────
   describe('POST /:id/view', () => {
-    it('DOCUMENTED DEFECT: :id/view is registered twice, second is dead code', () => {
-      // Express serves the FIRST registration only. The second (which holds
-      // the 24-hour dedup + `reason: 'already_viewed'`) can never run.
-      // If this assertion fails, someone reordered the file — fold the dedup
-      // into the live handler and update this test deliberately.
+    it('FIXED: :id/view is registered exactly once (the duplicate is gone)', () => {
+      // It used to be registered twice. Express serves only the FIRST, so the
+      // second — which held the 24h dedup + `reason: 'already_viewed'` — was
+      // unreachable dead code. The two handlers are now merged into one.
       const stack = (profileRouter as any).stack || [];
       const dupes = stack.filter(
         (l: any) => l.route && l.route.path === '/:id/view' && l.route.methods.post,
       );
-      expect(dupes).toHaveLength(2);
+      expect(dupes).toHaveLength(1);
     });
 
     it('skips self-views', async () => {
@@ -218,6 +217,7 @@ describe('Profile Routes', () => {
     });
 
     it('records a view using the leftmost X-Forwarded-For hop', async () => {
+      m.viewsFindFirst.mockResolvedValue(null); // no view in the last 24h
       const res = await call('post', '/:id/view', { params: { id: String(OTHER) } });
       expect(res.body).toEqual({ recorded: true });
       // The first hop is the real client; later hops are our own proxies.
@@ -233,14 +233,41 @@ describe('Profile Routes', () => {
       );
     });
 
-    it('relies on the DB unique constraint for dedup (24h handler is unreachable)', async () => {
-      m.viewsCreate.mockRejectedValue(new Error('Unique constraint failed'));
+    it('FIXED: dedups explicitly within 24h and reports `already_viewed`', async () => {
+      m.viewsFindFirst.mockResolvedValue({ id: 1n }); // a view exists inside the window
+
       const res = await call('post', '/:id/view', { params: { id: String(OTHER) } });
-      // Duplicate must not surface as an error to the client.
+
       expect(res.statusCode).toBe(200);
-      expect(res.body.recorded).toBe(true);
-      // Proof the dedup handler never ran: it would have called findFirst.
-      expect(m.viewsFindFirst).not.toHaveBeenCalled();
+      expect(res.body).toEqual({ recorded: false, reason: 'already_viewed' });
+      expect(m.viewsCreate).not.toHaveBeenCalled();
+    });
+
+    it('FIXED: a unique-constraint race reports `already_viewed`, not a false success', async () => {
+      m.viewsFindFirst.mockResolvedValue(null);
+      m.viewsCreate.mockRejectedValue(new Error('Unique constraint failed'));
+
+      const res = await call('post', '/:id/view', { params: { id: String(OTHER) } });
+
+      // Previously this answered {recorded: true} even though no row was written,
+      // because the inner catch swallowed the constraint violation.
+      expect(res.statusCode).toBe(200);
+      expect(res.body).toEqual({ recorded: false, reason: 'already_viewed' });
+    });
+
+    it('scopes the 24h dedup lookup to the exact viewer/viewed pair', async () => {
+      m.viewsFindFirst.mockResolvedValue(null);
+
+      await call('post', '/:id/view', { params: { id: String(OTHER) } });
+
+      expect(m.viewsFindFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            viewed_user_id: OTHER,
+            viewer_user_id: USER,
+          }),
+        }),
+      );
     });
 
     it('returns recorded:false rather than 500 on an unexpected failure', async () => {
