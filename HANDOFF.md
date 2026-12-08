@@ -1379,3 +1379,17 @@ Robert approved fixing all six findings. All are done and pinned by tests. Backe
 **Two cleanup notes worth knowing:**
 - `profile.ts GET /` had a `relationship_links` fetch that was **never returned** — a wasted DB roundtrip on every profile read. Removed. The sibling `GET /:id` does return `relationship_links`; if `GET /` should too, that is a one-line additive change (left out because it changes the API response shape and was not requested).
 - `recommendations.ts` parsed `gender` / `preferences` / `sexual_orientation` into locals nothing consumed. Removed with a note: **orientation/gender preference matching is not actually wired into scoring**. That is a product gap worth a deliberate decision, not a silent cleanup.
+
+### 2026-12-08 — merchant-portal contract suite (commit `e24f9dc03`)
+
+`tests/MerchantPortalRoutes.test.ts` (27 tests) over `src/routes/merchant-portal.ts` (774 lines, 18 endpoints, was untested). Backend suite now **77 suites / 620 tests**.
+
+Two behaviours worth knowing about, both pinned:
+
+1. **`POST /promotions` auto-provisions a merchant profile.** A caller with no merchant profile gets one created (`business_name: 'FWBer Merchant'`, `category: 'general'`, `verification_status: 'pending'`) — so any ordinary user hitting that endpoint silently becomes a merchant. That looks unintended. Worth a product decision: should promotion creation require an existing verified merchant?
+
+2. **An orphaned redemption can never be redeemed.** In `POST /inventory/redeem`, the cross-merchant guard (`merchant_inventories?.merchant_profile_id !== profile.id`) runs *before* the placeholder fallbacks. So a redemption whose inventory row was deleted short-circuits to 404 "Invalid redemption code" and never reaches the `item_name: 'Marketplace Item'` fallback. Ordering is non-obvious, so it is pinned. Arguably correct (an orphaned voucher should not be redeemable), but the error message is misleading — it says "invalid code" for a code that exists.
+
+Confirmed solid: cross-merchant isolation on redeem (a merchant cannot consume another merchant's voucher), single-use 409, and `PUT /profile` partial-update semantics (unsupplied fields not clobbered, explicitly-empty strings honoured).
+
+Still untested: `event-*.ts` (931 lines combined).
