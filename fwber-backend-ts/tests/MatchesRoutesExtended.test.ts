@@ -34,7 +34,10 @@
  * same minimal Express-router harness as the sibling route suites.
  */
 
-import { jest } from '@jest/globals';
+// `tsconfig.json` sets `"types": []`, so Jest's globals are NOT ambient here.
+// Import them explicitly (the pattern the older suites use) rather than relying
+// on describe/it/expect leaking in from the runtime.
+import { jest, describe, it, expect, beforeEach } from '@jest/globals';
 
 // ─── Per-model mocks ────────────────────────────────────────────────────────
 // Deliberately NOT shared across models: several handlers call two different
