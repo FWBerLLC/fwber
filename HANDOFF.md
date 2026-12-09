@@ -1425,3 +1425,20 @@ Upload plumbing is present and correct: `photos.ts` (`upload.single('photo')`), 
 **No photo-storage decision is pending from Robert.** The earlier request should be withdrawn.
 
 Lesson for successors: I have cautioned twice this session that pi-lens line attribution was wrong and said "verify before acting". I then made a disk-claim to the user without re-verifying it myself before presenting it as a gap and asking for a decision on it. The standard applies to my own memory/notes exactly as much as to tool output. The origin of the "85MB" figure is unknown — I could not reproduce it and will not guess.
+
+### 2026-12-08 — core-screens Cypress smoke (commit `3ccc42c04`)
+
+`cypress/e2e/core-screens.cy.js` (8 tests, 8/8 green against the live production bundle) covering `/discover`, `/matching`, `/home`, `/leaderboard`, `/connections`, `/daily-checkin`, `/forgot-password` — all previously had zero visits.
+
+**Route-coverage audit (verified, took three attempts to get right):** 42 of 181 app routes are exercised by any spec. First count said 16 (missed the `seedVisit(path)` helper indirection), second said 146 uncovered (failed to match concrete visits like `/events/1` to dynamic routes like `/events/[id]`). The correct method is segment-wise matching with `*` wildcards on either side. **139 routes remain uncovered**, including admin, commerce, marketplace, journal, council, and federation surfaces.
+
+**How to run Cypress here:** the local frontend is NOT on :3000 — that port is a different project (Omnifeed), and a cold `next dev` never served even after 4 minutes. Run against production instead:
+`CYPRESS_baseUrl=https://fwber.online npx cypress run --spec <file> --browser electron --config video=false`
+Every spec stubs all APIs via `cy.intercept`, so runs are read-only. Note `npx cypress install` was needed (binary cache had gone stale).
+
+**Three findings about `/forgot-password` worth keeping:**
+- Its endpoint is `POST /api/auth/forgot-password`, not `/api/forgot-password`.
+- The input is `<input id="email" required>` with **no `name` attribute** — name-based selectors match nothing, and because the field is `required`, a failed type silently blocks form submit so `onSubmit` never fires.
+- `handleSubmit` sets its success state in **both** the try and the catch — deliberate anti-enumeration ("always show success"). Do not "fix" that as a bug.
+
+**Deliberately not pinned:** the async submit interaction. Asserting the success state is flaky-by-construction — hydration can lag the click, at which point the form does a native submit and navigates away. Documented at the source instead.
