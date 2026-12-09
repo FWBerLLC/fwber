@@ -3,6 +3,7 @@
 import ProtectedRoute from '@/components/ProtectedRoute'
 import AppHeader from '@/components/AppHeader'
 import { useParity } from '@/components/ParityProvider'
+import { filterSuperior, type SuperiorFeature } from '@/lib/parity'
 import Link from 'next/link'
 import { Briefcase, MessageSquare, Mic, Radio, Sparkles, SmartphoneNfc, Users } from 'lucide-react'
 
@@ -65,11 +66,24 @@ const spaces = [
   },
 ]
 
+// Parity gate (PARITY_SPEC.md): these Spaces are FWBer-superior surfaces with no competitor equivalent,
+// so each is hidden in Standard (competitor-parity) mode and revealed in Advanced mode via its flag.
+// Add an href -> flag entry here to gate any new unique surface without touching the cards below.
+const SUPERIOR_SURFACES: Record<string, SuperiorFeature> = {
+  '/proximity-chatrooms': 'localPulse',
+  '/audio-rooms': 'localPulse',
+  '/bulletin-boards': 'localPulse',
+  '/local-pulse': 'localPulse',
+  '/conference-pulse': 'localPulse',
+  '/burner': 'ghostSafety',
+  '/pulse': 'localPulse',
+}
+
 export default function SpacesPage() {
-  // Parity gate (PARITY_SPEC.md): Local Pulse is a FWBer-superior surface, so its entry is hidden in
-  // Standard (competitor-parity) mode and revealed in Advanced mode via the show('localPulse') flag.
   const { show } = useParity()
-  const visibleSpaces = spaces.filter((s) => s.href !== '/pulse' || show('localPulse'))
+  // Shared parity gate (lib/parity.filterSuperior): a card shows in Standard mode only if it has no
+  // superior gate, or its gate is enabled — same predicate as the Studio/Economy hubs.
+  const visibleSpaces = filterSuperior(spaces, show, (s) => SUPERIOR_SURFACES[s.href])
   return (
     <ProtectedRoute>
       <div className="min-h-screen bg-muted dark:bg-background">

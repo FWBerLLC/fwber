@@ -2,10 +2,23 @@
 
 import ProtectedRoute from '@/components/ProtectedRoute'
 import AppHeader from '@/components/AppHeader'
+import { useParity } from '@/components/ParityProvider'
+import { filterSuperior, type SuperiorFeature } from '@/lib/parity'
 import Link from 'next/link'
 import { Flame, Flag, Sparkles, Target, Wand2, Zap, Heart } from 'lucide-react'
 
-const studioSurfaces = [
+// Parity gate (PARITY_SPEC.md / COMPETITIVE_ELEMENT_AUDIT.md): cards with a `superior` flag are
+// FWBer-unique capabilities hidden in Standard (competitor-parity) mode, revealed per-flag or via
+// superior mode. Un-gated cards (roast/viral, analytics) are intentionally visible for now — see
+// the audit's open items before gating anything else (registry names are pinned by contract test).
+const studioSurfaces: Array<{
+  href: string
+  title: string
+  description: string
+  icon: typeof Flame
+  accent: string
+  superior?: SuperiorFeature
+}> = [
   {
     href: '/roast',
     title: 'Profile Roast',
@@ -26,6 +39,7 @@ const studioSurfaces = [
     description: 'Open the richer AI builder/editor/conversation-starter surface on the rewind branch.',
     icon: Wand2,
     accent: 'from-violet-500 to-purple-500',
+    superior: 'wingmanAi',
   },
   {
     href: '/wingman',
@@ -33,6 +47,7 @@ const studioSurfaces = [
     description: 'Browse the AI mini-tools like fortune, cosmic match, nemesis, and vibe check.',
     icon: Sparkles,
     accent: 'from-indigo-500 to-blue-500',
+    superior: 'wingmanAi',
   },
   {
     href: '/bounties',
@@ -40,6 +55,7 @@ const studioSurfaces = [
     description: 'Open the bounty surface for reward-driven profile discovery and social hunting loops.',
     icon: Target,
     accent: 'from-amber-500 to-orange-500',
+    superior: 'tokenEconomy',
   },
   {
     href: '/rate-my-pussy',
@@ -58,6 +74,8 @@ const studioSurfaces = [
 ]
 
 export default function StudioPage() {
+  const { show } = useParity()
+  const visibleSurfaces = filterSuperior(studioSurfaces, show, (s) => s.superior)
   return (
     <ProtectedRoute>
       <div className="min-h-screen bg-muted dark:bg-background">
@@ -78,7 +96,7 @@ export default function StudioPage() {
           </section>
 
           <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {studioSurfaces.map((surface) => {
+            {visibleSurfaces.map((surface) => {
               const Icon = surface.icon
               return (
                 <Link key={surface.href} href={surface.href} prefetch={false} className="block">

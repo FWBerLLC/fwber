@@ -2,10 +2,22 @@
 
 import ProtectedRoute from '@/components/ProtectedRoute'
 import AppHeader from '@/components/AppHeader'
+import { useParity } from '@/components/ParityProvider'
+import { filterSuperior, type SuperiorFeature } from '@/lib/parity'
 import Link from 'next/link'
 import { Crown, Gift, Lock, Rocket, Sparkles, Wallet, ArrowDownCircle } from 'lucide-react'
 
-const economySurfaces = [
+// Parity gate (PARITY_SPEC.md / COMPETITIVE_ELEMENT_AUDIT.md §7.8): paywall tiers (Gold Premium) and
+// visibility Boosts are competitor vocabulary and stay visible in Standard mode; the token ledger,
+// wallet/bridge, gifts and unlock flows are FWBer-superior (registry: tokenEconomy) and hide there.
+const economySurfaces: Array<{
+  href: string
+  title: string
+  description: string
+  icon: typeof Crown
+  accent: string
+  superior?: SuperiorFeature
+}> = [
   {
     href: '/premium',
     title: 'Gold Premium',
@@ -19,6 +31,7 @@ const economySurfaces = [
     description: 'Review token balances, in-app value flows, and the broader account economy dashboard.',
     icon: Wallet,
     accent: 'from-emerald-500 to-green-500',
+    superior: 'tokenEconomy',
   },
   {
     href: '/referrals',
@@ -26,6 +39,7 @@ const economySurfaces = [
     description: 'Manage invite growth, pending rewards, and payout-oriented affiliate surfaces.',
     icon: Sparkles,
     accent: 'from-violet-500 to-purple-500',
+    superior: 'tokenEconomy',
   },
   {
     href: '/boosts',
@@ -40,6 +54,7 @@ const economySurfaces = [
     description: 'Jump into token gifting, received gifts, and playful spending flows tied to social interaction.',
     icon: Gift,
     accent: 'from-pink-500 to-rose-500',
+    superior: 'tokenEconomy',
   },
   {
     href: '/gifts/history',
@@ -47,6 +62,7 @@ const economySurfaces = [
     description: 'Review your full gifting history, including tokens sent and received across the social layer.',
     icon: Sparkles,
     accent: 'from-purple-500 to-indigo-500',
+    superior: 'tokenEconomy',
   },
   {
     href: '/unlocks',
@@ -54,6 +70,7 @@ const economySurfaces = [
     description: 'Reach the token-gated unlock and paywall-era surfaces that monetize access and reveals.',
     icon: Lock,
     accent: 'from-sky-500 to-cyan-500',
+    superior: 'tokenEconomy',
   },
   {
     href: '/wallet?tab=bridge',
@@ -65,6 +82,8 @@ const economySurfaces = [
 ]
 
 export default function EconomyPage() {
+  const { show } = useParity()
+  const visibleSurfaces = filterSuperior(economySurfaces, show, (s) => s.superior)
   return (
     <ProtectedRoute>
       <div className="min-h-screen bg-muted dark:bg-background">
@@ -85,7 +104,7 @@ export default function EconomyPage() {
           </section>
 
           <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {economySurfaces.map((surface) => {
+            {visibleSurfaces.map((surface) => {
               const Icon = surface.icon
               return (
                 <Link key={surface.href} href={surface.href} prefetch={false} className="block">

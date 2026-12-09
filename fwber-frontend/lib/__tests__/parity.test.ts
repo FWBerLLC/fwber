@@ -19,6 +19,7 @@ import assert from 'node:assert/strict'
 import {
   SUPERIOR_FEATURES,
   defaultParityState,
+  filterSuperior,
   isSuperiorVisible,
   type ParityState,
 } from '../parity.ts'
@@ -104,4 +105,41 @@ test('env defaults honor NEXT_PUBLIC_* overrides (parse semantics)', () => {
     if (typeof origSuperior === 'undefined') delete process.env.NEXT_PUBLIC_SUPERIOR_MODE
     else process.env.NEXT_PUBLIC_SUPERIOR_MODE = origSuperior
   }
+})
+
+test('filterSuperior: un-gated cards always show, gated cards follow their flag', () => {
+  const items = [
+    { id: 'plain' },
+    { id: 'gated', superior: 'tokenEconomy' as const },
+    { id: 'gated2', superior: 'wingmanAi' as const },
+  ]
+  const showOf = (s: ParityState) => (f: Parameters<typeof isSuperiorVisible>[0]) => isSuperiorVisible(f, s)
+  const featureOf = (i: (typeof items)[number]) => i.superior
+
+  // standard posture: only the un-gated card survives
+  assert.deepEqual(
+    filterSuperior(items, showOf(defaultParityState()), featureOf).map((i) => i.id),
+    ['plain'],
+  )
+  // superior mode: everything shows
+  const superior = { ...defaultParityState(), superiorMode: true }
+  assert.deepEqual(filterSuperior(items, showOf(superior), featureOf).map((i) => i.id), [
+    'plain',
+    'gated',
+    'gated2',
+  ])
+  // per-feature override surfaces exactly that one gated card
+  const override: ParityState = { ...defaultParityState(), superiorOverrides: { wingmanAi: true } }
+  assert.deepEqual(filterSuperior(items, showOf(override), featureOf).map((i) => i.id), ['plain', 'gated2'])
+})
+
+test('filterSuperior: works with href-map accessors (the Spaces shape)', () => {
+  const spaces = [{ href: '/pulse' }, { href: '/premium' }]
+  const map: Record<string, (typeof SUPERIOR_FEATURES)[number]> = { '/pulse': 'localPulse' }
+  const show = (f: Parameters<typeof isSuperiorVisible>[0]) => isSuperiorVisible(f, defaultParityState())
+  assert.deepEqual(
+    filterSuperior(spaces, show, (s) => map[s.href]).map((s) => s.href),
+    ['/premium'],
+    'mapped surface hidden in standard mode; unmapped surface visible',
+  )
 })

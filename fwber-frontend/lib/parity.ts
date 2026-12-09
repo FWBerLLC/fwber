@@ -120,3 +120,24 @@ export function saveRuntimeOverrides(state: ParityState): void {
     /* storage unavailable — overrides stay in-memory for the session */
   }
 }
+
+/**
+ * Shared parity gate for launcher-hub card lists (Studio, Economy, Spaces, ...).
+ *
+ * Keeps ONE predicate implementation across every surface instead of each page re-deriving
+ * "visible unless gated" logic: an item with no superior gate is always shown; a gated item shows
+ * only when its feature passes `isSuperiorVisible` via the `show` callback from `useParity()`.
+ *
+ * `featureOf` is an accessor so hubs can declare gates inline (a `superior` field) or from a
+ * separate href -> flag map (Spaces' original shape) without changing card data.
+ */
+export function filterSuperior<T>(
+  items: readonly T[],
+  show: (feature: SuperiorFeature) => boolean,
+  featureOf: (item: T) => SuperiorFeature | undefined,
+): T[] {
+  return items.filter((item) => {
+    const feature = featureOf(item)
+    return !feature || show(feature)
+  })
+}

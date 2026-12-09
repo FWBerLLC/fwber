@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.3.134] - 2026-12-09
+
+### Added
+- **Unified parity gating across launcher hubs** (parity program Phase 1, cont.): `filterSuperior()` — one pure, dependency-free predicate in `lib/parity.ts` shared by every hub-card list (replaces the per-page `!gate || show(gate)` duplication). `app/studio` and `app/economy` cards now declare `superior` gates per COMPETITIVE_ELEMENT_AUDIT.md §7 mappings: Studio — AI Content Generation + Wingman Arcade → `wingmanAi`, Bounties → `tokenEconomy`; Economy — Wallet/Token Bridge, Referrals & Payouts, Gift Shop, Gift History, Unlock Center → `tokenEconomy`. **Gold Premium and Boosts stay visible in Standard mode** (competitor paywall/boost vocabulary, audit §7.8). `app/spaces` refactored onto the shared predicate (behavior unchanged).
+- **2 more contract tests** (9 total): `filterSuperior` semantics (un-gated always shows; gated follows flag/master/per-feature override) and href-map accessor shape (the Spaces pattern).
+
+### Notes
+- Identity hub's Verification/Identity Settings pages remain un-gated: they mix parity (photo-verify) with superior (ZK proofs) content, so gating the whole card would hide a mainstream affordance. Per-card split is a follow-up (tracked in audit §9).
+- Studio's roast/viral surfaces remain un-gated pending a registry decision (registry names are pinned by contract test; expanding `SUPERIOR_FEATURES` needs a spec change).
+
 ## [2.3.133] - 2026-12-09
 
 ### Added
