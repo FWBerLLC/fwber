@@ -1,5 +1,6 @@
 'use client';
 
+import ProtectedRoute from '@/components/ProtectedRoute';
 import { useMemo, useState } from 'react';
 import RateLimitStats from '@/components/analytics/RateLimitStats';
 import SlowRequestsTable from '@/components/analytics/SlowRequestsTable';
@@ -49,7 +50,7 @@ function AnalyticsSkeleton() {
 
 const moderationKeys = ['approved', 'flagged', 'rejected', 'pending_review'] as const;
 
-export default function AnalyticsPage() {
+function AnalyticsPageContent() {
   const [range, setRange] = useState<AnalyticsRange>('7d');
 
   const platformQuery = usePlatformAnalytics(range);
@@ -364,6 +365,14 @@ export default function AnalyticsPage() {
       </div>
     </div>
   );
+}
+
+export default function AnalyticsPage() {
+  return (
+    <ProtectedRoute>
+      <AnalyticsPageContent />
+    </ProtectedRoute>
+  )
 }
 
 interface AnalyticsOverviewProps {

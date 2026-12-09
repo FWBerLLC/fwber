@@ -1,58 +1,31 @@
 {
   "base": "https://fwber.online",
-  "generatedAt": "2026-12-09T22:06:08.463Z",
+  "generatedAt": "2026-12-09T23:19:05.238Z",
   "routesAudited": 130,
-  "pass": 93,
-  "warn": 22,
-  "fail": 15,
+  "pass": 104,
+  "warn": 25,
+  "fail": 1,
   "results": [
     {
       "route": "/audio-rooms",
       "url": "https://fwber.online/audio-rooms",
-      "status": "FAIL",
-      "console": [
-        {
-          "type": "error",
-          "text": "Failed to fetch rooms ApiError: Authentication required\n    at h (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:2266)\n    at async C (https://fwber.online/_next/static/chunks/17-_1hvfxdfpa.js:2:589)"
-        }
-      ],
+      "status": "PASS",
+      "console": [],
       "exceptions": [],
-      "log": [
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        }
-      ],
+      "log": [],
       "network": [],
-      "httpErrors": [
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/audio-rooms?ranking_strategy=trust-aware"
-        }
-      ],
+      "httpErrors": [],
       "page": []
     },
     {
       "route": "/burner",
       "url": "https://fwber.online/burner",
-      "status": "WARN",
+      "status": "PASS",
       "console": [],
       "exceptions": [],
-      "log": [
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        }
-      ],
+      "log": [],
       "network": [],
-      "httpErrors": [
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/burner-links"
-        }
-      ],
+      "httpErrors": [],
       "page": []
     },
     {
@@ -91,34 +64,28 @@
     {
       "route": "/admin/dashboard",
       "url": "https://fwber.online/admin/dashboard",
-      "status": "FAIL",
+      "status": "PASS",
       "console": [],
-      "exceptions": [
-        {
-          "text": "ApiError: Authentication required\n    at h (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:2266)\n    at async Object.get (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:3264)\n    at async https://fwber.online/_next/static/chunks/1p4ntjijfn0d4.js:2:456",
-          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js",
-          "line": 1
-        }
-      ],
-      "log": [
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        }
-      ],
+      "exceptions": [],
+      "log": [],
       "network": [],
-      "httpErrors": [
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/dashboard/activity?limit=50"
-        }
-      ],
+      "httpErrors": [],
       "page": []
     },
     {
       "route": "/admin/feedback",
       "url": "https://fwber.online/admin/feedback",
+      "status": "PASS",
+      "console": [],
+      "exceptions": [],
+      "log": [],
+      "network": [],
+      "httpErrors": [],
+      "page": []
+    },
+    {
+      "route": "/admin/monitoring",
+      "url": "https://fwber.online/admin/monitoring",
       "status": "WARN",
       "console": [],
       "exceptions": [],
@@ -136,17 +103,6 @@
           "url": "https://fwber.online/api/feedback?page=1"
         }
       ],
-      "page": []
-    },
-    {
-      "route": "/admin/monitoring",
-      "url": "https://fwber.online/admin/monitoring",
-      "status": "PASS",
-      "console": [],
-      "exceptions": [],
-      "log": [],
-      "network": [],
-      "httpErrors": [],
       "page": []
     },
     {
@@ -174,10 +130,25 @@
     {
       "route": "/analytics",
       "url": "https://fwber.online/analytics",
-      "status": "WARN",
-      "console": [],
+      "status": "FAIL",
+      "console": [
+        {
+          "type": "error",
+          "text": "Failed to fetch failed jobs: ApiError: Authentication required\n    at s (https://fwber.online/_next/static/chunks/33cn3-pjjclr5.js:2:8528)\n    at async Object.get (https://fwber.online/_next/static/chunks/33cn3-pjjclr5.js:2:9518)\n    at async u (https://fwber.online/_next/static/chunks/1iyv19f8c6_2m"
+        }
+      ],
       "exceptions": [],
       "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 401 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 401 ()"
+        },
         {
           "level": "error",
           "source": "network",
@@ -252,35 +223,7 @@
         {
           "status": 401,
           "url": "https://fwber.online/api/analytics?range=7d"
-        }
-      ],
-      "page": []
-    },
-    {
-      "route": "/boosts",
-      "url": "https://fwber.online/boosts",
-      "status": "FAIL",
-      "console": [
-        {
-          "type": "error",
-          "text": "Failed to fetch failed jobs: ApiError: Authentication required\n    at h (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:2266)\n    at async Object.get (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:3264)\n    at async n (https://fwber.online/_next/static/chunks/0pm95ggsj84kt"
-        }
-      ],
-      "exceptions": [],
-      "log": [
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
         },
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        }
-      ],
-      "network": [],
-      "httpErrors": [
         {
           "status": 401,
           "url": "https://fwber.online/api/analytics/realtime"
@@ -293,14 +236,36 @@
       "page": []
     },
     {
-      "route": "/bounties",
-      "url": "https://fwber.online/bounties",
+      "route": "/boosts",
+      "url": "https://fwber.online/boosts",
       "status": "PASS",
       "console": [],
       "exceptions": [],
       "log": [],
       "network": [],
       "httpErrors": [],
+      "page": []
+    },
+    {
+      "route": "/bounties",
+      "url": "https://fwber.online/bounties",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 401 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 401,
+          "url": "https://fwber.online/api/bounties?mine=true"
+        }
+      ],
       "page": []
     },
     {
@@ -314,6 +279,55 @@
           "level": "error",
           "source": "network",
           "text": "Failed to load resource: the server responded with a status of 401 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 401,
+          "url": "https://fwber.online/api/bulletin-boards"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/burner-links",
+      "url": "https://fwber.online/burner-links",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 401 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 401,
+          "url": "https://fwber.online/api/burner-links"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/chatrooms",
+      "url": "https://fwber.online/chatrooms",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 401 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 401 ()"
         },
         {
           "level": "error",
@@ -325,46 +339,39 @@
       "httpErrors": [
         {
           "status": 401,
-          "url": "https://fwber.online/api/bounties?mine=true"
+          "url": "https://fwber.online/api/chatrooms?ranking_strategy=trust-aware"
         },
         {
           "status": 401,
-          "url": "https://fwber.online/api/bulletin-boards"
+          "url": "https://fwber.online/api/chatrooms/categories"
+        },
+        {
+          "status": 401,
+          "url": "https://fwber.online/api/chatrooms/popular"
         }
       ],
       "page": []
     },
     {
-      "route": "/burner-links",
-      "url": "https://fwber.online/burner-links",
-      "status": "PASS",
-      "console": [],
-      "exceptions": [],
-      "log": [],
-      "network": [],
-      "httpErrors": [],
-      "page": []
-    },
-    {
-      "route": "/chatrooms",
-      "url": "https://fwber.online/chatrooms",
-      "status": "PASS",
-      "console": [],
-      "exceptions": [],
-      "log": [],
-      "network": [],
-      "httpErrors": [],
-      "page": []
-    },
-    {
       "route": "/chatrooms/create",
       "url": "https://fwber.online/chatrooms/create",
-      "status": "PASS",
+      "status": "WARN",
       "console": [],
       "exceptions": [],
-      "log": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 401 ()"
+        }
+      ],
       "network": [],
-      "httpErrors": [],
+      "httpErrors": [
+        {
+          "status": 401,
+          "url": "https://fwber.online/api/chatrooms/categories"
+        }
+      ],
       "page": []
     },
     {
@@ -414,12 +421,32 @@
     {
       "route": "/content-generation",
       "url": "https://fwber.online/content-generation",
-      "status": "PASS",
+      "status": "WARN",
       "console": [],
       "exceptions": [],
-      "log": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 401 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 401 ()"
+        }
+      ],
       "network": [],
-      "httpErrors": [],
+      "httpErrors": [
+        {
+          "status": 401,
+          "url": "https://fwber.online/api/content-generation/stats"
+        },
+        {
+          "status": 401,
+          "url": "https://fwber.online/api/content-generation/optimization-stats"
+        }
+      ],
       "page": []
     },
     {
@@ -502,28 +529,12 @@
     {
       "route": "/deals",
       "url": "https://fwber.online/deals",
-      "status": "FAIL",
-      "console": [
-        {
-          "type": "error",
-          "text": "Failed to fetch categories: ApiError: Authentication required\n    at h (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:2266)\n    at async https://fwber.online/_next/static/chunks/32kczqqkuzplt.js:2:6763"
-        }
-      ],
+      "status": "PASS",
+      "console": [],
       "exceptions": [],
-      "log": [
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        }
-      ],
+      "log": [],
       "network": [],
-      "httpErrors": [
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/deals/categories"
-        }
-      ],
+      "httpErrors": [],
       "page": []
     },
     {
@@ -551,28 +562,12 @@
     {
       "route": "/events",
       "url": "https://fwber.online/events",
-      "status": "FAIL",
-      "console": [
-        {
-          "type": "error",
-          "text": "Failed to fetch invitations ApiError: Authentication required\n    at h (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:2266)\n    at async Object.get (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:3264)\n    at async k (https://fwber.online/_next/static/chunks/0nj3rjk3pvxdd."
-        }
-      ],
+      "status": "PASS",
+      "console": [],
       "exceptions": [],
-      "log": [
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        }
-      ],
+      "log": [],
       "network": [],
-      "httpErrors": [
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/events/invitations"
-        }
-      ],
+      "httpErrors": [],
       "page": []
     },
     {
@@ -633,55 +628,12 @@
     {
       "route": "/friends",
       "url": "https://fwber.online/friends",
-      "status": "FAIL",
-      "console": [
-        {
-          "type": "error",
-          "text": "Error fetching friends data: ApiError: Authentication required\n    at h (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:2266)\n    at async Object.get (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:3264)\n    at async Promise.all (index 0)\n    at async https://fwber.online/_"
-        }
-      ],
+      "status": "PASS",
+      "console": [],
       "exceptions": [],
-      "log": [
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        },
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        },
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        },
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        }
-      ],
+      "log": [],
       "network": [],
-      "httpErrors": [
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/friends"
-        },
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/friends/interests"
-        },
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/relationship-links"
-        },
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/relationship-links/requests"
-        }
-      ],
+      "httpErrors": [],
       "page": []
     },
     {
@@ -793,28 +745,12 @@
     {
       "route": "/groups/matching",
       "url": "https://fwber.online/groups/matching",
-      "status": "FAIL",
-      "console": [
-        {
-          "type": "error",
-          "text": "Failed to fetch groups: ApiError: Authentication required\n    at h (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:2266)\n    at async https://fwber.online/_next/static/chunks/0m48dfuqps8fz.js:2:802"
-        }
-      ],
+      "status": "PASS",
+      "console": [],
       "exceptions": [],
-      "log": [
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        }
-      ],
+      "log": [],
       "network": [],
-      "httpErrors": [
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/groups/my-groups"
-        }
-      ],
+      "httpErrors": [],
       "page": []
     },
     {
@@ -864,37 +800,12 @@
     {
       "route": "/integrations",
       "url": "https://fwber.online/integrations",
-      "status": "FAIL",
-      "console": [
-        {
-          "type": "error",
-          "text": "Failed to load integration status: ApiError: Authentication required\n    at h (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:2266)\n    at async Object.get (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:3264)\n    at async https://fwber.online/_next/static/chunks/367a7hpauh"
-        }
-      ],
+      "status": "PASS",
+      "console": [],
       "exceptions": [],
-      "log": [
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        },
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        }
-      ],
+      "log": [],
       "network": [],
-      "httpErrors": [
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/integrations/contacts/status"
-        },
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/integrations/contacts/data"
-        }
-      ],
+      "httpErrors": [],
       "page": []
     },
     {
@@ -962,28 +873,12 @@
     {
       "route": "/leaderboard",
       "url": "https://fwber.online/leaderboard",
-      "status": "FAIL",
-      "console": [
-        {
-          "type": "error",
-          "text": "ApiError: Authentication required\n    at h (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:2266)"
-        }
-      ],
+      "status": "PASS",
+      "console": [],
       "exceptions": [],
-      "log": [
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        }
-      ],
+      "log": [],
       "network": [],
-      "httpErrors": [
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/leaderboard?type=global&per_page=20"
-        }
-      ],
+      "httpErrors": [],
       "page": []
     },
     {
@@ -1110,28 +1005,12 @@
     {
       "route": "/matches",
       "url": "https://fwber.online/matches",
-      "status": "FAIL",
-      "console": [
-        {
-          "type": "error",
-          "text": "Error fetching matches: ApiError: Authentication required\n    at h (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:2266)\n    at async Object.get (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:3264)\n    at async https://fwber.online/_next/static/chunks/2c4gcc6tbo_oe.js:2:20"
-        }
-      ],
+      "status": "PASS",
+      "console": [],
       "exceptions": [],
-      "log": [
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        }
-      ],
+      "log": [],
       "network": [],
-      "httpErrors": [
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/matches"
-        }
-      ],
+      "httpErrors": [],
       "page": []
     },
     {
@@ -1192,29 +1071,12 @@
     {
       "route": "/notifications",
       "url": "https://fwber.online/notifications",
-      "status": "FAIL",
+      "status": "PASS",
       "console": [],
-      "exceptions": [
-        {
-          "text": "ApiError: Authentication required\n    at h (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:2266)\n    at async Object.get (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:3264)\n    at async https://fwber.online/_next/static/chunks/44i6yvs73skt5.js:2:792",
-          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js",
-          "line": 1
-        }
-      ],
-      "log": [
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        }
-      ],
+      "exceptions": [],
+      "log": [],
       "network": [],
-      "httpErrors": [
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/notifications"
-        }
-      ],
+      "httpErrors": [],
       "page": []
     },
     {
@@ -1330,16 +1192,10 @@
     {
       "route": "/proximity-chatrooms",
       "url": "https://fwber.online/proximity-chatrooms",
-      "status": "WARN",
+      "status": "PASS",
       "console": [],
       "exceptions": [],
-      "log": [
-        {
-          "level": "warning",
-          "source": "other",
-          "text": "Geolocation permission has been blocked as the user has ignored the permission prompt several times. This can be reset in site permissions, which can be accessed by clicking the site information icon next to the URL. See https://www.chromestatus.com/feature/6443143280984064 for more information."
-        }
-      ],
+      "log": [],
       "network": [],
       "httpErrors": [],
       "page": []
@@ -1347,21 +1203,10 @@
     {
       "route": "/pulse",
       "url": "https://fwber.online/pulse",
-      "status": "FAIL",
-      "console": [
-        {
-          "type": "error",
-          "text": "Error getting location: GeolocationPositionError"
-        }
-      ],
+      "status": "PASS",
+      "console": [],
       "exceptions": [],
-      "log": [
-        {
-          "level": "warning",
-          "source": "other",
-          "text": "Geolocation permission has been blocked as the user has ignored the permission prompt several times. This can be reset in site permissions, which can be accessed by clicking the site information icon next to the URL. See https://www.chromestatus.com/feature/6443143280984064 for more information."
-        }
-      ],
+      "log": [],
       "network": [],
       "httpErrors": [],
       "page": []
@@ -1391,13 +1236,8 @@
     {
       "route": "/rate-my-pussy",
       "url": "https://fwber.online/rate-my-pussy",
-      "status": "FAIL",
-      "console": [
-        {
-          "type": "error",
-          "text": "Failed to fetch cats: ApiError: Authentication required\n    at h (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:2266)\n    at async B (https://fwber.online/_next/static/chunks/0i0yg5xevxxuf.js:2:567)"
-        }
-      ],
+      "status": "WARN",
+      "console": [],
       "exceptions": [],
       "log": [
         {
@@ -1704,28 +1544,12 @@
     {
       "route": "/share-unlock",
       "url": "https://fwber.online/share-unlock",
-      "status": "FAIL",
-      "console": [
-        {
-          "type": "error",
-          "text": "Failed to fetch unlocks: ApiError: Authentication required\n    at h (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:2266)\n    at async z (https://fwber.online/_next/static/chunks/08go3k2olke0_.js:2:1123)"
-        }
-      ],
+      "status": "PASS",
+      "console": [],
       "exceptions": [],
-      "log": [
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        }
-      ],
+      "log": [],
       "network": [],
-      "httpErrors": [
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/share-unlocks"
-        }
-      ],
+      "httpErrors": [],
       "page": []
     },
     {
@@ -1753,37 +1577,12 @@
     {
       "route": "/subscription",
       "url": "https://fwber.online/subscription",
-      "status": "FAIL",
-      "console": [
-        {
-          "type": "error",
-          "text": "Failed to fetch subscription data: ApiError: Authentication required\n    at h (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:2266)\n    at async Object.get (https://fwber.online/_next/static/chunks/2z84yyez20s7j.js:2:3264)\n    at async Promise.all (index 0)\n    at async https://fwber.on"
-        }
-      ],
+      "status": "PASS",
+      "console": [],
       "exceptions": [],
-      "log": [
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        },
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        }
-      ],
+      "log": [],
       "network": [],
-      "httpErrors": [
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/subscriptions"
-        },
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/subscriptions/history"
-        }
-      ],
+      "httpErrors": [],
       "page": []
     },
     {
