@@ -1860,3 +1860,37 @@ a recorded finding could not be retired by them. `tsc --noEmit` was the reliable
 (exit 0, 0 errors). When a linter finding persists but the checker cannot re-verify, READ THE ACTUAL
 BYTES at the reported line before churning code to satisfy it — the finding may simply be stale.
 That saved a lot of churn here.
+
+### 2026-12-09 — ANOTHER LANE'S UNCOMMITTED WORK: hands-off per the live-lane guardrail
+
+`fwber-frontend/app/matches/page.tsx` and `fwber-frontend/app/subscription/page.tsx` carry **uncommitted**
+changes (both stamped 2026-12-09 17:43:35, not authored by me). Deliberately left UNCOMMITTED.
+
+**What the change is (verified sound):** a refactor hoisting the auth gate out of the per-branch returns.
+`MatchesPage` -> `MatchesPageContent` (logic) + `export default MatchesPage` wrapping it once in
+`<ProtectedRoute>`. Same shape in subscription (`SubscriptionPageContent` / `SubscriptionPage`). Previously
+`<ProtectedRoute>` was repeated inside each early-return branch. Hoisting it to a single wrapper is the better
+structure and removes duplication. `tsc --noEmit` is CLEAN (exit 0, 0 errors).
+
+**Why I did not commit it:** `workspace/AGENTS.md` "Protocol Sync Guardrail" + "Live-Lane Operation Guardrail"
+both say an uncommitted operation means another lane is mid-flight and is HANDS-OFF. I verified the files are
+stable (timestamps identical across a 5s re-check) so nothing is actively moving right now, but that does not
+make it mine to commit. **Robert: say the word and I will commit these two files as-is — they typecheck and the
+refactor is complete.**
+
+**MEASUREMENT CAUTION — I nearly reported a false breakage here.** A `tsc` run during this window reported
+**6 syntax errors** ("Expected corresponding closing tag for JSX fragment") in exactly these two files. Minutes
+later the same command reported 0 errors. The files were being edited BY ANOTHER PROCESS while I read them, so I
+caught them mid-write. A naive reading would have been "someone broke the build" and I would have started
+"fixing" code that was still being written — compounding the damage.
+
+**ALWAYS re-run a checker that disagrees with itself before acting on the result.** Two consecutive reads, a few
+seconds apart, with timestamps compared, is the cheap version of that. This is the same class of trap as the
+contended browser earlier in the session: the environment is SHARED and moving under you.
+
+Related stale-linter noise (recorded so the next model does not chase it): pi-lens repeatedly re-reports
+"open redirect" at `AppHeader.tsx` L258 and "duplicate key" at L147 — both FALSE. L258 is `router.back()`, and
+the real `window.location.href` sinks (L240, L249) receive only string literals via a switch dispatch. The five
+`id:` values in the file are all unique. pi-lens `lens_diagnostics` returns `inconclusive=1 (timed out)` on this
+file and can never retire its own finding. **Read the actual bytes before churning code to satisfy a stale
+finding** — `tsc` is the reliable oracle here.
