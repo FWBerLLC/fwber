@@ -169,7 +169,10 @@ const ROUTES = `/(protected)/audio-rooms
   // dynamic segments need real ids to render; not exercised by a passive GET sweep — tracked
   // explicitly so coverage accounting stays honest rather than silently dropping them
   .filter((r) => !r.includes('['))
-  .map((r) => r.replace('/(protected)', ''))
+  // Strip Next.js route-group segments (e.g. (protected), (auth), (marketing)) — they organize the
+  // app/ tree but are NOT real URL segments, so fetching them would produce false 404s. Generic
+  // (any group) so adding a new route group to the manifest can never reintroduce the false positives.
+  .map((r) => r.replace(/\/\([a-z-]+\)/g, ''))
   .filter((r, i, a) => a.indexOf(r) === i)
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
