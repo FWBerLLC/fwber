@@ -157,3 +157,7 @@ node_modules/
 # HyperNexus runtime state (never track)
 .hypernexus/
 **/.hypernexus/
+
+# Archived/broken dependency copies and stale build artifacts (2026-12-09)
+# These are local-only recovery material; never commit vendored node_modules content.
+fwber-frontend/_archived-deps/
