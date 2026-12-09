@@ -23,6 +23,28 @@
 - Deploy of v2.3.135 in flight (poll the 3 chunk URLs until 200, then re-run `node tools/cdp-route-audit.mjs --settle 1100` — expect WARNs to collapse to PASS; 3 `(protected)` false-404s already fixed in tooling).
 - Next parity slices: deck/messages/likes surfaces (audit §7.4–7.6), identity hub per-card split, `AppHeader` explore-link gating decision (registry-pinned names only).
 
+## Session 2026-12-09 (cycle 2) — P1 fetch-above-gate 401 storms + broken Actions deploy (v2.3.136)
+
+### What shipped
+1. **Fetch-above-gate fix (P1, 15 routes)**: page-level data hooks ran at mount BEFORE `<ProtectedRoute>` could withhold children → anonymous visitors fired authenticated API calls that 401'd + console-errored sitewide. Restructured 12 surfaces so fetches mount INSIDE the gate (activity, audio-rooms, boosts, deals, groups/matching, integrations [gate hoisted above `IntegrationsHubInner`], leaderboard, matches, notifications, share-unlock, subscription, analytics [had NO gate at all — 4 admin hooks fired for anyone]); missing gates ADDED to friends + pulse. `EventInvitationsList` (public /events) token-gated; `rate-my-pussy` quiet on expected anon 401 (public surface, backend policy in TODO.md).
+2. **Audit tooling race fix**: network events bucketed at RESPONSE time misattributed slow requests to the next route (this fake-failed /admin/dashboard). Now attributed via `requestWillBeSent` owner map.
+3. **Version manifest sync**: CI gate (`verify_no_bom.py`) requires ALL 6 component version files = root VERSION; my bumps only touched root → deploy fast-failed. Synced all to 2.3.136.
+4. **Two manual production deploys via SSH** (Actions deploy is broken — see below): both validated the new PRE-SWAP CHUNK GATE live (`✅ all 4583/4584 referenced static assets present`), post-deploy checklist 10/10.
+
+### Sweep trajectory (evidence: tools/cdp-audit-report.json)
+`2 PASS/127 WARN/1 FAIL` (stale-chunk P0) → `93/22/15` (P0 fixed) → `104/25/1` (fetch-above-gate fixed) → `100/28/2` (current).
+
+### BLOCKERS / findings needing owner
+- **Actions deploy is dead: `dial tcp: lookup *** on 168.63.129.16:53: no such host`** — the GitHub runner cannot resolve the Hetzner SSH host secret. Every push fails `Deploy Frontend (Hetzner)` in ~10s. Fix the `INPUT_HOST` secret / runner DNS; until then deploys must run manually: `ssh hetzner "cd /var/www/fwber/repo && git fetch origin main && git reset --hard origin/main && bash ops/hetzner/scripts/deploy-frontend.sh"` (documented procedure; no unpushed server commits as of this writing).
+- **Two active agent lanes share this repo.** This cycle: merged their marketplace-geolocation fix (577d746fc) around my analytics gate; a non-fast-forward push required a merge (kept linear-ish, both works intact). They have an UNCOMMITTED `fwber-frontend/components/AppHeader.tsx` change in the working tree — hands-off.
+- **Lane regression (theirs to fix)**: their "fetch always runs" marketplace change makes `/marketplace` fetch `/api/marketplace/nearby` anonymously → 401 FAIL. Same class I fixed elsewhere; the token-gate/quiet pattern applies.
+- `/events` + `/pulse` FAIL on `GeolocationPositionError` = audit-tab environment (permission prompt auto-blocked), not site defects. Demote-to-info pattern (like their marketplace fix) is the P2 polish.
+
+### Resumption state
+- Sweep is 100/28/2; WARN long tail (~25 routes) is the same anon-401 class with quieter catches — next batch: token-gate those fetches (chatrooms/categories, groups, gifts, journals, wallet, wingman date-ideas, ...).
+- Parity program next: deck/messages/likes surfaces (audit §7.4–7.6), identity hub per-card split.
+- Muse.ai cross-agent sweep still blocked on user login (dispatcher ready).
+
 ## Session 2026-12-06 - IDEAS.md Feature Sprint + Deploy Standard Completion (v2.3.131)
 
 ### What Shipped (7 features, all from IDEAS.md / TODO.md)

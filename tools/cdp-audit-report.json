@@ -1,10 +1,10 @@
 {
   "base": "https://fwber.online",
-  "generatedAt": "2026-12-09T23:19:05.238Z",
+  "generatedAt": "2026-12-09T23:26:13.440Z",
   "routesAudited": 130,
-  "pass": 104,
-  "warn": 25,
-  "fail": 1,
+  "pass": 100,
+  "warn": 28,
+  "fail": 2,
   "results": [
     {
       "route": "/audio-rooms",
@@ -20,12 +20,23 @@
     {
       "route": "/burner",
       "url": "https://fwber.online/burner",
-      "status": "PASS",
+      "status": "WARN",
       "console": [],
       "exceptions": [],
-      "log": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 401 ()"
+        }
+      ],
       "network": [],
-      "httpErrors": [],
+      "httpErrors": [
+        {
+          "status": 401,
+          "url": "https://fwber.online/api/burner-links"
+        }
+      ],
       "page": []
     },
     {
@@ -75,17 +86,6 @@
     {
       "route": "/admin/feedback",
       "url": "https://fwber.online/admin/feedback",
-      "status": "PASS",
-      "console": [],
-      "exceptions": [],
-      "log": [],
-      "network": [],
-      "httpErrors": [],
-      "page": []
-    },
-    {
-      "route": "/admin/monitoring",
-      "url": "https://fwber.online/admin/monitoring",
       "status": "WARN",
       "console": [],
       "exceptions": [],
@@ -103,6 +103,17 @@
           "url": "https://fwber.online/api/feedback?page=1"
         }
       ],
+      "page": []
+    },
+    {
+      "route": "/admin/monitoring",
+      "url": "https://fwber.online/admin/monitoring",
+      "status": "PASS",
+      "console": [],
+      "exceptions": [],
+      "log": [],
+      "network": [],
+      "httpErrors": [],
       "page": []
     },
     {
@@ -130,109 +141,12 @@
     {
       "route": "/analytics",
       "url": "https://fwber.online/analytics",
-      "status": "FAIL",
-      "console": [
-        {
-          "type": "error",
-          "text": "Failed to fetch failed jobs: ApiError: Authentication required\n    at s (https://fwber.online/_next/static/chunks/33cn3-pjjclr5.js:2:8528)\n    at async Object.get (https://fwber.online/_next/static/chunks/33cn3-pjjclr5.js:2:9518)\n    at async u (https://fwber.online/_next/static/chunks/1iyv19f8c6_2m"
-        }
-      ],
+      "status": "PASS",
+      "console": [],
       "exceptions": [],
-      "log": [
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        },
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        },
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        },
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        },
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        },
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        },
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        },
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        },
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        },
-        {
-          "level": "error",
-          "source": "network",
-          "text": "Failed to load resource: the server responded with a status of 401 ()"
-        }
-      ],
+      "log": [],
       "network": [],
-      "httpErrors": [
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/analytics/retention"
-        },
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/analytics/boosts"
-        },
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/rate-limits/stats/1h"
-        },
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/analytics/slow-requests"
-        },
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/analytics/slow-requests/stats"
-        },
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/analytics/slow-requests/analysis"
-        },
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/analytics/failed-jobs"
-        },
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/analytics?range=7d"
-        },
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/analytics/realtime"
-        },
-        {
-          "status": 401,
-          "url": "https://fwber.online/api/analytics/moderation"
-        }
-      ],
+      "httpErrors": [],
       "page": []
     },
     {
@@ -388,10 +302,16 @@
     {
       "route": "/conference-pulse",
       "url": "https://fwber.online/conference-pulse",
-      "status": "PASS",
+      "status": "WARN",
       "console": [],
       "exceptions": [],
-      "log": [],
+      "log": [
+        {
+          "level": "warning",
+          "source": "other",
+          "text": "Geolocation permission has been blocked as the user has ignored the permission prompt several times. This can be reset in site permissions, which can be accessed by clicking the site information icon next to the URL. See https://www.chromestatus.com/feature/6443143280984064 for more information."
+        }
+      ],
       "network": [],
       "httpErrors": [],
       "page": []
@@ -562,10 +482,21 @@
     {
       "route": "/events",
       "url": "https://fwber.online/events",
-      "status": "PASS",
-      "console": [],
+      "status": "FAIL",
+      "console": [
+        {
+          "type": "error",
+          "text": "Error getting location: GeolocationPositionError"
+        }
+      ],
       "exceptions": [],
-      "log": [],
+      "log": [
+        {
+          "level": "warning",
+          "source": "other",
+          "text": "Geolocation permission has been blocked as the user has ignored the permission prompt several times. This can be reset in site permissions, which can be accessed by clicking the site information icon next to the URL. See https://www.chromestatus.com/feature/6443143280984064 for more information."
+        }
+      ],
       "network": [],
       "httpErrors": [],
       "page": []
@@ -917,12 +848,33 @@
     {
       "route": "/marketplace",
       "url": "https://fwber.online/marketplace",
-      "status": "PASS",
-      "console": [],
+      "status": "FAIL",
+      "console": [
+        {
+          "type": "error",
+          "text": "Failed to fetch marketplace items: ApiError: Authentication required\n    at s (https://fwber.online/_next/static/chunks/33cn3-pjjclr5.js:2:8528)\n    at async Object.get (https://fwber.online/_next/static/chunks/33cn3-pjjclr5.js:2:9518)\n    at async N (https://fwber.online/_next/static/chunks/1rl2-ai"
+        }
+      ],
       "exceptions": [],
-      "log": [],
+      "log": [
+        {
+          "level": "warning",
+          "source": "other",
+          "text": "Geolocation permission has been blocked as the user has ignored the permission prompt several times. This can be reset in site permissions, which can be accessed by clicking the site information icon next to the URL. See https://www.chromestatus.com/feature/6443143280984064 for more information."
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 401 ()"
+        }
+      ],
       "network": [],
-      "httpErrors": [],
+      "httpErrors": [
+        {
+          "status": 401,
+          "url": "https://fwber.online/api/marketplace/nearby?radius_m=5000"
+        }
+      ],
       "page": []
     },
     {
@@ -1192,10 +1144,16 @@
     {
       "route": "/proximity-chatrooms",
       "url": "https://fwber.online/proximity-chatrooms",
-      "status": "PASS",
+      "status": "WARN",
       "console": [],
       "exceptions": [],
-      "log": [],
+      "log": [
+        {
+          "level": "warning",
+          "source": "other",
+          "text": "Geolocation permission has been blocked as the user has ignored the permission prompt several times. This can be reset in site permissions, which can be accessed by clicking the site information icon next to the URL. See https://www.chromestatus.com/feature/6443143280984064 for more information."
+        }
+      ],
       "network": [],
       "httpErrors": [],
       "page": []
