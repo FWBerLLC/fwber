@@ -1,5 +1,26 @@
 # Changelog
 
+## [2.3.132] - 2026-12-09
+
+### Testing (frontend route coverage: 42 -> 86 of 181)
+Six new Cypress smoke specs, **60 tests, all green** against the live production bundle (every API stubbed via `cy.intercept`, so runs are read-only):
+- `core-screens.cy.js` (8): `/discover`, `/matching`, `/home`, `/leaderboard`, `/connections`, `/daily-checkin`, `/forgot-password`.
+- `commerce-screens.cy.js` (5): `/commerce`, `/economy`, `/marketplace`, `/deals`, `/bounties`.
+- `admin-screens.cy.js` (6): `/admin/dashboard`, `/admin/system`, `/admin/monitoring`, `/admin/settings`, `/admin/feedback`, `/admin/federation`.
+- `community-screens.cy.js` (6): `/groups`, `/council`, `/journal`, `/journals`, `/activity`, `/ice-breakers`.
+- `settings-screens.cy.js` (15): `/settings`, privacy, security, verification, vault, subscription, identity, hardware, travel, matching + full federation sub-tree.
+- `feature-screens.cy.js` (10): `/date-ideas`, `/date-planner`, `/conference-pulse`, `/local-pulse`, `/burner-links`, `/help`, `/contact`, `/feedback`, `/integrations`, `/identity`.
+
+### Testing (backend)
+- `MerchantPortalRoutes.test.ts` (27) and `EventsRoutes.test.ts` (20) — both routers were at zero coverage. Backend suite now 77 suites / 632 tests.
+
+### Fixed
+- **Version drift (recurring)**: 12+ commits this session referenced `v2.3.132` in their messages while `VERSION` and both `package.json` files still read `2.3.131`. Aligned all four sources to `2.3.132`. This is the same class of drift recorded under 2.3.131 (`VERSION.md` was 2.3.128 while production ran 2.3.130); the lesson is to bump the source of truth in the same commit that first claims a new version.
+
+### Known state
+- Production is serving a bundle built **2026-12-06 14:47** that reports `2.3.130`. Commits since then are tests and docs only, so no application behaviour is missing — but the running bundle is behind `main`.
+- `fwber-frontend` shows 945 PM2 restarts since 2026-12-06 with **0 unstable restarts** and a 5.7K error log. Not diagnosed as a defect: no crash signatures, no `watch` mode, no cron restart. Most plausibly deploy churn. Flagged for monitoring rather than "fixed".
+
 ## [2.3.131] - 2026-12-06
 
 ### Features (7 shipped from IDEAS.md / TODO.md)
