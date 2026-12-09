@@ -1596,3 +1596,29 @@ with FileNotFoundError, so the auth token came back empty and every "authenticat
 WITHOUT auth — producing 21 x HTTP 401 that looked like a broken API but were just correct behaviour for no token.
 Git Bash `/tmp` maps to `%TEMP%`; Python does not inherit that mapping. Always resolve temp paths via
 `tempfile.gettempdir()`, never a literal `/tmp/...`. This is the SECOND time this exact bug bit this session.
+
+### 2026-12-09 — regression test for the API catch-all (v2.3.132)
+
+`fwber-backend-ts/tests/ApiCatchAll.test.ts` — 17 tests against the REAL Express app (imported via
+`src/index.js` with `NODE_ENV=test`, which the index already guards so no server is started). This pins the
+three catch-all behaviours that must stay distinct: unknown MUTATIONS -> 404 (never fake success), unknown
+GETs -> `200 []` (read-only widgets keep working), scanner probes -> 404. Also asserts the 404 body carries
+`method` + `path` for debuggability, is `no-store`, and that GET and POST on the SAME unknown path diverge.
+Full suite now 78 suites / 649 tests.
+
+**Mocking the real index is fiddly — three gotchas, each failing at LINK time with "does not provide an export named X":**
+1. A mock factory must declare EVERY named export of the module it replaces, not just `default`. Missing ones
+   fail the whole suite. Real export lists:
+   - `src/lib/prisma.js` -> `default`, `withConnectionPool`, `serialize`, `sanitizeUser`
+   - `src/socket.js` -> `getIO`, `setupSocketIO`, `pushToUser`, `pushMatchNotification`, `pushNotification`
+   - `src/services/MaintenanceService.js` -> `isTransientDatabaseConnectivityError`, `MaintenanceService`
+2. Guessing the path is just as fatal — the socket module is `src/socket.js`, NOT `src/lib/socket.js`.
+   **Read `grep -nE "^export " <file>` and `grep -nE "^import .* from \"\./" src/index.ts` once, instead of
+   iterating one missing symbol at a time.** I lost several rounds to this.
+3. Because those exports exist only to satisfy ESM link-time import verification, `no-unused-vars` flags them.
+   They are genuinely required; an `eslint-disable` block explaining why is in the file. Note the two linters
+   here disagree: oxlint wants `_`-prefixed unused params, the eslint config in `src/index.ts` REJECTS that
+   same prefix (optional catch binding `catch {` is the portable answer).
+
+Run this suite with `--forceExit`; importing the real index leaves an open handle (sentry/prisma init) so
+Jest otherwise hangs after all tests pass. The `afterAll` teardown calls the app's own `close()`.
