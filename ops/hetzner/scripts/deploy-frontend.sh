@@ -41,6 +41,36 @@ if [ ! -f "$FRONTEND_DIR/.next/standalone/fwber-frontend/server.js" ]; then
   exit 1
 fi
 
+# PRE-SWAP CHUNK GATE (added 2026-12-09 after the P0 where live HTML referenced 3 chunks that
+# 404'd sitewide: the static-persistent merge had silently missed them — `cp -rn ... || true`
+# hides copy failures, and nothing verified the references). Nginx serves /_next/static/ from
+# static-persistent/ (merge of .next/static), so any HTML reference without a file there is an
+# unstyled / unhydrated page for real users. Cross-check every /_next/static/ asset referenced
+# by the freshly prerendered HTML against .next/static and abort BEFORE the swap if anything is
+# missing — a loud deploy failure is cheaper than a broken live site.
+echo "🔎 Verifying prerendered HTML static-asset references resolve in .next/static..."
+python3 - <<'PYVERIFY' || exit 1
+import re, sys, pathlib
+root = pathlib.Path(".next/server/app")
+static = pathlib.Path(".next/static")
+if not root.exists():
+    print("  (no prerendered HTML dir — nothing to cross-check)")
+    sys.exit(0)
+missing, total = set(), 0
+for html in root.rglob("*.html"):
+    text = html.read_text(encoding="utf-8", errors="ignore")
+    for ref in set(re.findall(r'/_next/static/([^"\\\s)>]+)', text)):
+        total += 1
+        if not (static / ref.split("?")[0]).exists():
+            missing.add(ref)
+if missing:
+    print(f"❌ {len(missing)} referenced static asset(s) missing from .next/static — aborting swap:")
+    for m in sorted(missing)[:20]:
+        print("   MISSING /_next/static/" + m)
+    sys.exit(1)
+print(f"  ✅ all {total} referenced static assets present in .next/static")
+PYVERIFY
+
 echo "⚡ Staging standalone bundle and performing atomic directory swap..."
 rm -rf "$NEXT_STAGE_DIR" "$PREV_DIR"
 cp -a "$FRONTEND_DIR/.next/standalone" "$NEXT_STAGE_DIR"
@@ -79,10 +109,17 @@ fi
 echo "📦 Preserving JS chunks in static-persistent/ (old + new merge)..."
 mkdir -p /var/www/fwber/static-persistent/chunks /var/www/fwber/static-persistent/media
 if [ -d "$FRONTEND_DIR/.next/static/chunks" ]; then
-  cp -rn "$FRONTEND_DIR/.next/static/chunks/"* /var/www/fwber/static-persistent/chunks/ 2>/dev/null || true
+  # copy errors must be loud: a silently-missed chunk is a user-facing 404 (see PRE-SWAP CHUNK GATE)
+  cp -rn "$FRONTEND_DIR/.next/static/chunks/"* /var/www/fwber/static-persistent/chunks/ || {
+    echo "❌ chunk merge into static-persistent failed — old+new chunk set is now unverified" >&2
+    exit 1
+  }
 fi
 if [ -d "$FRONTEND_DIR/.next/static/media" ]; then
-  cp -rn "$FRONTEND_DIR/.next/static/media/"* /var/www/fwber/static-persistent/media/ 2>/dev/null || true
+  cp -rn "$FRONTEND_DIR/.next/static/media/"* /var/www/fwber/static-persistent/media/ || {
+    echo "❌ media merge into static-persistent failed" >&2
+    exit 1
+  }
 fi
 echo "  chunks: $(ls /var/www/fwber/static-persistent/chunks/ | wc -l) files"
 echo "  media:  $(ls /var/www/fwber/static-persistent/media/ | wc -l) files"

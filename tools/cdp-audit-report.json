@@ -1,0 +1,5395 @@
+{
+  "base": "https://fwber.online",
+  "generatedAt": "2026-12-09T21:48:21.093Z",
+  "routesAudited": 130,
+  "pass": 2,
+  "warn": 127,
+  "fail": 1,
+  "results": [
+    {
+      "route": "/(protected)/audio-rooms",
+      "url": "https://fwber.online/(protected)/audio-rooms",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/(protected)/audio-rooms"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/(protected)/burner",
+      "url": "https://fwber.online/(protected)/burner",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/(protected)/burner"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/(protected)/settings/matching",
+      "url": "https://fwber.online/(protected)/settings/matching",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/(protected)/settings/matching"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/achievements",
+      "url": "https://fwber.online/achievements",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [],
+      "page": []
+    },
+    {
+      "route": "/activity",
+      "url": "https://fwber.online/activity",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/admin/dashboard",
+      "url": "https://fwber.online/admin/dashboard",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/admin/feedback",
+      "url": "https://fwber.online/admin/feedback",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/admin/monitoring",
+      "url": "https://fwber.online/admin/monitoring",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/admin/settings",
+      "url": "https://fwber.online/admin/settings",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/admin/system",
+      "url": "https://fwber.online/admin/system",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/analytics",
+      "url": "https://fwber.online/analytics",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/boosts",
+      "url": "https://fwber.online/boosts",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/bounties",
+      "url": "https://fwber.online/bounties",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/bulletin-boards",
+      "url": "https://fwber.online/bulletin-boards",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/burner-links",
+      "url": "https://fwber.online/burner-links",
+      "status": "PASS",
+      "console": [],
+      "exceptions": [],
+      "log": [],
+      "network": [],
+      "httpErrors": [],
+      "page": []
+    },
+    {
+      "route": "/chatrooms",
+      "url": "https://fwber.online/chatrooms",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/chatrooms/create",
+      "url": "https://fwber.online/chatrooms/create",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/commerce",
+      "url": "https://fwber.online/commerce",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/conference-pulse",
+      "url": "https://fwber.online/conference-pulse",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/connections",
+      "url": "https://fwber.online/connections",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/contact",
+      "url": "https://fwber.online/contact",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/content-generation",
+      "url": "https://fwber.online/content-generation",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/council",
+      "url": "https://fwber.online/council",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/council/appeals",
+      "url": "https://fwber.online/council/appeals",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/daily-checkin",
+      "url": "https://fwber.online/daily-checkin",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/dashboard",
+      "url": "https://fwber.online/dashboard",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/date-ideas",
+      "url": "https://fwber.online/date-ideas",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/1sjrgcw7pso_4.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/date-planner",
+      "url": "https://fwber.online/date-planner",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/deals",
+      "url": "https://fwber.online/deals",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/discover",
+      "url": "https://fwber.online/discover",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/economy",
+      "url": "https://fwber.online/economy",
+      "status": "FAIL",
+      "console": [],
+      "exceptions": [],
+      "log": [],
+      "network": [],
+      "httpErrors": [],
+      "page": [
+        {
+          "event": "navigation error",
+          "detail": "CDP timeout: Page.navigate"
+        }
+      ]
+    },
+    {
+      "route": "/events",
+      "url": "https://fwber.online/events",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/events/create",
+      "url": "https://fwber.online/events/create",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/federation",
+      "url": "https://fwber.online/federation",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/feedback",
+      "url": "https://fwber.online/feedback",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/forgot-password",
+      "url": "https://fwber.online/forgot-password",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [],
+      "page": []
+    },
+    {
+      "route": "/friends",
+      "url": "https://fwber.online/friends",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/gifts",
+      "url": "https://fwber.online/gifts",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/gifts/history",
+      "url": "https://fwber.online/gifts/history",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/gifts/send",
+      "url": "https://fwber.online/gifts/send",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/groups",
+      "url": "https://fwber.online/groups",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/groups/create",
+      "url": "https://fwber.online/groups/create",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/groups/matching",
+      "url": "https://fwber.online/groups/matching",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/help",
+      "url": "https://fwber.online/help",
+      "status": "PASS",
+      "console": [],
+      "exceptions": [],
+      "log": [],
+      "network": [],
+      "httpErrors": [],
+      "page": []
+    },
+    {
+      "route": "/home",
+      "url": "https://fwber.online/home",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/ice-breakers",
+      "url": "https://fwber.online/ice-breakers",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/identity",
+      "url": "https://fwber.online/identity",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/integrations",
+      "url": "https://fwber.online/integrations",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/journal",
+      "url": "https://fwber.online/journal",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/journals",
+      "url": "https://fwber.online/journals",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/leaderboard",
+      "url": "https://fwber.online/leaderboard",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/local-pulse",
+      "url": "https://fwber.online/local-pulse",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/location-settings",
+      "url": "https://fwber.online/location-settings",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/login",
+      "url": "https://fwber.online/login",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/1sjrgcw7pso_4.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/marketplace",
+      "url": "https://fwber.online/marketplace",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/merchant",
+      "url": "https://fwber.online/merchant",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/merchant/analytics",
+      "url": "https://fwber.online/merchant/analytics",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/merchant/dashboard",
+      "url": "https://fwber.online/merchant/dashboard",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/merchant/inventory",
+      "url": "https://fwber.online/merchant/inventory",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/merchant/loyalty",
+      "url": "https://fwber.online/merchant/loyalty",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/merchant/profile",
+      "url": "https://fwber.online/merchant/profile",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/merchant/promotions",
+      "url": "https://fwber.online/merchant/promotions",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/matches",
+      "url": "https://fwber.online/matches",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/matches/dashboard",
+      "url": "https://fwber.online/matches/dashboard",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2um8ey2vhhvdw.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/matching",
+      "url": "https://fwber.online/matching",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/messages",
+      "url": "https://fwber.online/messages",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/1sjrgcw7pso_4.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/moderation",
+      "url": "https://fwber.online/moderation",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/nearby",
+      "url": "https://fwber.online/nearby",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/notifications",
+      "url": "https://fwber.online/notifications",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/operations",
+      "url": "https://fwber.online/operations",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/photo-moderation",
+      "url": "https://fwber.online/photo-moderation",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/photo-moderation"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/photos",
+      "url": "https://fwber.online/photos",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/places",
+      "url": "https://fwber.online/places",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/plans",
+      "url": "https://fwber.online/plans",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/premium",
+      "url": "https://fwber.online/premium",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/profile",
+      "url": "https://fwber.online/profile",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/proximity-chatrooms",
+      "url": "https://fwber.online/proximity-chatrooms",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/pulse",
+      "url": "https://fwber.online/pulse",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/quotes",
+      "url": "https://fwber.online/quotes",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/quotes"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/rate-my-pussy",
+      "url": "https://fwber.online/rate-my-pussy",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/referrals",
+      "url": "https://fwber.online/referrals",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/relationships",
+      "url": "https://fwber.online/relationships",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/relationships"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/reputation",
+      "url": "https://fwber.online/reputation",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/reset-password",
+      "url": "https://fwber.online/reset-password",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/roast",
+      "url": "https://fwber.online/roast",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/roast-date",
+      "url": "https://fwber.online/roast-date",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/safety",
+      "url": "https://fwber.online/safety",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/scenes",
+      "url": "https://fwber.online/scenes",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/scrapbook",
+      "url": "https://fwber.online/scrapbook",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/search",
+      "url": "https://fwber.online/search",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/settings",
+      "url": "https://fwber.online/settings",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/1sjrgcw7pso_4.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/settings/account",
+      "url": "https://fwber.online/settings/account",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/1sjrgcw7pso_4.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/settings/blocked",
+      "url": "https://fwber.online/settings/blocked",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/1sjrgcw7pso_4.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/settings/hardware",
+      "url": "https://fwber.online/settings/hardware",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/1sjrgcw7pso_4.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/settings/identity",
+      "url": "https://fwber.online/settings/identity",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/1sjrgcw7pso_4.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/settings/notifications",
+      "url": "https://fwber.online/settings/notifications",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/1sjrgcw7pso_4.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/settings/physical-profile",
+      "url": "https://fwber.online/settings/physical-profile",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/1sjrgcw7pso_4.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/settings/privacy",
+      "url": "https://fwber.online/settings/privacy",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/1sjrgcw7pso_4.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/settings/security",
+      "url": "https://fwber.online/settings/security",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/1sjrgcw7pso_4.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/settings/subscription",
+      "url": "https://fwber.online/settings/subscription",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/1sjrgcw7pso_4.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/settings/travel",
+      "url": "https://fwber.online/settings/travel",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/1sjrgcw7pso_4.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/settings/two-factor",
+      "url": "https://fwber.online/settings/two-factor",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/1sjrgcw7pso_4.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/settings/vault",
+      "url": "https://fwber.online/settings/vault",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/1sjrgcw7pso_4.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/settings/verification",
+      "url": "https://fwber.online/settings/verification",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/1sjrgcw7pso_4.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/share-unlock",
+      "url": "https://fwber.online/share-unlock",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/spaces",
+      "url": "https://fwber.online/spaces",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/studio",
+      "url": "https://fwber.online/studio",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/subscription",
+      "url": "https://fwber.online/subscription",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/support",
+      "url": "https://fwber.online/support",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/terms",
+      "url": "https://fwber.online/terms",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/topics",
+      "url": "https://fwber.online/topics",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/unlocks",
+      "url": "https://fwber.online/unlocks",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/venues",
+      "url": "https://fwber.online/venues",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/verify",
+      "url": "https://fwber.online/verify",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/verify-email",
+      "url": "https://fwber.online/verify-email",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/video",
+      "url": "https://fwber.online/video",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/vouch",
+      "url": "https://fwber.online/vouch",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/wallet",
+      "url": "https://fwber.online/wallet",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/websocket",
+      "url": "https://fwber.online/websocket",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/who-likes-you",
+      "url": "https://fwber.online/who-likes-you",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/wingman",
+      "url": "https://fwber.online/wingman",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/wingman/compatibility",
+      "url": "https://fwber.online/wingman/compatibility",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/wingman/cosmic",
+      "url": "https://fwber.online/wingman/cosmic",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/wingman/date-ideas",
+      "url": "https://fwber.online/wingman/date-ideas",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/wingman/fortune",
+      "url": "https://fwber.online/wingman/fortune",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/wingman/ice-breaker",
+      "url": "https://fwber.online/wingman/ice-breaker",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/wingman/nemesis",
+      "url": "https://fwber.online/wingman/nemesis",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/wingman/roast",
+      "url": "https://fwber.online/wingman/roast",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/wingman/vibe",
+      "url": "https://fwber.online/wingman/vibe",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    },
+    {
+      "route": "/wingman/vibe-check",
+      "url": "https://fwber.online/wingman/vibe-check",
+      "status": "WARN",
+      "console": [],
+      "exceptions": [],
+      "log": [
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "level": "error",
+          "source": "network",
+          "text": "Failed to load resource: the server responded with a status of 404 ()"
+        }
+      ],
+      "network": [],
+      "httpErrors": [
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/10q8g1ykeqkwq.css"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/3fmayzy4_3-8o.js"
+        },
+        {
+          "status": 404,
+          "url": "https://fwber.online/_next/static/chunks/2z84yyez20s7j.js"
+        }
+      ],
+      "page": []
+    }
+  ]
+}

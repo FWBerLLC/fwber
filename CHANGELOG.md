@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.3.135] - 2026-12-09
+
+### Fixed (P0 — sitewide)
+- **Production 404s on referenced build assets (129/130 routes)** found by the first full CDP route sweep: the live prerendered HTML references `10q8g1ykeqkwq.css`, `2z84yyez20s7j.js`, `3fmayzy4_3-8o.js` while Nginx's `static-persistent/` serves `/_next/static/` and only has 27 of the 30 referenced assets — stale-HTML/pruned-asset mismatch = unstyled/failed-hydration pages. Root cause class: the deploy's chunk merge (`cp -rn ... 2>/dev/null || true`) swallowed copy failures and nothing cross-checked that HTML chunk references resolve.
+- **`ops/hetzner/scripts/deploy-frontend.sh` hardened**: (1) PRE-SWAP CHUNK GATE — every `/_next/static/` asset referenced by the freshly prerendered HTML must exist in `.next/static` or the swap aborts loudly (before any user sees the broken bundle); (2) the chunk/media merges into `static-persistent/` now fail loudly instead of `|| true`. Regression class is now structurally blocked.
+
+### Added
+- **CDP audit rig** (`tools/cdp-route-audit.mjs` + `tools/cdp-audit-report.json`): the directive's Phase 1-2 implementation — Runtime/Log/Network/Page listeners attached before navigation, one dedicated self-closing audit tab, full 130-route manifest sweep with dedup'd PASS/WARN/FAIL matrix. First run: 2 PASS / 127 WARN / 1 FAIL (WARN = the shared 404 noise above).
+- **Muse.ai CDP dispatcher** (`tools/muse-dispatch.mjs`): find/send modes for the dual-agent Phase 4 sweep. **Current blocker: the Muse tab at muse.ai is a login wall (no composer/thread) — cross-agent sweep runs once the user logs in.**
+- **ParityToggle in the main shell** (`components/AppHeader.tsx`): the standard/advanced switch is now reachable from every primary surface, not just subpage nav.
+
+### Tooling
+- Fixed the audit manifest's route-group stripping (`/(protected)/...` leaked into URLs causing 3 false 404s).
+
 ## [2.3.134] - 2026-12-09
 
 ### Added

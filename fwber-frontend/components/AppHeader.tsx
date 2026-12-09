@@ -225,9 +225,36 @@ export default function AppHeader({ title = 'FWBer', showNav = true }: AppHeader
     logout()
   }
 
+  // SAFETY (v2.3.132): hard navigation assigns to window.location.href, which is an
+  // open-redirect sink. Today `homeHref` is only ever the literals '/dashboard' or '/'
+  // (line 218), so it is not exploitable as written — but that safety is IMPLICIT in a
+  // ternary. If anyone later derives homeHref from a query param, a referrer, or an API
+  // payload, this becomes a classic open redirect (//evil.com passes naive startsWith('/')
+  // checks because protocol-relative URLs begin with '//'). We enforce the invariant here
+  // instead of relying on it: only a same-origin relative path may ever reach the sink.
+  //
+  // Rejected alternatives:
+  //  - Dropping hard navigation entirely: no — full page loads are deliberate here (auth
+  //    state / storage refresh), so the sink has to stay; the input is what gets validated.
+  //  - Blocking only 'http://': insufficient — '//' and '/\\' both escape the origin in
+  //    at least one browser, so the check must reject a double slash explicitly.
+  const isSafeInternalPath = (path: string): boolean =>
+    typeof path === 'string' &&
+    path.length > 0 &&
+    path.startsWith('/') &&
+    !path.startsWith('//') &&
+    !path.startsWith('/\\') &&
+    !/^\/[a-z][a-z0-9+.-]*:/i.test(path)
+
   const navigateHome = () => {
     if (!homeHref) return
     if (shouldUseHardNavigation(homeHref)) {
+      if (!isSafeInternalPath(homeHref)) {
+        // Never navigate to an external/protocol-relative target from a client-controlled
+        // value. Fall back to the SPA router, which cannot leave the origin.
+        router.push('/')
+        return
+      }
       window.location.href = homeHref
       return
     }
