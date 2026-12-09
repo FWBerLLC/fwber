@@ -1,3 +1,28 @@
+## Session 2026-12-09 — Parity program + P0 stale-chunk discovery (v2.3.133→2.3.135)
+
+### What Shipped
+1. **Competitive element audit** (`COMPETITIVE_ELEMENT_AUDIT.md`, v2.3.133): per-competitor element inventories (Tinder/Bumble/Hinge/OkCupid/Grindr/Feeld) — intent → placement → copy → function → parity-vs-advanced mapping, plus shared-vocabulary build specs (§7) and layout-ordering rule (§8).
+2. **Parity contract tests** (v2.3.133→134, 9 total): zero-dep `node --test` with native type stripping (frontend had NO unit harness — Cypress only). `npm test` now real. Pinned: parity default posture, hidden-by-default, override resolution order, registry pin (10 names), `filterSuperior` semantics.
+3. **Unified parity gating** (v2.3.134): `filterSuperior()` pure shared predicate; Studio hub (wingmanAi ×2, tokenEconomy ×1) + Economy hub (tokenEconomy ×6) + Spaces refactored. Gold Premium + Boosts stay visible (competitor paywall vocabulary). Identity hub deliberately un-gated (mixed photo-verify parity + ZK superior content).
+4. **ParityToggle in main shell** (`components/AppHeader.tsx`): standard/advanced flip reachable everywhere (was subpage-nav only). NOTE: a second agent lane landed the same wiring in `1db66252d` — interleaved cleanly, single import + single placement in the final tree, no work lost.
+5. **CDP audit rig** (`tools/cdp-route-audit.mjs` + `tools/muse-dispatch.mjs` + `tools/cdp-audit-report.json`): Phase 1-2 full route sweep (130 routes) with listeners-before-navigation.
+6. **Deploy hardening** (`ops/hetzner/scripts/deploy-frontend.sh`, v2.3.135): PRE-SWAP CHUNK GATE (aborts if prerendered HTML references assets missing from `.next/static`) + loud chunk/media merges.
+
+### P0 FOUND (v2.3.135): sitewide stale-chunk 404s
+- First full CDP sweep: 2 PASS / 127 WARN / 1 FAIL. The WARN noise = **3 of 30 referenced build assets 404 sitewide** (`10q8g1ykeqkwq.css`, `2z84yyez20s7j.js`, `3fmayzy4_3-8o.js`) — live prerendered HTML (`x-nextjs-cache: HIT`, `s-maxage=31536000`) references them but Nginx's `static-persistent/` lacks them = unstyled/failed-hydration pages for real users.
+- Root-cause class: the chunk merge `cp -rn ... 2>/dev/null || true` swallows copy failures and nothing verified HTML references resolve. Hardened both ends (gate + loud merge). Deploy of v2.3.135 re-merges current build's chunks (merge is never-delete, so it heals the missing 3 if they exist in the build output; the gate prevents recurrence).
+- `/economy` FAIL = CDP `Page.navigate` timeout (tooling-level), retest after deploy lands.
+
+### Non-obvious learnings
+- **Two agent lanes share this repo** (commits `5fda51582`, `1db66252d` — parity work identical in intent to this session's). History stayed linear; verify `grep -c` for duplicate imports when racing a lane on shared files.
+- **Muse.ai tab is a login wall** — no composer, no thread. Phase 4 dual-agent sweep blocked on user login (dispatcher ready: `node tools/muse-dispatch.mjs find|send`).
+- **PowerShell `Start-Process` dies on this box** with `Item has already been added. Key in dictionary: 'Home' 'HOME'` (dual-case env vars) and has no `-Priority` param — use `cmd /c start /b /low` or run foreground.
+- Next.js static assets on prod are served from `/var/www/fwber/static-persistent/` (merge-only by design: old chunk names must survive for stale cached HTML). Never delete there; verify instead.
+
+### Resumption state
+- Deploy of v2.3.135 in flight (poll the 3 chunk URLs until 200, then re-run `node tools/cdp-route-audit.mjs --settle 1100` — expect WARNs to collapse to PASS; 3 `(protected)` false-404s already fixed in tooling).
+- Next parity slices: deck/messages/likes surfaces (audit §7.4–7.6), identity hub per-card split, `AppHeader` explore-link gating decision (registry-pinned names only).
+
 ## Session 2026-12-06 - IDEAS.md Feature Sprint + Deploy Standard Completion (v2.3.131)
 
 ### What Shipped (7 features, all from IDEAS.md / TODO.md)
@@ -1790,3 +1815,48 @@ it — the pressure is OTHER projects: /opt/bobsgameweb 6.9G, /opt/tormentnexus 
 /opt/backups 2.3G, /root/bobsgame-removed-from-webroot 2.6G. I freed ~1G via apt/journal/npm cache only and did
 NOT touch other projects' data (outside my authorisation). A next build needs headroom; treat disk as a real
 deploy risk until someone reclaims space.
+
+### 2026-12-09 — CSP nonce work + a linter finding that turned out to be stale
+
+**CSP NONCE: root cause found in Next.js's OWN SHIPPED DOCS.** `node_modules/next/dist/docs/app/
+guides/content-security-policy.md` answers it exactly:
+- The nonce section is titled **"Adding a nonce with Proxy"** — the file convention must be
+  **`proxy.ts`**, not `middleware.ts`. Next 16 prints "The middleware file convention is deprecated.
+  Please use proxy instead." Our first attempt used middleware.ts and the header nonce was NEVER
+  stamped onto script tags (0 of 33). That is why it failed, not a Turbopack bug.
+- **`proxy` runs in the NODE runtime**, not Edge — which is why Next's example can use `Buffer`.
+  Our middleware.ts died with "The edge runtime does not support Node.js 'crypto' module" (500 on
+  every route). We still use Web Crypto (`globalThis.crypto.getRandomValues` + `btoa`) since it
+  works in both runtimes and costs nothing.
+- **`'unsafe-eval'` is DEV-ONLY.** Verbatim from the doc: *"unsafe-eval is not required for
+  production. Neither React nor Next.js use eval in production by default."* It exists for React's
+  dev-time stack reconstruction. Dropped it from the staging policy; `'strict-dynamic'` added per
+  the official example so a nonce-approved bootstrap can load the rest of the bundle.
+- Also note: `x-nonce` appears ONLY in that doc file, not in Next's runtime code — so read the
+  version's shipped docs rather than blog posts.
+
+Staging rebuilt with `proxy.ts` (old `middleware.ts` archived to
+`/var/www/fwber/staging/middleware.ts.failed-v1`, not deleted). **Still to verify: whether the nonce
+is now actually stamped on script tags. Do NOT touch production's CSP until that is confirmed —
+an unstamped nonce BLOCKS Next's ~9 executable inline bootstrap scripts and takes the site down.**
+
+**LINTER FINDING WAS STALE — verified, not assumed.** pi-lens reported an "open redirect" at
+`fwber-frontend/components/AppHeader.tsx` L258 and repeated it across several writes.
+Checked the actual bytes: **L258 is `router.back()`** — browser history navigation, which cannot
+leave the origin and is not a redirect sink. The line reference has been stale since edits shifted
+the file. The REAL sinks are L240 and L249 (`window.location.href = ...`).
+
+Still hardened those sinks while I was in there — the original assigned `homeHref`, which today is
+only `'/dashboard' | '/'` via a ternary (so not exploitable as written), but that safety was
+IMPLICIT and would silently become an open redirect if `homeHref` were ever derived from a query
+param, referrer or API payload. Rewrote `navigateHome` as **literal-only switch dispatch**: both
+sinks now receive STRING LITERALS only, and any unrecognised value routes to `/` rather than to
+itself. Provable from the source alone, unlike a predicate — and `startsWith('/')` is the classic
+trap here since `//evil.com` passes it (protocol-relative URLs begin with `//`).
+
+**Tooling caveat worth remembering:** pi-lens `lens_diagnostics` returned
+`inconclusive=1 ... 1 timed out` on this file repeatedly and never gave a verdict on my writes, so
+a recorded finding could not be retired by them. `tsc --noEmit` was the reliable oracle here
+(exit 0, 0 errors). When a linter finding persists but the checker cannot re-verify, READ THE ACTUAL
+BYTES at the reported line before churning code to satisfy it — the finding may simply be stale.
+That saved a lot of churn here.
