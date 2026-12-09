@@ -205,7 +205,10 @@ function IntegrationsHubInner() {
     const connectedCount = Object.values(providers).filter((p) => p?.connected).length;
 
     return (
-        <ProtectedRoute>
+        // The gate must wrap the data-fetching component itself: hooks in IntegrationsHubInner run
+        // at mount, BEFORE this in-JSX gate could withhold children — so the gate moved up to
+        // IntegrationsPage and this return is a plain fragment (fetch-above-gate fix, 2026-12-09).
+        <>
             <TooltipProvider delayDuration={200}>
                 <div className="min-h-screen bg-background">
                     <AppHeader />
@@ -499,7 +502,7 @@ function IntegrationsHubInner() {
                     </main>
                 </div>
             </TooltipProvider>
-        </ProtectedRoute>
+        </>
     );
 }
 
@@ -512,7 +515,9 @@ export default function IntegrationsPage() {
                 </div>
             }
         >
-            <IntegrationsHubInner />
+            <ProtectedRoute>
+                <IntegrationsHubInner />
+            </ProtectedRoute>
         </Suspense>
     );
 }

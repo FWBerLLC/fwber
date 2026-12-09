@@ -7,14 +7,14 @@ import BoostPurchaseModal from '@/components/BoostPurchaseModal'
 import { useActiveBoost, useBoostHistory } from '@/lib/hooks/use-boosts'
 import { Rocket, Zap, Clock, History } from 'lucide-react'
 
-export default function BoostsPage() {
+function BoostsPageContent() {
   const [isPurchaseOpen, setIsPurchaseOpen] = useState(false)
   const { data: activeBoost } = useActiveBoost()
   const { data: boostHistory, isLoading } = useBoostHistory()
 
-  return (
-    <ProtectedRoute>
-      <div className="min-h-screen bg-muted dark:bg-background">
+    return (
+    <>
+<div className="min-h-screen bg-muted dark:bg-background">
         <AppHeader title="Boosts" />
         <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
           <section className="rounded-2xl border border-border dark:border-border bg-card p-6 shadow-sm dark:dark:border-border dark:bg-background">
@@ -107,6 +107,14 @@ export default function BoostsPage() {
         </main>
         <BoostPurchaseModal isOpen={isPurchaseOpen} onClose={() => setIsPurchaseOpen(false)} />
       </div>
+    </>
+  )
+}
+
+export default function BoostsPage() {
+  return (
+    <ProtectedRoute>
+      <BoostsPageContent />
     </ProtectedRoute>
   )
 }

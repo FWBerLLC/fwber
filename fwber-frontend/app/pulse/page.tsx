@@ -1,6 +1,7 @@
 import ProximityFeed from '@/components/ProximityFeed';
+import ProtectedRoute from '@/components/ProtectedRoute'
 
-export default function PulsePage() {
+function PulsePageContent() {
   return (
     <div className="min-h-screen bg-muted dark:bg-background py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -12,4 +13,12 @@ export default function PulsePage() {
       </div>
     </div>
   );
+}
+
+export default function PulsePage() {
+  return (
+    <ProtectedRoute>
+      <PulsePageContent />
+    </ProtectedRoute>
+  )
 }

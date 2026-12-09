@@ -37,7 +37,13 @@ export default function RateMyPussyPage() {
       const response = await apiClient.get<Cat[]>('/cats')
       setCats(Array.isArray(response.data) ? response.data : [])
     } catch (err) {
-      console.error('Failed to fetch cats:', err)
+      // /cats currently 401s anonymous reads (auth-required API), but this page is a PUBLIC
+      // marketing surface — for an anonymous visitor that failure is the expected state, so
+      // degrade quietly (empty board + upload CTA below) instead of console-erroring on every
+      // page view. Real failures (5xx/network) still log loudly. Public-read policy for /cats
+      // is an open backend decision tracked in TODO.md.
+      const status = (err as { status?: number })?.status
+      if (status !== 401 && status !== 403) console.error('Failed to fetch cats:', err)
     } finally {
       setLoading(false)
     }

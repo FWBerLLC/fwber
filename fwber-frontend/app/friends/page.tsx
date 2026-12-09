@@ -9,6 +9,7 @@ import FriendList from '@/components/friends/FriendList';
 {/* FriendRequestList retired with Pillar 5 (no requests to respond to). */}
 import { api } from '@/lib/api/client';
 import { useToast } from '@/lib/hooks/use-toast';
+import ProtectedRoute from '@/components/ProtectedRoute';
 import {
   createRelationshipLink,
   deleteRelationshipLink,
@@ -45,7 +46,7 @@ function unwrapList<T>(value: unknown): T[] {
 const relationshipTypeOptions: RelationshipLinkType[] = ['dating', 'partner', 'spouse', 'other'];
 const relationshipVisibilityOptions: RelationshipLinkVisibility[] = ['public', 'friends', 'private'];
 
-export default function FriendsPage() {
+function FriendsPageContent() {
   const [activeTab, setActiveTab] = useState('friends');
   const [searchQuery, setSearchQuery] = useState('');
   const [friends, setFriends] = useState<FriendUser[]>([]);
@@ -467,6 +468,14 @@ export default function FriendsPage() {
       </Card>
     </div>
   );
+}
+
+export default function FriendsPage() {
+  return (
+    <ProtectedRoute>
+      <FriendsPageContent />
+    </ProtectedRoute>
+  )
 }
 
 function RelationshipLinkCard({

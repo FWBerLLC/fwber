@@ -18,7 +18,7 @@ interface Notification {
   data?: Record<string, unknown>
 }
 
-export default function NotificationsPage() {
+function NotificationsPageContent() {
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
@@ -66,9 +66,9 @@ export default function NotificationsPage() {
     }
   }
 
-  return (
-    <ProtectedRoute>
-      <div className="min-h-screen bg-muted dark:bg-background">
+    return (
+    <>
+<div className="min-h-screen bg-muted dark:bg-background">
         <AppHeader title="Notifications" />
         <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="mb-8 rounded-2xl border border-border dark:border-border bg-card p-6 shadow-sm dark:dark:border-border dark:bg-background">
@@ -127,6 +127,14 @@ export default function NotificationsPage() {
           </div>
         </main>
       </div>
+    </>
+  )
+}
+
+export default function NotificationsPage() {
+  return (
+    <ProtectedRoute>
+      <NotificationsPageContent />
     </ProtectedRoute>
   )
 }

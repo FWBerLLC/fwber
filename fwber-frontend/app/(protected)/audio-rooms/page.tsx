@@ -1,5 +1,6 @@
 'use client';
 
+import ProtectedRoute from '@/components/ProtectedRoute';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import AppHeader from '@/components/AppHeader';
@@ -49,7 +50,7 @@ interface AudioRoomRankingResponse {
     };
 }
 
-export default function AudioRoomsLobby() {
+function AudioRoomsLobbyContent() {
     const [rooms, setRooms] = useState<AudioRoom[]>([]);
     const [loading, setLoading] = useState(true);
     const [newRoomTopic, setNewRoomTopic] = useState('');
@@ -240,4 +241,12 @@ export default function AudioRoomsLobby() {
             </div>
         </div>
     );
+}
+
+export default function AudioRoomsLobby() {
+  return (
+    <ProtectedRoute>
+      <AudioRoomsLobbyContent />
+    </ProtectedRoute>
+  )
 }

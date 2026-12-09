@@ -254,7 +254,7 @@ function DealCard({ deal }: { deal: Deal }) {
   )
 }
 
-export default function DealsPage() {
+function DealsPageContent() {
   const [deals, setDeals] = useState<Deal[]>([])
   const [categories, setCategories] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
@@ -346,20 +346,20 @@ export default function DealsPage() {
 
   if (geoLoading) {
     return (
-      <ProtectedRoute>
+      <>
         <div className="min-h-screen bg-gradient-to-b from-amber-50 to-orange-50 flex items-center justify-center">
           <div className="text-center">
             <Navigation className="w-12 h-12 text-amber-500 animate-pulse mx-auto mb-4" />
             <p className="text-muted-foreground">Getting your location...</p>
           </div>
         </div>
-      </ProtectedRoute>
+      </>
     )
   }
 
   if (geoError) {
     return (
-      <ProtectedRoute>
+      <>
         <div className="min-h-screen bg-gradient-to-b from-amber-50 to-orange-50">
           <AppHeader />
           <div className="max-w-2xl mx-auto px-4 py-12 text-center">
@@ -377,12 +377,12 @@ export default function DealsPage() {
             </Link>
           </div>
         </div>
-      </ProtectedRoute>
+      </>
     )
   }
 
   return (
-    <ProtectedRoute>
+    <>
       <div className="min-h-screen bg-gradient-to-b from-amber-50 to-orange-50">
         <AppHeader />
 
@@ -604,6 +604,14 @@ export default function DealsPage() {
           </div>
         </main>
       </div>
+    </>
+  )
+}
+
+export default function DealsPage() {
+  return (
+    <ProtectedRoute>
+      <DealsPageContent />
     </ProtectedRoute>
   )
 }

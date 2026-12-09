@@ -20,7 +20,7 @@ interface ActivityItem {
   match_score?: number
 }
 
-export default function ActivityPage() {
+function ActivityPageContent() {
   const [activities, setActivities] = useState<ActivityItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
@@ -89,7 +89,7 @@ export default function ActivityPage() {
   }
 
   return (
-    <ProtectedRoute>
+    <>
       <div className="min-h-screen bg-muted dark:bg-background">
         <AppHeader title="Activity" />
         <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
@@ -134,6 +134,14 @@ export default function ActivityPage() {
           </div>
         </main>
       </div>
+    </>
+  )
+}
+
+export default function ActivityPage() {
+  return (
+    <ProtectedRoute>
+      <ActivityPageContent />
     </ProtectedRoute>
   )
 }

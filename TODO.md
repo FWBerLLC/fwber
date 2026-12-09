@@ -1,7 +1,16 @@
 # TODO — fwber Immediate Action Items
 
-> **Version:** 2.3.131
-> **Last Updated:** 2026-12-08
+> **Version:** 2.3.136
+> **Last Updated:** 2026-12-09
+
+---
+
+## 🔧 Open & Recently Closed Items (2026-12-09, v2.3.135–v2.3.136)
+
+- [ ] **Backend decision: public-read policy for `GET /api/cats`** (rate-my-pussy viral leaderboard). The endpoint currently 401s anonymous reads, but the page is a public marketing surface — the frontend now degrades quietly (2.3.136) until the API decides anonymous read is safe. If approved server-side, drop the quiet-degrade and remove the guard comment in `app/rate-my-pussy/page.tsx`.
+- [ ] **P2 UX: soften geolocation-denial messaging on `/pulse`** — the CDP audit's FAIL on /pulse is `GeolocationPositionError` (permission denied), handled as a raw console error today; show an explanatory empty-state instead.
+- [ ] **Parity program next slices** (COMPETITIVE_ELEMENT_AUDIT.md §7.4–7.6): deck/messages/likes surfaces + identity-hub per-card split (photo-verify parity vs ZK advanced).
+- [ ] **Dual-agent QA**: Muse.ai cross-agent sweep blocked on user login in the open Muse tab (dispatcher ready: `node tools/muse-dispatch.mjs find|send`).
 
 ---
 

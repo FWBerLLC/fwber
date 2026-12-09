@@ -27,7 +27,7 @@ interface MatchRequest {
 
 type Tab = 'discover' | 'pending' | 'connected'
 
-export default function GroupMatchingPage() {
+function GroupMatchingPageContent() {
   const [myGroups, setMyGroups] = useState<Group[]>([])
   const [selectedGroup, setSelectedGroup] = useState<Group | null>(null)
   const [matches, setMatches] = useState<Group[]>([])
@@ -147,9 +147,9 @@ export default function GroupMatchingPage() {
     return 'bg-red-500/20 border-red-500/30'
   }
 
-  return (
-    <ProtectedRoute>
-      <div className="min-h-screen bg-gradient-to-b from-purple-950 via-slate-900 to-black">
+    return (
+    <>
+<div className="min-h-screen bg-gradient-to-b from-purple-950 via-slate-900 to-black">
         <AppHeader />
         
         <main className="max-w-4xl mx-auto px-4 py-6">
@@ -518,6 +518,14 @@ export default function GroupMatchingPage() {
           </div>
         </main>
       </div>
+    </>
+  )
+}
+
+export default function GroupMatchingPage() {
+  return (
+    <ProtectedRoute>
+      <GroupMatchingPageContent />
     </ProtectedRoute>
   )
 }

@@ -243,16 +243,28 @@ try {
   conn = await connect(tab.webSocketDebuggerUrl)
 
   // listeners BEFORE any navigation of the audit tab
-  let bucket = newBucket()
+  // Network events attribute to the route that FIRED the request (requestWillBeSent), not the
+  // route active when the response lands — a slow request from route N must not fail route N+1
+  // (this race misattributed an /activity fetch to /admin/dashboard in the 2026-12-09 audit).
+  const routeBuckets = new Map() // route -> bucket
+  const requestOwner = new Map() // requestId -> route
+  let activeRoute = 'startup'
+  const bucketFor = (route) => {
+    if (!routeBuckets.has(route)) routeBuckets.set(route, newBucket())
+    return routeBuckets.get(route)
+  }
+  conn.on('Network.requestWillBeSent', (p) => {
+    requestOwner.set(p.requestId, activeRoute)
+  })
   conn.on('Runtime.consoleAPICalled', (p) => {
     if (['error', 'warning', 'assert'].includes(p.type)) {
       const first = (p.args ?? []).map((a) => a.value ?? a.description ?? '').join(' ').slice(0, 300)
-      bucket.console.push({ type: p.type, text: first })
+      bucketFor(activeRoute).console.push({ type: p.type, text: first })
     }
   })
   conn.on('Runtime.exceptionThrown', (p) => {
     const d = p.exceptionDetails ?? {}
-    bucket.exceptions.push({
+    bucketFor(activeRoute).exceptions.push({
       text: (d.exception?.description ?? d.text ?? '').slice(0, 500),
       url: d.url,
       line: d.lineNumber,
@@ -261,18 +273,18 @@ try {
   conn.on('Log.entryAdded', (p) => {
     const e = p.entry ?? {}
     if (['error', 'warning'].includes(e.level)) {
-      bucket.log.push({ level: e.level, source: e.source, text: (e.text ?? '').slice(0, 300) })
+      bucketFor(activeRoute).log.push({ level: e.level, source: e.source, text: (e.text ?? '').slice(0, 300) })
     }
   })
   conn.on('Network.loadingFailed', (p) => {
-    if (!p.canceled) bucket.network.push({ errorText: p.errorText, type: p.type })
+    if (!p.canceled) bucketFor(requestOwner.get(p.requestId) ?? activeRoute).network.push({ errorText: p.errorText, type: p.type })
   })
   conn.on('Network.responseReceived', (p) => {
     const r = p.response ?? {}
-    if (r.status >= 400) bucket.httpErrors.push({ status: r.status, url: (r.url ?? '').slice(0, 200) })
+    if (r.status >= 400) bucketFor(requestOwner.get(p.requestId) ?? activeRoute).httpErrors.push({ status: r.status, url: (r.url ?? '').slice(0, 200) })
   })
   conn.on('Page.javascriptDialogOpening', () => {
-    bucket.page.push({ event: 'unexpected dialog' })
+    bucketFor(activeRoute).page.push({ event: 'unexpected dialog' })
   })
 
   await conn.send('Runtime.enable')
@@ -284,7 +296,8 @@ try {
   console.log(`Auditing ${manifest.length} routes on ${BASE} (settle ${SETTLE_MS}ms)`)
 
   for (const route of manifest) {
-    bucket = newBucket() // fresh findings per route
+    activeRoute = route
+    const bucket = bucketFor(route) // fresh findings per route (map-created on demand)
     const url = BASE + route
     let status = 'PASS'
     try {

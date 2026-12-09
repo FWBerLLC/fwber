@@ -33,7 +33,7 @@ interface CancelSubscriptionResponse {
   ends_at: string | null;
 }
 
-export default function SubscriptionPage() {
+function SubscriptionPageContent() {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [history, setHistory] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -84,16 +84,16 @@ export default function SubscriptionPage() {
 
   if (loading) {
     return (
-      <ProtectedRoute>
+      <>
         <div className="min-h-screen bg-muted dark:bg-background flex items-center justify-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
         </div>
-      </ProtectedRoute>
+      </>
     );
   }
 
   return (
-    <ProtectedRoute>
+    <>
       <div className="min-h-screen bg-muted dark:bg-background py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto space-y-8">
           
@@ -238,6 +238,14 @@ export default function SubscriptionPage() {
 
         </div>
       </div>
-    </ProtectedRoute>
+    </>
   );
+}
+
+export default function SubscriptionPage() {
+  return (
+    <ProtectedRoute>
+      <SubscriptionPageContent />
+    </ProtectedRoute>
+  )
 }

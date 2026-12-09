@@ -41,7 +41,7 @@ const BENEFITS = [
   { icon: Trophy, title: 'Earn Badges', description: 'Collect exclusive share streak badges' },
 ]
 
-export default function ShareUnlockPage() {
+function ShareUnlockPageContent() {
   const [unlocks, setUnlocks] = useState<ShareUnlock[]>([])
   const [loading, setLoading] = useState(true)
   const [sharing, setSharing] = useState<string | null>(null)
@@ -101,9 +101,9 @@ export default function ShareUnlockPage() {
   const uniquePlatforms = new Set((unlocks || []).map(u => u.platform))
   const shareStreak = unlocks.length
 
-  return (
-    <ProtectedRoute>
-      <div className="min-h-screen bg-gradient-to-b from-purple-950 via-slate-900 to-black">
+    return (
+    <>
+<div className="min-h-screen bg-gradient-to-b from-purple-950 via-slate-900 to-black">
         <AppHeader />
         
         <main className="max-w-2xl mx-auto px-4 py-6">
@@ -267,6 +267,14 @@ export default function ShareUnlockPage() {
           )}
         </main>
       </div>
+    </>
+  )
+}
+
+export default function ShareUnlockPage() {
+  return (
+    <ProtectedRoute>
+      <ShareUnlockPageContent />
     </ProtectedRoute>
   )
 }

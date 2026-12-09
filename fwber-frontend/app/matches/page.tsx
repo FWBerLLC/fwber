@@ -26,7 +26,7 @@ import BoostButton from "@/components/BoostButton";
 import MatchModal from "@/components/MatchModal";
 import type { Match } from "@/lib/api/matches";
 
-export default function MatchesPage() {
+function MatchesPageContent() {
 	const [matches, setMatches] = useState<Match[]>([]);
 	const [currentIndex, setCurrentIndex] = useState(0);
 	const [loading, setLoading] = useState(true);
@@ -119,7 +119,7 @@ export default function MatchesPage() {
 
 	if (loading) {
 		return (
-			<ProtectedRoute>
+			<>
 				<div className="min-h-screen bg-muted dark:bg-background">
 					<AppHeader />
 					<div className="flex min-h-[calc(100vh-4rem)] items-center justify-center">
@@ -128,13 +128,13 @@ export default function MatchesPage() {
 						</div>
 					</div>
 				</div>
-			</ProtectedRoute>
+			</>
 		);
 	}
 
 	if (matches.length === 0 || currentIndex >= matches.length) {
 		return (
-			<ProtectedRoute>
+			<>
 				<div className="min-h-screen bg-muted dark:bg-background">
 					<AppHeader />
 					<div className="mx-auto max-w-md px-4 py-8 text-center">
@@ -148,7 +148,7 @@ export default function MatchesPage() {
 						<Button onClick={() => fetchMatches()}>Refresh</Button>
 					</div>
 				</div>
-			</ProtectedRoute>
+			</>
 		);
 	}
 
@@ -156,7 +156,7 @@ export default function MatchesPage() {
 	const isConfessional = Boolean(currentMatch.is_confessional);
 
 	return (
-		<ProtectedRoute>
+		<>
 			<div className="min-h-screen bg-muted dark:bg-background">
 				<AppHeader />
 				<div className="mx-auto max-w-md px-4 py-8">
@@ -413,6 +413,14 @@ export default function MatchesPage() {
 					)}
 				</div>
 			</div>
-		</ProtectedRoute>
+		</>
 	);
+}
+
+export default function MatchesPage() {
+  return (
+    <ProtectedRoute>
+      <MatchesPageContent />
+    </ProtectedRoute>
+  )
 }

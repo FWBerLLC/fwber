@@ -26,7 +26,7 @@ interface LeaderboardResponse {
 
 type TabType = 'global' | 'friends' | 'nearby'
 
-export default function LeaderboardPage() {
+function LeaderboardPageContent() {
   const [data, setData] = useState<LeaderboardResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<TabType>('global')
@@ -69,9 +69,9 @@ export default function LeaderboardPage() {
     { id: 'nearby', label: 'Nearby', icon: <MapPin className="w-4 h-4" /> },
   ]
 
-  return (
-    <ProtectedRoute>
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 via-white to-gray-100 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
+    return (
+    <>
+<div className="min-h-screen bg-gradient-to-b from-gray-50 via-white to-gray-100 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
         <AppHeader />
         <main className="max-w-2xl mx-auto px-4 py-6">
           {/* Header */}
@@ -199,6 +199,14 @@ export default function LeaderboardPage() {
           )}
         </main>
       </div>
+    </>
+  )
+}
+
+export default function LeaderboardPage() {
+  return (
+    <ProtectedRoute>
+      <LeaderboardPageContent />
     </ProtectedRoute>
   )
 }

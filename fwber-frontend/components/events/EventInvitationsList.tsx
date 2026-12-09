@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useAuth } from '@/lib/auth-context';
 import { api } from '@/lib/api/client';
 import { Calendar, Check, X } from 'lucide-react';
 import Link from 'next/link';
@@ -21,13 +22,21 @@ interface EventInvitation {
 }
 
 export default function EventInvitationsList() {
+  const { token } = useAuth();
   const [invitations, setInvitations] = useState<EventInvitation[]>([]);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState<number | null>(null);
 
+  // "Your invitations" is account state: anonymous visitors (this widget also renders on the
+  // PUBLIC /events page) get no fetch and no widget at all — a fetch here 401'd and console-noised
+  // on every logged-out page view.
   useEffect(() => {
+    if (!token) {
+      setLoading(false);
+      return;
+    }
     fetchInvitations();
-  }, []);
+  }, [token]);
 
   const fetchInvitations = async () => {
     try {
@@ -52,6 +61,7 @@ export default function EventInvitationsList() {
     }
   };
 
+  if (!token) return null;
   if (loading) return <div className="p-4 text-center">Loading invitations...</div>;
   if (invitations.length === 0) return null;
 

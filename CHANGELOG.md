@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.3.136] - 2026-12-09
+
+### Fixed (P1 — anonymous 401 fetch storms + console noise, 15 routes)
+- **Fetch-above-gate architectural fix**: page-level data hooks ran at mount, BEFORE `<ProtectedRoute>` could withhold children, so logged-out visitors fired authenticated API calls that 401'd + console-errored on every protected page. Restructured 11 surfaces so data-fetching components mount INSIDE the gate (structurally impossible to fire logged-out): `activity`, `(protected)/audio-rooms`, `boosts`, `deals`, `groups/matching`, `integrations` (gate hoisted above `IntegrationsHubInner`), `leaderboard`, `matches`, `notifications`, `share-unlock`, `subscription` — plus **missing gates added** to `friends` and `pulse` (account/location surfaces that had none).
+- **`EventInvitationsList`** (renders on the PUBLIC `/events` page): unguarded `useEffect` fetched `/events/invitations` for every anonymous visitor → now token-gated, widget hidden when anonymous.
+- **`app/activity`**: unguarded `/dashboard/activity?limit=50` fetch → covered by the restructure.
+- **`rate-my-pussy`** (public marketing surface): the expected anonymous 401 on `/api/cats` now degrades quietly (empty board + upload CTA) instead of console-erroring; real failures still log loudly. Public-read policy for `/cats` is an open backend decision (TODO.md).
+
+### Fixed (tooling — audit attribution race)
+- `tools/cdp-route-audit.mjs`: network events were bucketed to the route active at RESPONSE time — a slow request from route N could fail route N+1 (this likely misattributed an `/activity` fetch to `/admin/dashboard`). Requests now attribute to the route that fired them (`requestWillBeSent` → `requestOwner` map).
+
+### Notes
+- `/pulse`'s FAIL was GeolocationPositionError (audit tab denies location — environmental), not a site defect; P2 UX follow-up to soften the denial message.
+- Verified: parity suite 9/9, `tsc --noEmit` clean on all 13 touched files.
+
 ## [2.3.135] - 2026-12-09
 
 ### Fixed (P0 — sitewide)
