@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/lib/auth-context';
 import { getGifts, sendGift, getReceivedGifts, Gift } from '@/lib/api/gifts';
 
 export function useGifts() {
@@ -10,9 +11,12 @@ export function useGifts() {
 }
 
 export function useReceivedGifts() {
+  // account-scoped data — no fetch for anonymous visitors (401-avoidance, 2026-12-09)
+  const { token } = useAuth();
   return useQuery({
     queryKey: ['received-gifts'],
     queryFn: getReceivedGifts,
+    enabled: !!token,
   });
 }
 

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/lib/auth-context';
 import {
   createJournal,
   deleteJournal,
@@ -18,9 +19,12 @@ export const journalKeys = {
 };
 
 export function useJournals(visibility?: JournalVisibility) {
+  // account-scoped data — no fetch for anonymous visitors (401-avoidance, 2026-12-09)
+  const { token } = useAuth();
   return useQuery<JournalEntry[]>({
     queryKey: journalKeys.list(visibility),
     queryFn: () => getJournals(visibility),
+    enabled: !!token,
   });
 }
 
@@ -47,9 +51,12 @@ export function useDeleteJournal() {
 }
 
 export function useJournalPrivacySettings() {
+  // account-scoped data — no fetch for anonymous visitors (401-avoidance, 2026-12-09)
+  const { token } = useAuth();
   return useQuery<JournalPrivacySettings>({
     queryKey: journalKeys.privacy,
     queryFn: getJournalPrivacySettings,
+    enabled: !!token,
   });
 }
 

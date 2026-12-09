@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/lib/auth-context';
 import {
   getGroups,
   getMyGroups,
@@ -29,9 +30,12 @@ export function useGroups() {
 }
 
 export function useMyGroups() {
+  // account-scoped data — no fetch for anonymous visitors (401-avoidance, 2026-12-09)
+  const { token } = useAuth();
   return useQuery({
     queryKey: ['groups', 'my'],
     queryFn: getMyGroups,
+    enabled: !!token,
   });
 }
 
@@ -138,10 +142,12 @@ export function useGroupMatchRequests(groupId: number) {
 }
 
 export function useConnectedGroups(groupId: number) {
+    const { token } = useAuth();
     return useQuery({
         queryKey: ['groups', groupId, 'connected'],
         queryFn: () => getConnectedGroups(groupId),
-        enabled: !!groupId,
+        // connected-groups is account data too — same anonymous-401 guard as useMyGroups
+        enabled: !!groupId && !!token,
     });
 }
 

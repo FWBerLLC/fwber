@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/lib/auth-context';
 import { api } from '@/lib/api/client';
 
 export interface FeedbackItem {
@@ -29,12 +30,15 @@ interface FeedbackResponse {
 
 export function useFeedback(page = 1) {
   const queryClient = useQueryClient();
+  // account-scoped data — no fetch for anonymous visitors (401-avoidance, 2026-12-09)
+  const { token } = useAuth();
 
   const query = useQuery({
     queryKey: ['feedback', page],
     queryFn: async () => {
       return api.get<FeedbackResponse>(`/feedback?page=${page}`);
     },
+    enabled: !!token,
   });
 
   const updateStatus = useMutation({

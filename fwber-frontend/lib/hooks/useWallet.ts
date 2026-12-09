@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useAuth } from '@/lib/auth-context'
 import { apiClient } from '@/lib/api/client'
 
 export interface Transaction {
@@ -24,8 +25,15 @@ export function useWallet() {
   const [data, setData] = useState<WalletData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  // account-scoped data — no fetch for anonymous visitors (401-avoidance, 2026-12-09)
+  const { token } = useAuth()
 
   const fetchWallet = async () => {
+    if (!token) {
+      // anonymous: nothing to load — settle the spinner instead of 401ing /wallet
+      setLoading(false)
+      return
+    }
     try {
       setLoading(true)
       const response = await apiClient.get<WalletData>('/wallet')

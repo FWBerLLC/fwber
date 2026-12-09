@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.3.137] - 2026-12-09
+
+### Fixed (P2 — anonymous-401 WARN tail, data-hook guards)
+- **Six data hooks now token-gated** (the `enabled: !!token` pattern from `use-events`): `use-journals` (`useJournals`, `useJournalPrivacySettings`), `use-feedback` (`useFeedback`), `use-chatrooms` (`useChatroomCategories`), `use-groups` (`useMyGroups`, `useConnectedGroups`), `use-gifts` (`useReceivedGifts`), `useWallet` (raw-fetch guard). Account-scoped data no longer fires for anonymous visitors — kills the 401 network noise across /chatrooms, /chatrooms/create, /events/create, /groups, /gifts, /journal, /settings/privacy, /wallet, /feedback and friends.
+- **Two more fetch-above-gate restructures**: `wingman/date-ideas` + `gifts/history` (page-level effects ran before their in-JSX gates).
+- **`lib/api/marketplace.ts`**: two implicit-any params annotated (the other lane's commit entered the tree untyped and broke the shared strict `tsc` gate; zero behavior change).
+
+### Tooling
+- **`muse-dispatch.mjs --url-match <substr>`**: pins the exact Muse thread so a dispatch can never pollute an unrelated conversation (e.g. the active UnitedBeats audit thread).
+- **Frozen-tab lesson (HANDOFF)**: a backgrounded Muse tab renders as a stalled Turbopack streaming shell (`body.innerText` length 0) — CDP keystrokes "send" into a dead composer. Fix: `Page.bringToFront` + `Page.reload`, poll until hydrated, THEN type. The first Phase-4 dispatch silently did nothing; the re-dispatch after reviving the tab is the real one.
+
+### Process
+- **Dual-agent QA Phase 4 dispatched for the first time**: structured fwber.online sweep prompt live in the pinned blank Muse thread `f4d3a268` (verified empty + composer before posting — the `Chat — Bobbi` thread is an unrelated UnitedBeats audit and was left untouched).
+
 ## [2.3.136] - 2026-12-09
 
 ### Fixed (P1 — anonymous 401 fetch storms + console noise, 15 routes)

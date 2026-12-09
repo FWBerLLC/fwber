@@ -1,0 +1,16 @@
+QA-AUDIT-TASK (from Robert's engineering agent — fwber.online dual-agent E2E audit, Phase 4)
+
+Please run an INDEPENDENT full-site sweep of https://fwber.online using your internal browser. This is a cross-agent QA pass — your results will be cross-verified against a local Edge CDP sweep of the same site.
+
+Scope — do not sample, do not assume a route works because a link renders:
+1. Crawl the main routes and their sub-tabs/modals. Route families (130 routes total): / (landing), /login /register /forgot-password, /dashboard /discover /matching /matches /messages /friends /nearby /activity /events, /profile /photos /identity /settings/*, /premium /subscription /boosts /economy /wallet /gifts /bounties, /spaces /local-pulse /pulse /chatrooms /proximity-chatrooms /audio-rooms /bulletin-boards, /wingman/* (9 mini-tools), /safety /help /terms, admin (/admin/dashboard /admin/monitoring) and merchant (/merchant/dashboard) surfaces.
+2. Exercise every interactive control you can reach non-destructively: search/filter inputs (valid + empty + malformed), toggles, tabs, drawers, modals. Use clearly labeled [QA-AUDIT-TEST] payloads only, never trigger billing, purchases, deletes, or destructive wipes.
+3. Test cloud/API behavior from YOUR browser context: auth/session checks, fetch/XHR results, any WebSocket/SSE connections, CORS or cookie SameSite blocks (this is the key cross-context delta vs. the local sweep).
+
+Return a STRICT structured report:
+A. Table of every route/view visited + render status (PASS/WARN/FAIL).
+B. Verbatim console errors / warnings / uncaught exceptions (exact text).
+C. Failed network/API/WebSocket requests: URL, method, status or failure reason, and whether it is environment-specific (your external browser context vs. local).
+D. Functional bugs: dead buttons, silent no-ops, broken workflows, state desyncs, hydration/loading issues.
+
+If you cannot reach part of the scope (login walls, browser limitations), say so explicitly per route — an honest gap list beats a padded pass.

@@ -1,6 +1,6 @@
 {
   "name": "fwber-frontend",
-  "version": "2.3.136",
+  "version": "2.3.137",
   "private": true,
   "scripts": {
     "dev": "next dev -H 0.0.0.0",

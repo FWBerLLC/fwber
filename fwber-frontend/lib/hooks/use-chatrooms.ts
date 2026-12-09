@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/lib/auth-context';
 import {
   getChatrooms,
   getChatroom,
@@ -80,9 +81,12 @@ export function useMyChatrooms() {
 
 // Chatroom categories
 export function useChatroomCategories() {
+  // account-scoped data — anonymous visitors get no fetch at all (401-avoidance, 2026-12-09)
+  const { token } = useAuth();
   return useQuery({
     queryKey: chatroomKeys.categories(),
     queryFn: getChatroomCategories,
+    enabled: !!token,
     staleTime: 60 * 60 * 1000, // 1 hour
   });
 }

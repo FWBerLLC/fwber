@@ -54,11 +54,16 @@ function connect(wsUrl) {
   })
 }
 
-// find the Muse tab (title/url heuristics — leave every other tab alone)
+// find the Muse tab (title/url heuristics — leave every other tab alone).
+// --url-match <substr> pins the exact thread so a dispatch can never hit an unrelated
+// conversation (e.g. another project's active audit thread).
+const urlMatch = args.includes('--url-match') ? args[args.indexOf('--url-match') + 1] : null
 const list = await (await fetch(`${CDP}/json/list`)).json()
-const tab = list.find(
-  (t) => t.type === 'page' && /muse\.ai/i.test(t.url ?? '') && /muse/i.test(t.title ?? ''),
-)
+const tab = list.find((t) => {
+  if (t.type !== 'page' || !/muse\.ai/i.test(t.url ?? '')) return false
+  if (urlMatch) return (t.url ?? '').includes(urlMatch)
+  return /muse/i.test(t.title ?? '')
+})
 if (!tab) {
   console.error('NO_MUSE_TAB: open https://muse.ai in Edge and retry')
   process.exit(2)

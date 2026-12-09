@@ -1,8 +1,9 @@
 
 // Omni-Workspace Standard Telemetry
 const omniLogger = {
-    info: (msg) => console.log(`[${new Date().toISOString()}] - [OMNI] - INFO - ${msg}`),
-    error: (msg) => console.error(`[${new Date().toISOString()}] - [OMNI] - ERROR - ${msg}`)
+    // (msg: string) annotations added 2026-12-09: implicit-any broke the shared strict tsc gate
+    info: (msg: string) => console.log(`[${new Date().toISOString()}] - [OMNI] - INFO - ${msg}`),
+    error: (msg: string) => console.error(`[${new Date().toISOString()}] - [OMNI] - ERROR - ${msg}`)
 };
 
 import { api } from './client';

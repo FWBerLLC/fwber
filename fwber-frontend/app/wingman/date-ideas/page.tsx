@@ -19,7 +19,7 @@ interface DateIdea {
   vibe: string
 }
 
-export default function DateIdeasPage() {
+function DateIdeasPageContent() {
   const { user } = useAuth()
   const [ideas, setIdeas] = useState<DateIdea[]>([])
   const [loading, setLoading] = useState(false)
@@ -51,7 +51,7 @@ export default function DateIdeasPage() {
   }, [])
 
   return (
-    <ProtectedRoute>
+    <>
       <div className="min-h-screen bg-gradient-to-br from-rose-50 to-orange-50 dark:from-zinc-950 dark:to-rose-950/20">
         <AppHeader title="Date Ideas" />
         
@@ -138,6 +138,14 @@ export default function DateIdeasPage() {
           </section>
         </main>
       </div>
+    </>
+  )
+}
+
+export default function DateIdeasPage() {
+  return (
+    <ProtectedRoute>
+      <DateIdeasPageContent />
     </ProtectedRoute>
   )
 }

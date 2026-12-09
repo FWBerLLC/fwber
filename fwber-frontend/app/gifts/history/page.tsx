@@ -69,7 +69,7 @@ const giftColors: Record<string, string> = {
   'default': 'from-purple-500 to-pink-600',
 }
 
-export default function GiftHistoryPage() {
+function GiftHistoryPageContent() {
   const [sentGifts, setSentGifts] = useState<GiftRecord[]>([])
   const [receivedGifts, setReceivedGifts] = useState<GiftRecord[]>([])
   const [loading, setLoading] = useState(true)
@@ -139,7 +139,7 @@ export default function GiftHistoryPage() {
   const totalSent = sentGifts.reduce((sum, g) => sum + g.token_cost, 0)
 
   return (
-    <ProtectedRoute>
+    <>
       <div className="min-h-screen bg-gradient-to-b from-purple-950 via-slate-900 to-black">
         <AppHeader />
         
@@ -389,6 +389,14 @@ export default function GiftHistoryPage() {
           </div>
         </main>
       </div>
+    </>
+  )
+}
+
+export default function GiftHistoryPage() {
+  return (
+    <ProtectedRoute>
+      <GiftHistoryPageContent />
     </ProtectedRoute>
   )
 }
