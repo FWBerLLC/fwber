@@ -2,6 +2,7 @@
 
 import ProtectedRoute from '@/components/ProtectedRoute'
 import AppHeader from '@/components/AppHeader'
+import { useParity } from '@/components/ParityProvider'
 import Link from 'next/link'
 import { Briefcase, MessageSquare, Mic, Radio, Sparkles, SmartphoneNfc, Users } from 'lucide-react'
 
@@ -65,6 +66,10 @@ const spaces = [
 ]
 
 export default function SpacesPage() {
+  // Parity gate (PARITY_SPEC.md): Local Pulse is a FWBer-superior surface, so its entry is hidden in
+  // Standard (competitor-parity) mode and revealed in Advanced mode via the show('localPulse') flag.
+  const { show } = useParity()
+  const visibleSpaces = spaces.filter((s) => s.href !== '/pulse' || show('localPulse'))
   return (
     <ProtectedRoute>
       <div className="min-h-screen bg-muted dark:bg-background">
@@ -85,7 +90,7 @@ export default function SpacesPage() {
           </section>
 
           <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {spaces.map((space) => {
+            {visibleSpaces.map((space) => {
               const Icon = space.icon
               return (
                 <Link key={space.href} href={space.href} prefetch={false} className="block">
