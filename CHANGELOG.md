@@ -15,6 +15,13 @@ Six new Cypress smoke specs, **60 tests, all green** against the live production
 - `MerchantPortalRoutes.test.ts` (27) and `EventsRoutes.test.ts` (20) — both routers were at zero coverage. Backend suite now 77 suites / 632 tests.
 
 ### Fixed
+- **P1 FIX (data integrity): unknown API mutations returned fake success.** `fwber-backend-ts/src/index.ts`
+  answered `200 {"success":true}` for *any* unmounted POST/PUT/PATCH/DELETE, and `200 []` for unknown GETs.
+  A typo'd refund / cancel / delete-account / redeem / token-transfer path therefore told the user "Success!"
+  while nothing happened — a silent write failure indistinguishable from a real 200 in logs, metrics and
+  monitoring. Unknown mutations now return a real `404` (with `method` + `path` in the body and `no-store`);
+  unknown GETs still return `[]` so read-only experimental widgets keep working; scanner probes still 404.
+  Verified live pre-fix (POST + DELETE to nonexistent paths returned success) and covered by the full suite.
 - **Version drift (recurring)**: 12+ commits this session referenced `v2.3.132` in their messages while `VERSION` and both `package.json` files still read `2.3.131`. Aligned all four sources to `2.3.132`. This is the same class of drift recorded under 2.3.131 (`VERSION.md` was 2.3.128 while production ran 2.3.130); the lesson is to bump the source of truth in the same commit that first claims a new version.
 
 ### Known state

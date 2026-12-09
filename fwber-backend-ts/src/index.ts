@@ -329,17 +329,31 @@ app.use("/api/websocket", websocketRoutes);
 // 1. Reject automated internet vulnerability scanner probes (`.env`, `.git`,
 //    `.sql`, `/v1/namespaces/*/secrets`, `/wp-admin`, traversal `..`, etc.)
 //    with a real `404` so scanners stop treating the host as a false-positive hit.
-// 2. Return safe JSON defaults (`[]` for GET, `{ success: true }` for mutations)
-//    for benign unmounted feature stubs so experimental UI widgets do not crash.
+// 2. Return a safe JSON default (`[]`) for benign unmounted GET routes so
+//    experimental read-only UI widgets do not crash on an empty list.
+// 3. Unknown MUTATIONS now return a real 404. (2026-12-09, v2.3.132: previously
+//    every unmounted POST/PUT/PATCH/DELETE answered `200 {"success":true}`.)
+//    That was a silent-write hazard: a typo'd path for a refund, subscription
+//    cancel, delete-account, redeem or token transfer told the user "Success!"
+//    while nothing happened, and the fake 200 was indistinguishable from a real
+//    one in logs, metrics and monitoring. A widget rendering empty data still
+//    works; a widget silently faking a successful write is what actually breaks
+//    users. Any experimental stub that genuinely needs write semantics should be
+//    mounted explicitly rather than defaulting every unknown write to success.
 app.use("/api", (req, res) => {
 	if (isScannerProbePath(req.originalUrl || req.url || req.path)) {
 		res.setHeader("Cache-Control", "no-store");
 		return res.status(404).json({ error: "Not found" });
 	}
-	if (req.method === "GET") {
+	if (req.method === "GET" || req.method === "HEAD") {
 		return res.json([]);
 	}
-	return res.json({ success: true });
+	res.setHeader("Cache-Control", "no-store");
+	return res.status(404).json({
+		error: "Not found",
+		method: req.method,
+		path: req.originalUrl || req.url || req.path,
+	});
 });
 
 // Unhandled route errors: report to Sentry, answer JSON (never HTML).
@@ -376,7 +390,9 @@ app.get("/health", async (_req, res) => {
 			version: "2.0.0-ts",
 			app_version: appVersion,
 		});
-	} catch (error) {
+	} catch {
+		// Deliberately silent: a health probe must not leak DB internals into the
+		// 503 body. The status code alone communicates the failure.
 		res
 			.status(503)
 			.json({
@@ -414,8 +430,10 @@ if (process.env.NODE_ENV !== "test") {
 	setInterval(async () => {
 		try {
 			await MaintenanceService.performMaintenance();
-		} catch (err) {
-			// Silent fail for heartbeat
+		} catch {
+			// Silent fail for heartbeat — an unhandled rejection here would kill the
+			// interval. The 5-minute cadence means a transient failure self-heals on
+			// the next tick, so swallowing is intentional and correct.
 		}
 	}, 300000); // Every 5 minutes
 }
