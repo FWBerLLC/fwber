@@ -37,6 +37,8 @@ Parity target = **the shared element vocabulary** below. Where competitors diver
 
 ## 3. Element-by-element parity targets
 
+> **Deep inventory now lives in `COMPETITIVE_ELEMENT_AUDIT.md`** (Phase 1, v2.3.133): per-competitor (Tinder, Bumble, Hinge, OkCupid, Grindr, Feeld) element inventories with intent → placement → copy → function → FWBer parity/advanced mapping, plus the shared-vocabulary build specs. Consult that file before building or refactoring any screen; the summaries below remain the quick index.
+
 For each element: **meaning/purpose → standard appearance → standard function → FWBer parity requirement.**
 
 ### 3.1 Navigation shell

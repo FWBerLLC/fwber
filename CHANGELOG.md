@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.3.133] - 2026-12-09
+
+### Added
+- **`COMPETITIVE_ELEMENT_AUDIT.md`** (Phase 1 of the parity program, root): the per-competitor element inventory behind PARITY_SPEC.md §3 — for each element of each competing product (Tinder, Bumble, Hinge, OkCupid, Grindr, Feeld): user intent → visual placement → descriptive copy → functional behavior → FWBer parity-vs-advanced mapping. Includes the shared-vocabulary build specs (§7: nav shell, onboarding, profile, discovery, matching, messaging, filters, monetization, settings/safety) with per-competitor deltas, and the layout-ordering rule (frequency × task criticality) governing all surfaces.
+- **Parity-layer contract tests** (`fwber-frontend/lib/__tests__/parity.test.ts`, 7 tests): zero-dep `node --test` with native type stripping (the frontend had no unit harness — Cypress is e2e-only). Pinned: parity is the DEFAULT posture; every superior feature hidden by default; override resolution order (per-feature > superiorMode > uiParityMode > env); registry matches PARITY_SPEC.md §4.2; unparseable env falls back to the safe default. `npm test` now runs a real suite instead of the "No unit tests specified" stub.
+
+### Fixed
+- **Version drift**: VERSION.md said 2.3.131 while VERSION said 2.3.132; both now 2.3.133.
+
 ## [2.3.132] - 2026-12-09
 
 ### Testing (frontend route coverage: 42 -> 86 of 181)
