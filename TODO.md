@@ -350,3 +350,25 @@
 - Messaging stays match-gated by design (2026-11-08, v2.3.57 session) - not a defect. Do not resurface as FAIL; compose UI appears only in matched conversations.
 
 - [x] **Blocked-users list + unblock UI (v2.3.58)** - Safety page Blocked Users card wired to GET /api/blocks; Unblock per row. Block creation already in ProfileViewModal (v2.3.57, explicit-tap only).
+
+## 2026-12-09 — Backend/frontend gap sweep (verified)
+
+Ran a full "backend features missing UI wiring" sweep (Section 3.1 of the directive). Result after five rounds of
+verification: **the platform is essentially complete.** 90 backend API prefixes vs 81 frontend call segments; the
+handful of apparent orphans resolved on inspection to aliases, dual api helpers, or legitimate non-frontend callers.
+
+Verified non-gaps (do not "fix"):
+- `/api/video-calls` — deliberate alias for `videoRoutes` ("alias for frontend compatibility", index.ts:271)
+- `/api/relationship-tiers` — alias of `matchesRoutes` (index.ts:247)
+- `/api/payments/webhook` — called by Stripe, correctly absent from the frontend
+
+One genuine redundancy: `POST /api/payments/create-checkout-session` (fwber-backend-ts/src/routes/payments.ts) has no
+caller anywhere in the repo. Premium card checkout actually flows through `POST /api/premium/initiate`, which calls
+`stripe.checkout.sessions.create` and returns `checkoutUrl` (premium.ts:106-131) — verified end-to-end from
+`PremiumUpgradeModal` -> `useInitiatePurchase`. So this endpoint is a second, superseded Stripe checkout implementation.
+
+DECISION: deliberately NOT deleted. Intended to remove it as dead code, but the evidence is inconclusive —
+`/var/log/nginx/access.log` shows ZERO hits for `/api/premium/*` despite premium being a live feature, which means
+fwber API traffic is not captured in that log (the api vhost sets `access_log off`). We therefore cannot prove the
+endpoint is unused in production, and removing a live payment endpoint on a false "0 hits" signal is unacceptable.
+If Robert wants it gone: confirm no external client calls it, or enable API access logging and observe for a week.

@@ -1480,3 +1480,20 @@ I checked which script was real BEFORE building. That is the only reason this di
 **CORRECTION 2 — disk.** I told Robert that gitlab-runner cache volumes were holding "several GB" and were pending his ratification to prune. **Wrong — there are ZERO `runner-*` volumes on this box.** That advice was stale (the watchdog script references them, but they do not exist here). Retract it; no ratification is needed.
 
 **Actual disk state:** 75G root, **88% used, 8.8G free**. Safely reclaimed 230M by clearing `fwber-frontend/.next/cache` (a rebuildable accelerator the watchdog itself clears at 95%). The large consumers are all OTHER co-located projects and were deliberately left alone: `/tmp/bobsgameweb-dist.tar.gz` 730M (bobsgame), `/tmp/ercm-backup-*` 416M (managed by their own cron), `/root/.rustup` 1.5G (required by fwber-geo), `/root/.local` 2.1G. This box runs ~15 apps; disk pressure is shared-infrastructure, not an fwber leak. Any real reclamation needs Robert's call on other projects' data.
+
+### 2026-12-09 — gap sweep conclusion + a near-miss worth learning from
+
+Completed the "backend features missing UI wiring" gap analysis. Verdict: **fwber is feature-complete on wiring.**
+The single real redundancy is `POST /api/payments/create-checkout-session`, superseded by `/api/premium/initiate`
+(verified end-to-end: PremiumUpgradeModal -> useInitiatePurchase -> stripe.checkout.sessions.create -> checkoutUrl).
+
+**Near-miss, recorded because the same trap will recur:** I confirmed zero repo callers and then found "0 hits" in
+`/var/log/nginx/access.log`, which looked like proof it was dead. It was not — `/api/premium/*` ALSO shows 0 hits
+while being a live feature, so that log captures no fwber API traffic (api vhost uses `access_log off`). I nearly
+deleted a production payment endpoint on a signal that meant nothing. **Rule: absence of evidence in these logs is
+not evidence of absence. Verify a log actually contains the traffic class before concluding anything from it.**
+
+Earlier in this same sweep I produced FIVE successive false-positive gap lists before getting a correct one, because
+static grep across this repo defeats itself (two api helpers `api.*`/`apiClient.*`, relative paths with `/api`
+prepended at runtime, template-literal paths, deliberate mount aliases). Details stored in L2 as a gotcha. Do not
+report an orphaned endpoint from this repo without reading the actual call site.
