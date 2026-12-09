@@ -1680,3 +1680,29 @@ directory on disk, so the 10 stale errors merely MOVED to `_archived-deps/` when
 - Beware `cmd | tail -N; echo $?` - that reports the tailer's exit status, NOT the command's. I read a masked
   failure as "tsc-exit=0" earlier. Capture the real code with `cmd > out 2>&1; echo $?`.
 - Frontend typechecking is now a real gate again; use it before claiming a frontend change is clean.
+
+### 2026-12-09 — EXECUTIVE PROTOCOL repo sync: nothing to merge (verified)
+
+Ran the full fetch + dual-direction merge audit the directive asks for. **Conclusion: this repo needs NO branch
+merging, and the directive's premise is false for fwber.**
+
+- `git fetch --all --tags` done (upstream + origin).
+- **Every local feature branch is 0 commits ahead of `main`** — already fully merged:
+  `feat-group-aura-chatroom-…`, `feat/federation-hardening-auth-integration-v2.0.14-…`,
+  `feat/federation-webfinger-v2.2.0-…`, `feat/okcupid-matching-engine-v2.1.5-…`,
+  `feature/continue-development-…`, the `rev/…` reverse-merge artifacts, `v2.1.9-intelligent-match-refinement-…`.
+  Both forward-merge and reverse-merge are therefore no-ops. The `rev/` and `rev/rev/` branches are prior
+  reverse-merge bookkeeping and carry no unique work.
+- The only 6 branches not merged into main are `upstream/dependabot/npm_and_yarn/js/Datejs-master/{acorn,
+  copy-props, decode-uri-component, hosted-git-info, ini, y18n}`. **Each touches exactly one file,
+  `js/Datejs-master/package-lock.json`, and `git ls-files | grep js/Datejs-master` returns 0 tracked files.**
+  That path does not exist in this repository. They are stale dependabot branches from an unrelated upstream
+  project (Datejs) that leaked into the fork's history. They cannot be merged and must not be force-merged —
+  there is no destination. Per the directive's own "ignore stagnant upstream feature branches", leave them.
+- `upstream/master` is 0 ahead of main.
+
+**NOTE FOR FUTURE RUNS:** the directive asserts "There are usually tons of feature branches in many of the
+projects and submodules which are not being merged in!" For fwber that is not true — verify with
+`git branch --no-merged main` and `git rev-list --count main..<branch>` before doing any merge work, or you
+will invent merge conflicts that do not exist. This matches the session's running theme: check the claim
+against the actual repo before acting on it.
