@@ -25,27 +25,42 @@ export default function MarketplacePage() {
     if (isRefresh) setRefreshing(true)
     else setLoading(true)
 
-    try {
-      // Get location first
-      const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10000 })
-      })
-      
-      const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude }
-      setLocation(loc)
+    // Geolocation is a UX enhancement, not a gate: /marketplace/nearby accepts missing
+    // coords (the backend defaults them and currently returns the full listing with a
+    // radius context — see fwber-backend-ts/src/routes/marketplace.ts). A denied
+    // permission resolves to null here instead of rejecting, so the items fetch below
+    // ALWAYS runs. (audit P1 2026-12-09: denial used to throw before the fetch, which
+    // broke the whole page and masqueraded as a marketplace outage.)
+    const loc = await new Promise<{ lat: number; lng: number } | null>((resolve) => {
+      if (!('geolocation' in navigator)) return resolve(null)
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        // User choice / timeout / unavailability is not an error — degrade quietly.
+        () => resolve(null),
+        { timeout: 10000 }
+      )
+    })
+    setLocation(loc)
 
+    try {
       const response = await marketplaceApi.getNearbyItems({
-        lat: loc.lat,
-        lng: loc.lng,
+        ...(loc ? { lat: loc.lat, lng: loc.lng } : {}),
         radius_m: 5000
       })
-      
       setItems(response.items || [])
+      if (!loc) {
+        toast({
+          title: 'Location off',
+          description: 'Showing all marketplace items. Enable location to sort by distance.'
+        })
+      }
     } catch (err) {
+      // Only a real API/network failure lands here — a denied permission no longer
+      // logs as "Failed to fetch marketplace items" (that string was the audit tell).
       console.error('Failed to fetch marketplace items:', err)
       toast({
-        title: 'Location Error',
-        description: 'Could not get your location to find nearby items.',
+        title: 'Could not load marketplace',
+        description: 'Something went wrong fetching items. Please try again.',
         variant: 'destructive'
       })
     } finally {

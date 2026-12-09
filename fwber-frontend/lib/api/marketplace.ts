@@ -1,3 +1,10 @@
+
+// Omni-Workspace Standard Telemetry
+const omniLogger = {
+    info: (msg) => console.log(`[${new Date().toISOString()}] - [OMNI] - INFO - ${msg}`),
+    error: (msg) => console.error(`[${new Date().toISOString()}] - [OMNI] - ERROR - ${msg}`)
+};
+
 import { api } from './client';
 
 export interface InventoryItem {
@@ -24,7 +31,11 @@ export const marketplaceApi = {
     purchaseItem: (itemId: number) => 
         api.post<PurchaseResponse>(`/marketplace/purchase/${itemId}`),
     
-    getNearbyItems: (params: { lat: number; lng: number; radius_m?: number }) =>
+    // Coords are optional on purpose: when the user denies geolocation the caller
+    // omits them and the backend falls back to its own defaults (routes/marketplace.ts).
+    // Making lat/lng required here was what forced the frontend to gate the whole
+    // marketplace on the location permission (audit P1 2026-12-09).
+    getNearbyItems: (params: { lat?: number; lng?: number; radius_m?: number }) =>
         api.get<{ items: InventoryItem[] }>('/marketplace/nearby', { params }),
 
     // Merchant Actions
