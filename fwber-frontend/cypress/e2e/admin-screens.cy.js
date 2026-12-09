@@ -43,7 +43,7 @@ describe('Admin screens render smoke', () => {
       relationshipStyle: 'polyamorous',
       bio: 'Test bio',
       locationLatitude: 40.7128,
-      locationLongitude: -74.0060,
+      locationLongitude: -74.006,
       locationDescription: 'New York, NY',
       stiStatus: 'negative',
       preferences: {},
@@ -51,75 +51,75 @@ describe('Admin screens render smoke', () => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     },
-  };
+  }
 
   function seedVisit(path) {
-    cy.visit('/login');
-    cy.setCookie('fwber_auth', '1');
+    cy.visit('/login')
+    cy.setCookie('fwber_auth', '1')
     cy.visit(path, {
       onBeforeLoad: (win) => {
-        win.localStorage.setItem('fwber_token', 'fake-token');
-        win.localStorage.setItem('fwber_user', JSON.stringify(user));
+        win.localStorage.setItem('fwber_token', 'fake-token')
+        win.localStorage.setItem('fwber_user', JSON.stringify(user))
       },
-    });
+    })
   }
 
   function collectConsole() {
-    const errors = [];
+    const errors = []
     cy.on('window:before:load', (win) => {
-      const originalError = win.console.error;
+      const originalError = win.console.error
       win.console.error = (...args) => {
-        errors.push(args.map(String).join(' '));
-        originalError.apply(win.console, args);
-      };
-    });
-    return errors;
+        errors.push(args.map(String).join(' '))
+        originalError.apply(win.console, args)
+      }
+    })
+    return errors
   }
 
   beforeEach(() => {
     // Blanket API stub FIRST: read-only, and keeps these tests independent of
     // production data.
-    cy.intercept('**/api/**', { statusCode: 200, body: {} }).as('apiFallback');
-    cy.intercept('GET', '**/api/auth/me', { statusCode: 200, body: user }).as('getMe');
-    cy.intercept('GET', '**/api/admin/**', { statusCode: 200, body: {} }).as('getAdmin');
-  });
+    cy.intercept('**/api/**', { statusCode: 200, body: {} }).as('apiFallback')
+    cy.intercept('GET', '**/api/auth/me', { statusCode: 200, body: user }).as('getMe')
+    cy.intercept('GET', '**/api/admin/**', { statusCode: 200, body: {} }).as('getAdmin')
+  })
 
   function assertRenders(path) {
-    const errors = collectConsole();
-    seedVisit(path);
+    const errors = collectConsole()
+    seedVisit(path)
 
-    cy.get('body').should('be.visible');
-    cy.get('body').invoke('text').should('have.length.greaterThan', 200);
+    cy.get('body').should('be.visible')
+    cy.get('body').invoke('text').should('have.length.greaterThan', 200)
 
     cy.wrap(null).then(() => {
       const real = errors.filter(
-        (e) => !/hydration|Minified React error|Download the React DevTools/i.test(e),
-      );
-      expect(real, `unexpected console errors on ${path}`).to.have.length(0);
-    });
+        (e) => !/hydration|Minified React error|Download the React DevTools/i.test(e)
+      )
+      expect(real, `unexpected console errors on ${path}`).to.have.length(0)
+    })
   }
 
   it('/admin/dashboard resolves and paints', () => {
-    assertRenders('/admin/dashboard');
-  });
+    assertRenders('/admin/dashboard')
+  })
 
   it('/admin/system resolves and paints', () => {
-    assertRenders('/admin/system');
-  });
+    assertRenders('/admin/system')
+  })
 
   it('/admin/monitoring resolves and paints', () => {
-    assertRenders('/admin/monitoring');
-  });
+    assertRenders('/admin/monitoring')
+  })
 
   it('/admin/settings resolves and paints', () => {
-    assertRenders('/admin/settings');
-  });
+    assertRenders('/admin/settings')
+  })
 
   it('/admin/feedback resolves and paints', () => {
-    assertRenders('/admin/feedback');
-  });
+    assertRenders('/admin/feedback')
+  })
 
   it('/admin/federation resolves and paints', () => {
-    assertRenders('/admin/federation');
-  });
-});
+    assertRenders('/admin/federation')
+  })
+})

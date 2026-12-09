@@ -1,7 +1,7 @@
 {
   "version": "v7",
-  "timestamp": 1796346833422,
-  "ruleHash": "094378e4cff4bcb3",
+  "timestamp": 1796741705400,
+  "ruleHash": "b11a1331b416d7b0",
   "queries": [
     {
       "id": "console-statement",

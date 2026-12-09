@@ -508,14 +508,14 @@
     },
     "fwber-backend-ts\\src\\routes\\profile.ts": {
       "latest": {
-        "commit": "325988b49",
-        "timestamp": "2026-04-29T21:47:07.166Z",
-        "mi": 14.9,
-        "cognitive": 534,
-        "nesting": 6,
-        "lines": 393,
-        "maxCyclomatic": 121,
-        "entropy": 6.8
+        "commit": "7ee6ccd9e",
+        "timestamp": "2026-12-08T21:20:59.762Z",
+        "mi": 33.9,
+        "cognitive": 738,
+        "nesting": 5,
+        "lines": 1210,
+        "maxCyclomatic": 76,
+        "entropy": 7.52
       },
       "history": [
         {
@@ -527,9 +527,19 @@
           "lines": 393,
           "maxCyclomatic": 121,
           "entropy": 6.8
+        },
+        {
+          "commit": "7ee6ccd9e",
+          "timestamp": "2026-12-08T21:20:59.762Z",
+          "mi": 33.9,
+          "cognitive": 738,
+          "nesting": 5,
+          "lines": 1210,
+          "maxCyclomatic": 76,
+          "entropy": 7.52
         }
       ],
-      "trend": "stable"
+      "trend": "improving"
     },
     "fwber-frontend\\components\\chat\\ConversationCoach.tsx": {
       "latest": {
@@ -1053,14 +1063,14 @@
     },
     "fwber-backend-ts\\src\\index.ts": {
       "latest": {
-        "commit": "8265f8266",
-        "timestamp": "2026-12-03T20:59:44.441Z",
-        "mi": 54.3,
-        "cognitive": 32,
-        "nesting": 4,
-        "lines": 287,
+        "commit": "8eeeaaed1",
+        "timestamp": "2026-12-09T14:53:58.745Z",
+        "mi": 50.9,
+        "cognitive": 23,
+        "nesting": 2,
+        "lines": 357,
         "maxCyclomatic": 4,
-        "entropy": 5.26
+        "entropy": 5.3
       },
       "history": [
         {
@@ -1092,6 +1102,16 @@
           "lines": 287,
           "maxCyclomatic": 4,
           "entropy": 5.26
+        },
+        {
+          "commit": "8eeeaaed1",
+          "timestamp": "2026-12-09T14:53:58.745Z",
+          "mi": 50.9,
+          "cognitive": 23,
+          "nesting": 2,
+          "lines": 357,
+          "maxCyclomatic": 4,
+          "entropy": 5.3
         }
       ],
       "trend": "improving"
@@ -1408,13 +1428,13 @@
     },
     "fwber-frontend\\next.config.js": {
       "latest": {
-        "commit": "1ba80502f",
-        "timestamp": "2026-12-03T07:18:31.629Z",
-        "mi": 54.4,
-        "cognitive": 46,
-        "nesting": 4,
-        "lines": 204,
-        "maxCyclomatic": 2,
+        "commit": "f9d1b5f7e",
+        "timestamp": "2026-12-06T11:28:01.967Z",
+        "mi": 54.6,
+        "cognitive": 34,
+        "nesting": 3,
+        "lines": 201,
+        "maxCyclomatic": 4,
         "entropy": 5.93
       },
       "history": [
@@ -1436,6 +1456,16 @@
           "nesting": 4,
           "lines": 204,
           "maxCyclomatic": 2,
+          "entropy": 5.93
+        },
+        {
+          "commit": "f9d1b5f7e",
+          "timestamp": "2026-12-06T11:28:01.967Z",
+          "mi": 54.6,
+          "cognitive": 34,
+          "nesting": 3,
+          "lines": 201,
+          "maxCyclomatic": 4,
           "entropy": 5.93
         }
       ],
@@ -1518,14 +1548,14 @@
     },
     "fwber-frontend\\app\\layout.tsx": {
       "latest": {
-        "commit": "9a2d6a504",
-        "timestamp": "2026-12-01T20:41:56.406Z",
-        "mi": 54.6,
+        "commit": "0b83f6351",
+        "timestamp": "2026-12-06T09:27:41.015Z",
+        "mi": 53.7,
         "cognitive": 7,
-        "nesting": 1,
-        "lines": 141,
+        "nesting": 0,
+        "lines": 162,
         "maxCyclomatic": 2,
-        "entropy": 6.38
+        "entropy": 6.57
       },
       "history": [
         {
@@ -1537,6 +1567,16 @@
           "lines": 141,
           "maxCyclomatic": 2,
           "entropy": 6.38
+        },
+        {
+          "commit": "0b83f6351",
+          "timestamp": "2026-12-06T09:27:41.015Z",
+          "mi": 53.7,
+          "cognitive": 7,
+          "nesting": 0,
+          "lines": 162,
+          "maxCyclomatic": 2,
+          "entropy": 6.57
         }
       ],
       "trend": "stable"
@@ -1665,7 +1705,492 @@
         }
       ],
       "trend": "stable"
+    },
+    "fwber-frontend\\app\\merchant\\dashboard\\page.tsx": {
+      "latest": {
+        "commit": "f274cd812",
+        "timestamp": "2026-12-06T01:10:30.421Z",
+        "mi": 50.2,
+        "cognitive": 23,
+        "nesting": 1,
+        "lines": 207,
+        "maxCyclomatic": 16,
+        "entropy": 5.65
+      },
+      "history": [
+        {
+          "commit": "f274cd812",
+          "timestamp": "2026-12-06T01:10:30.421Z",
+          "mi": 50.2,
+          "cognitive": 23,
+          "nesting": 1,
+          "lines": 207,
+          "maxCyclomatic": 16,
+          "entropy": 5.65
+        }
+      ],
+      "trend": "stable"
+    },
+    "mobile\\app\\index.js": {
+      "latest": {
+        "commit": "0b83f6351",
+        "timestamp": "2026-12-06T01:55:59.321Z",
+        "mi": 55.7,
+        "cognitive": 60,
+        "nesting": 4,
+        "lines": 173,
+        "maxCyclomatic": 21,
+        "entropy": 6.33
+      },
+      "history": [
+        {
+          "commit": "0b83f6351",
+          "timestamp": "2026-12-06T01:55:59.321Z",
+          "mi": 55.7,
+          "cognitive": 60,
+          "nesting": 4,
+          "lines": 173,
+          "maxCyclomatic": 21,
+          "entropy": 6.33
+        }
+      ],
+      "trend": "stable"
+    },
+    "fwber-backend-ts\\tests\\EmailRoutes.test.ts": {
+      "latest": {
+        "commit": "fbb1814b2",
+        "timestamp": "2026-12-06T17:28:25.727Z",
+        "mi": 61.8,
+        "cognitive": 15,
+        "nesting": 4,
+        "lines": 159,
+        "maxCyclomatic": 7,
+        "entropy": 5.84
+      },
+      "history": [
+        {
+          "commit": "fbb1814b2",
+          "timestamp": "2026-12-06T17:28:25.727Z",
+          "mi": 61.8,
+          "cognitive": 15,
+          "nesting": 4,
+          "lines": 159,
+          "maxCyclomatic": 7,
+          "entropy": 5.84
+        }
+      ],
+      "trend": "stable"
+    },
+    "fwber-backend-ts\\tests\\MessagesRoutes.test.ts": {
+      "latest": {
+        "commit": "1e12e49ad",
+        "timestamp": "2026-12-06T19:27:22.155Z",
+        "mi": 62,
+        "cognitive": 18,
+        "nesting": 4,
+        "lines": 157,
+        "maxCyclomatic": 7,
+        "entropy": 5.94
+      },
+      "history": [
+        {
+          "commit": "1e12e49ad",
+          "timestamp": "2026-12-06T19:27:22.155Z",
+          "mi": 62,
+          "cognitive": 18,
+          "nesting": 4,
+          "lines": 157,
+          "maxCyclomatic": 7,
+          "entropy": 5.94
+        }
+      ],
+      "trend": "stable"
+    },
+    "fwber-backend-ts\\tests\\MatchesRoutes.test.ts": {
+      "latest": {
+        "commit": "0048df1af",
+        "timestamp": "2026-12-06T20:35:16.144Z",
+        "mi": 57.3,
+        "cognitive": 15,
+        "nesting": 4,
+        "lines": 201,
+        "maxCyclomatic": 7,
+        "entropy": 5.89
+      },
+      "history": [
+        {
+          "commit": "0048df1af",
+          "timestamp": "2026-12-06T20:35:16.144Z",
+          "mi": 57.3,
+          "cognitive": 15,
+          "nesting": 4,
+          "lines": 201,
+          "maxCyclomatic": 7,
+          "entropy": 5.89
+        }
+      ],
+      "trend": "stable"
+    },
+    "fwber-backend-ts\\tests\\BlocksRoutes.test.ts": {
+      "latest": {
+        "commit": "10b18199d",
+        "timestamp": "2026-12-07T03:29:12.620Z",
+        "mi": 63.1,
+        "cognitive": 15,
+        "nesting": 4,
+        "lines": 137,
+        "maxCyclomatic": 7,
+        "entropy": 5.88
+      },
+      "history": [
+        {
+          "commit": "10b18199d",
+          "timestamp": "2026-12-07T03:29:12.620Z",
+          "mi": 63.1,
+          "cognitive": 15,
+          "nesting": 4,
+          "lines": 137,
+          "maxCyclomatic": 7,
+          "entropy": 5.88
+        }
+      ],
+      "trend": "stable"
+    },
+    "fwber-backend-ts\\tests\\ContentUnlocksRoutes.test.ts": {
+      "latest": {
+        "commit": "b4fa83640",
+        "timestamp": "2026-12-07T04:27:55.516Z",
+        "mi": 59.4,
+        "cognitive": 15,
+        "nesting": 4,
+        "lines": 182,
+        "maxCyclomatic": 7,
+        "entropy": 5.97
+      },
+      "history": [
+        {
+          "commit": "b4fa83640",
+          "timestamp": "2026-12-07T04:27:55.516Z",
+          "mi": 59.4,
+          "cognitive": 15,
+          "nesting": 4,
+          "lines": 182,
+          "maxCyclomatic": 7,
+          "entropy": 5.97
+        }
+      ],
+      "trend": "stable"
+    },
+    "fwber-backend-ts\\tests\\SafetyRoutes.test.ts": {
+      "latest": {
+        "commit": "7ecd5428b",
+        "timestamp": "2026-12-08T15:07:17.570Z",
+        "mi": 47.1,
+        "cognitive": 15,
+        "nesting": 4,
+        "lines": 483,
+        "maxCyclomatic": 7,
+        "entropy": 5.91
+      },
+      "history": [
+        {
+          "commit": "7ecd5428b",
+          "timestamp": "2026-12-08T15:07:17.570Z",
+          "mi": 47.1,
+          "cognitive": 15,
+          "nesting": 4,
+          "lines": 483,
+          "maxCyclomatic": 7,
+          "entropy": 5.91
+        }
+      ],
+      "trend": "stable"
+    },
+    "fwber-backend-ts\\tests\\MatchesRoutesExtended.test.ts": {
+      "latest": {
+        "commit": "7ecd5428b",
+        "timestamp": "2026-12-08T15:07:21.892Z",
+        "mi": 45.1,
+        "cognitive": 19,
+        "nesting": 3,
+        "lines": 589,
+        "maxCyclomatic": 8,
+        "entropy": 6.51
+      },
+      "history": [
+        {
+          "commit": "7ecd5428b",
+          "timestamp": "2026-12-08T15:07:21.892Z",
+          "mi": 45.1,
+          "cognitive": 19,
+          "nesting": 3,
+          "lines": 589,
+          "maxCyclomatic": 8,
+          "entropy": 6.51
+        }
+      ],
+      "trend": "stable"
+    },
+    "fwber-backend-ts\\tests\\ProfileRoutes.test.ts": {
+      "latest": {
+        "commit": "c481e8c06",
+        "timestamp": "2026-12-08T15:57:05.677Z",
+        "mi": 50.7,
+        "cognitive": 18,
+        "nesting": 4,
+        "lines": 417,
+        "maxCyclomatic": 7,
+        "entropy": 6.19
+      },
+      "history": [
+        {
+          "commit": "c481e8c06",
+          "timestamp": "2026-12-08T15:57:05.677Z",
+          "mi": 50.7,
+          "cognitive": 18,
+          "nesting": 4,
+          "lines": 417,
+          "maxCyclomatic": 7,
+          "entropy": 6.19
+        }
+      ],
+      "trend": "stable"
+    },
+    "fwber-backend-ts\\tests\\VenuesRoutes.test.ts": {
+      "latest": {
+        "commit": "ad2deb876",
+        "timestamp": "2026-12-08T19:57:22.158Z",
+        "mi": 47.3,
+        "cognitive": 0,
+        "nesting": 0,
+        "lines": 410,
+        "maxCyclomatic": 1,
+        "entropy": 6.02
+      },
+      "history": [
+        {
+          "commit": "ad2deb876",
+          "timestamp": "2026-12-08T19:57:22.158Z",
+          "mi": 47.3,
+          "cognitive": 0,
+          "nesting": 0,
+          "lines": 410,
+          "maxCyclomatic": 1,
+          "entropy": 6.02
+        }
+      ],
+      "trend": "stable"
+    },
+    "fwber-backend-ts\\src\\routes\\analytics.ts": {
+      "latest": {
+        "commit": "c0ac337ba",
+        "timestamp": "2026-12-08T20:48:11.413Z",
+        "mi": 42.9,
+        "cognitive": 127,
+        "nesting": 5,
+        "lines": 499,
+        "maxCyclomatic": 14,
+        "entropy": 7.06
+      },
+      "history": [
+        {
+          "commit": "c0ac337ba",
+          "timestamp": "2026-12-08T20:48:11.413Z",
+          "mi": 42.9,
+          "cognitive": 127,
+          "nesting": 5,
+          "lines": 499,
+          "maxCyclomatic": 14,
+          "entropy": 7.06
+        }
+      ],
+      "trend": "stable"
+    },
+    "fwber-backend-ts\\tests\\AnalyticsRoutes.test.ts": {
+      "latest": {
+        "commit": "c0ac337ba",
+        "timestamp": "2026-12-08T20:52:58.358Z",
+        "mi": 51,
+        "cognitive": 14,
+        "nesting": 1,
+        "lines": 337,
+        "maxCyclomatic": 3,
+        "entropy": 6.02
+      },
+      "history": [
+        {
+          "commit": "c0ac337ba",
+          "timestamp": "2026-12-08T20:52:58.358Z",
+          "mi": 51,
+          "cognitive": 14,
+          "nesting": 1,
+          "lines": 337,
+          "maxCyclomatic": 3,
+          "entropy": 6.02
+        }
+      ],
+      "trend": "stable"
+    },
+    "fwber-backend-ts\\src\\routes\\recommendations.ts": {
+      "latest": {
+        "commit": "7ee6ccd9e",
+        "timestamp": "2026-12-08T21:12:40.632Z",
+        "mi": 48.1,
+        "cognitive": 180,
+        "nesting": 4,
+        "lines": 386,
+        "maxCyclomatic": 39,
+        "entropy": 7.17
+      },
+      "history": [
+        {
+          "commit": "7ee6ccd9e",
+          "timestamp": "2026-12-08T21:12:40.632Z",
+          "mi": 48.1,
+          "cognitive": 180,
+          "nesting": 4,
+          "lines": 386,
+          "maxCyclomatic": 39,
+          "entropy": 7.17
+        }
+      ],
+      "trend": "stable"
+    },
+    "fwber-backend-ts\\tests\\EventsRoutes.test.ts": {
+      "latest": {
+        "commit": "d7b01a9d8",
+        "timestamp": "2026-12-08T21:55:21.486Z",
+        "mi": 59.5,
+        "cognitive": 15,
+        "nesting": 4,
+        "lines": 158,
+        "maxCyclomatic": 7,
+        "entropy": 5.7
+      },
+      "history": [
+        {
+          "commit": "d7b01a9d8",
+          "timestamp": "2026-12-08T21:55:21.486Z",
+          "mi": 59.5,
+          "cognitive": 15,
+          "nesting": 4,
+          "lines": 158,
+          "maxCyclomatic": 7,
+          "entropy": 5.7
+        }
+      ],
+      "trend": "stable"
+    },
+    "fwber-frontend\\cypress\\e2e\\core-screens.cy.js": {
+      "latest": {
+        "commit": "e55496839",
+        "timestamp": "2026-12-09T01:44:47.409Z",
+        "mi": 62.8,
+        "cognitive": 4,
+        "nesting": 1,
+        "lines": 143,
+        "maxCyclomatic": 2,
+        "entropy": 5.36
+      },
+      "history": [
+        {
+          "commit": "e55496839",
+          "timestamp": "2026-12-09T01:44:47.409Z",
+          "mi": 62.8,
+          "cognitive": 4,
+          "nesting": 1,
+          "lines": 143,
+          "maxCyclomatic": 2,
+          "entropy": 5.36
+        }
+      ],
+      "trend": "stable"
+    },
+    "fwber-frontend\\cypress\\e2e\\commerce-screens.cy.js": {
+      "latest": {
+        "commit": "d28187e78",
+        "timestamp": "2026-12-09T02:04:00.673Z",
+        "mi": 65.3,
+        "cognitive": 2,
+        "nesting": 1,
+        "lines": 105,
+        "maxCyclomatic": 1,
+        "entropy": 5.35
+      },
+      "history": [
+        {
+          "commit": "d28187e78",
+          "timestamp": "2026-12-09T02:04:00.673Z",
+          "mi": 65.3,
+          "cognitive": 2,
+          "nesting": 1,
+          "lines": 105,
+          "maxCyclomatic": 1,
+          "entropy": 5.35
+        }
+      ],
+      "trend": "stable"
+    },
+    "tools\\route_sweep.py": {
+      "latest": {
+        "commit": "655df2b3d",
+        "timestamp": "2026-12-09T13:46:24.824Z",
+        "mi": 58.7,
+        "cognitive": 18,
+        "nesting": 2,
+        "lines": 101,
+        "maxCyclomatic": 9,
+        "entropy": 6.66
+      },
+      "history": [
+        {
+          "commit": "655df2b3d",
+          "timestamp": "2026-12-09T13:46:24.824Z",
+          "mi": 58.7,
+          "cognitive": 18,
+          "nesting": 2,
+          "lines": 101,
+          "maxCyclomatic": 9,
+          "entropy": 6.66
+        }
+      ],
+      "trend": "stable"
+    },
+    "fwber-backend-ts\\tests\\ApiCatchAll.test.ts": {
+      "latest": {
+        "commit": "4360b7f89",
+        "timestamp": "2026-12-09T16:37:37.114Z",
+        "mi": 66.7,
+        "cognitive": 2,
+        "nesting": 0,
+        "lines": 95,
+        "maxCyclomatic": 2,
+        "entropy": 5.35
+      },
+      "history": [
+        {
+          "commit": "7d46611c3",
+          "timestamp": "2026-12-09T15:55:43.096Z",
+          "mi": 67.3,
+          "cognitive": 2,
+          "nesting": 0,
+          "lines": 89,
+          "maxCyclomatic": 2,
+          "entropy": 5.21
+        },
+        {
+          "commit": "4360b7f89",
+          "timestamp": "2026-12-09T16:37:37.114Z",
+          "mi": 66.7,
+          "cognitive": 2,
+          "nesting": 0,
+          "lines": 95,
+          "maxCyclomatic": 2,
+          "entropy": 5.35
+        }
+      ],
+      "trend": "stable"
     }
   },
-  "capturedAt": "2026-12-05T16:54:06.580Z"
+  "capturedAt": "2026-12-09T16:37:46.057Z"
 }

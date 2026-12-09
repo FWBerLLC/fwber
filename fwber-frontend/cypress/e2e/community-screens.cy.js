@@ -36,7 +36,7 @@ describe('Community & social screens render smoke', () => {
       relationshipStyle: 'polyamorous',
       bio: 'Test bio',
       locationLatitude: 40.7128,
-      locationLongitude: -74.0060,
+      locationLongitude: -74.006,
       locationDescription: 'New York, NY',
       stiStatus: 'negative',
       preferences: {},
@@ -44,79 +44,89 @@ describe('Community & social screens render smoke', () => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     },
-  };
+  }
 
   function seedVisit(path) {
-    cy.visit('/login');
-    cy.setCookie('fwber_auth', '1');
+    cy.visit('/login')
+    cy.setCookie('fwber_auth', '1')
     cy.visit(path, {
       onBeforeLoad: (win) => {
-        win.localStorage.setItem('fwber_token', 'fake-token');
-        win.localStorage.setItem('fwber_user', JSON.stringify(user));
+        win.localStorage.setItem('fwber_token', 'fake-token')
+        win.localStorage.setItem('fwber_user', JSON.stringify(user))
       },
-    });
+    })
   }
 
   function collectConsole() {
-    const errors = [];
+    const errors = []
     cy.on('window:before:load', (win) => {
-      const originalError = win.console.error;
+      const originalError = win.console.error
       win.console.error = (...args) => {
-        errors.push(args.map(String).join(' '));
-        originalError.apply(win.console, args);
-      };
-    });
-    return errors;
+        errors.push(args.map(String).join(' '))
+        originalError.apply(win.console, args)
+      }
+    })
+    return errors
   }
 
   beforeEach(() => {
     // Blanket API stub FIRST: read-only, and keeps these independent of
     // production data.
-    cy.intercept('**/api/**', { statusCode: 200, body: {} }).as('apiFallback');
-    cy.intercept('GET', '**/api/auth/me', { statusCode: 200, body: user }).as('getMe');
-    cy.intercept('GET', '**/api/groups**', { statusCode: 200, body: { groups: [] } }).as('getGroups');
-    cy.intercept('GET', '**/api/council/**', { statusCode: 200, body: { cases: [] } }).as('getCouncil');
-    cy.intercept('GET', '**/api/journal**', { statusCode: 200, body: { entries: [] } }).as('getJournal');
-    cy.intercept('GET', '**/api/activity**', { statusCode: 200, body: { activity: [] } }).as('getActivity');
-    cy.intercept('GET', '**/api/ice-breakers**', { statusCode: 200, body: { prompts: [] } }).as('getIceBreakers');
-  });
+    cy.intercept('**/api/**', { statusCode: 200, body: {} }).as('apiFallback')
+    cy.intercept('GET', '**/api/auth/me', { statusCode: 200, body: user }).as('getMe')
+    cy.intercept('GET', '**/api/groups**', { statusCode: 200, body: { groups: [] } }).as(
+      'getGroups'
+    )
+    cy.intercept('GET', '**/api/council/**', { statusCode: 200, body: { cases: [] } }).as(
+      'getCouncil'
+    )
+    cy.intercept('GET', '**/api/journal**', { statusCode: 200, body: { entries: [] } }).as(
+      'getJournal'
+    )
+    cy.intercept('GET', '**/api/activity**', { statusCode: 200, body: { activity: [] } }).as(
+      'getActivity'
+    )
+    cy.intercept('GET', '**/api/ice-breakers**', { statusCode: 200, body: { prompts: [] } }).as(
+      'getIceBreakers'
+    )
+  })
 
   function assertRenders(path) {
-    const errors = collectConsole();
-    seedVisit(path);
+    const errors = collectConsole()
+    seedVisit(path)
 
-    cy.get('body').should('be.visible');
-    cy.get('body').invoke('text').should('have.length.greaterThan', 200);
+    cy.get('body').should('be.visible')
+    cy.get('body').invoke('text').should('have.length.greaterThan', 200)
 
     cy.wrap(null).then(() => {
       const real = errors.filter(
-        (e) => !/hydration|Minified React error|Download the React DevTools/i.test(e),
-      );
-      expect(real, `unexpected console errors on ${path}`).to.have.length(0);
-    });
+        (e) => !/hydration|Minified React error|Download the React DevTools/i.test(e)
+      )
+      expect(real, `unexpected console errors on ${path}`).to.have.length(0)
+    })
   }
 
   it('/groups resolves and paints', () => {
-    assertRenders('/groups');
-  });
+    assertRenders('/groups')
+  })
 
   it('/council resolves and paints', () => {
-    assertRenders('/council');
-  });
+    assertRenders('/council')
+  })
 
   it('/journal resolves and paints', () => {
-    assertRenders('/journal');
-  });
+    assertRenders('/journal')
+  })
 
   it('/journals resolves and paints', () => {
-    assertRenders('/journals');
-  });
+    assertRenders('/journals')
+  })
 
   it('/activity resolves and paints', () => {
-    assertRenders('/activity');
-  });
+    assertRenders('/activity')
+  })
 
   it('/ice-breakers resolves and paints', () => {
-    assertRenders('/ice-breakers');
-  });
-});
+    assertRenders('/ice-breakers')
+  })
+})
