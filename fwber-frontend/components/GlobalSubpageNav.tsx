@@ -8,6 +8,7 @@ import { motion } from 'framer-motion'
 
 import { useAuth } from '@/lib/auth-context'
 import { Logo } from '@/components/Logo'
+import { ParityToggle } from '@/components/ParityToggle'
 
 function shouldHideGlobalSubpageNav(pathname: string): boolean {
   return (
@@ -91,6 +92,7 @@ export default function GlobalSubpageNav() {
       >
         <Logo className="text-2xl" />
       </Link>
+      <ParityToggle />
     </motion.div>
   )
 }

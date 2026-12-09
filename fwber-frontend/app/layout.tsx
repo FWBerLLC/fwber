@@ -9,6 +9,7 @@ import { ToastProvider } from '@/components/ToastProvider'
 import NotificationPermissionHandler from '@/components/NotificationPermissionHandler'
 import SentryInitializer from '@/components/SentryInitializer'
 import { ThemeProvider } from '@/components/ThemeProvider'
+import { ParityProvider } from '@/components/ParityProvider'
 import FeedbackModal from '@/components/FeedbackModal'
 // Legacy: Mercure provider removed, migrated to Reverb WebSocket
 import { SolanaProvider } from '@/components/SolanaProvider'
@@ -130,6 +131,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           enableSystem
           disableTransitionOnChange
         >
+          <ParityProvider>
           <QueryProvider>
             <AuthProvider>
               <SolanaProvider>
@@ -167,6 +169,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </SolanaProvider>
             </AuthProvider>
           </QueryProvider>
+          </ParityProvider>
         </ThemeProvider>
       </body>
     </html>
