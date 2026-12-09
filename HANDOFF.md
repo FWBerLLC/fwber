@@ -1706,3 +1706,27 @@ projects and submodules which are not being merged in!" For fwber that is not tr
 `git branch --no-merged main` and `git rev-list --count main..<branch>` before doing any merge work, or you
 will invent merge conflicts that do not exist. This matches the session's running theme: check the claim
 against the actual repo before acting on it.
+
+### 2026-12-09 — CORRECTION: promotions DOES have an update route (my blocker was false)
+
+**I told Robert twice that `POST /promotions` was create-only with no update route, and asked him for a product
+decision on it. That was WRONG and I wasted his attention on a non-existent gap.** I am recording this because
+the false blocker appeared in two consecutive status reports.
+
+Reality, verified three ways:
+- Source: `fwber-backend-ts/src/routes/merchant-portal.ts` has `POST /promotions` (line 270),
+  **`PUT /promotions/:id` (line 377)**, `DELETE /promotions/:id` (line 414). Create, update and delete all exist.
+- The update route lives under `/api/merchant-portal/promotions/:id`, NOT `/api/promotions/:id`. I searched the
+  wrong file (`src/routes/promotions.ts` holds only the telemetry beacon `POST /:id/track`), saw one route, and
+  concluded the feature was missing instead of looking for where the CRUD actually lives.
+- Live functional proof: `PUT /api/merchant-portal/promotions/1` with the QA token returns
+  `404 {"message":"Merchant profile not found"}` — a HANDLER-produced error, not my generic catch-all shape
+  (`{"error":"Not found","method":...,"path":...}`). The route exists, executes real logic, and correctly
+  rejects a non-merchant account.
+
+**LESSON (this is the same failure as the fake route sweep, the invented test filenames, and the "122 files is
+2" grep): I searched one file, saw an absence, and reported the absence as a product gap.** Absence of evidence
+in one location is not evidence of absence. Before reporting a missing feature, search the whole codebase for
+the verb (`grep -rn "router.put.*promotions"`), not just the file whose name matches.
+
+**No code change was needed.** Task deleted.
