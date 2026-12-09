@@ -1442,3 +1442,23 @@ Every spec stubs all APIs via `cy.intercept`, so runs are read-only. Note `npx c
 - `handleSubmit` sets its success state in **both** the try and the catch — deliberate anti-enumeration ("always show success"). Do not "fix" that as a bug.
 
 **Deliberately not pinned:** the async submit interaction. Asserting the success state is flaky-by-construction — hydration can lag the click, at which point the form does a native submit and navigates away. Documented at the source instead.
+
+### 2026-12-08 — commerce + admin Cypress smoke batches (commits `5cf0bafdc`, `0c3621949`)
+
+Two more smoke specs, both green against the live production bundle:
+- `commerce-screens.cy.js` (5/5): `/commerce`, `/economy`, `/marketplace`, `/deals`, `/bounties` — money-adjacent cluster.
+- `admin-screens.cy.js` (6/6): `/admin/dashboard`, `/admin/system`, `/admin/monitoring`, `/admin/settings`, `/admin/feedback`, `/admin/federation` — the operational console.
+
+Frontend route coverage: **42 → 55 of 181** (13 new tests this session across 3 specs, all green).
+
+**RULE LEARNED (do not regress on this):** never assert heading text on this app from source-grep. A `<h1>` in a `page.tsx` is nearly always client-composed behind a data fetch and absent from the rendered shell. Caught four times: `/connections`, `/daily-checkin`, `/commerce`, `/economy`. Assert rendered substance instead, or verify the heading in live output first. All four corrections were made against real behaviour rather than by loosening assertions.
+
+**Admin spec auth note:** it authenticates as a regular user deliberately, so it exercises the access-control refusal path. That is the stronger default — it proves the guard renders a usable refusal rather than white-screening. Asserting admin-only behaviour would need a privileged fixture and belongs in its own spec.
+
+**Run recipe (repeated for convenience):**
+```
+cd fwber-frontend
+export CYPRESS_baseUrl=https://fwber.online
+npx cypress run --spec cypress/e2e/<file>.cy.js --browser electron --config video=false
+```
+All specs stub every API via `cy.intercept`, so runs are read-only against production. `npx cypress install` may be needed if the binary cache goes stale.
