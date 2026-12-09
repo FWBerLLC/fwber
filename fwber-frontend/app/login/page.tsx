@@ -313,15 +313,13 @@ Nonce: ${nonce}`
             </button>
           </div>
 
-          <div className="text-center">
-            <Link
-              href="/test-auth"
-              prefetch={false}
-              className="text-sm text-muted-foreground hover:text-muted-foreground dark:text-muted-foreground dark:hover:text-muted-foreground"
-            >
-              API Test Page
-            </Link>
-          </div>
+          {/* SECURITY (v2.3.132): removed the "API Test Page" link to /test-auth.
+              That page collected a production email + password and echoed the
+              resulting auth token into the DOM. Linking it from directly beneath
+              the Sign in button actively invited users to type real credentials
+              into a debug form — indistinguishable in shape from a phishing
+              prompt, and a token-leak vector via screenshots/extensions.
+              The page is preserved (unrouted) under _dev-scaffolding/. */}
 
           <div className="relative">
             <div className="absolute inset-0 flex items-center">

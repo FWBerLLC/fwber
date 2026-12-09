@@ -1622,3 +1622,28 @@ Full suite now 78 suites / 649 tests.
 
 Run this suite with `--forceExit`; importing the real index leaves an open handle (sentry/prisma init) so
 Jest otherwise hangs after all tests pass. The `afterAll` teardown calls the app's own `close()`.
+
+### 2026-12-09 — P1 security fix: removed the production credential trap
+
+**`/test-auth` was live on fwber.online and asked for a real production email + password, POSTed them to the
+real `/api/auth/login`, then echoed the returned AUTH TOKEN into the DOM.** It had no auth gate. Worse,
+`app/login/page.tsx` linked to it from directly beneath the Sign in button as "API Test Page" — so our own
+login page actively invited users to type production credentials into a debug form. In appearance that is
+indistinguishable from a phishing prompt, and it leaks tokens via screenshots/screen-share/extensions.
+This is the P1 flagged earlier; it is now fixed.
+
+**What changed (nondestructive):**
+- Removed the "API Test Page" link from `app/login/page.tsx` (explanatory comment left in its place).
+- Moved `app/{test-auth,dev-auth,sentry-test,api-test,tier-demo}` -> `fwber-frontend/_dev-scaffolding/`.
+  Outside `app/`, so Next.js routes none of them. Code preserved verbatim, nothing deleted.
+- `fwber-frontend/_dev-scaffolding/README.md` documents the why, the restore-to-local-only procedure, and
+  the rule that an auth probe must never accept real user credentials or render a token.
+- `app/robots.ts` already Disallowed these paths — worth remembering that **`Disallow` is not access
+  control**; it only asks polite crawlers not to index. All five were fully live and usable.
+
+**LOCAL TOOLING BROKEN (not caused by this change):** `fwber-frontend/node_modules/typescript` is corrupt —
+`lib/` contains only `tsc.js` and `typescript.d.ts`, and `tsc.js` requires a missing `./_tsc.js`, so
+`npx tsc` in the frontend dies with MODULE_NOT_FOUND. A healthy 5.9.3 has dozens of files there. Frontend
+local typechecking is therefore UNAVAILABLE until `npm i -D typescript` (or a clean reinstall). The backend
+install is fine (`tsc --noEmit` exits 0, no output). **Anyone who reports "frontend tsc clean" from this
+workspace before that reinstall is reporting a lie — the command errors, it does not pass.**
