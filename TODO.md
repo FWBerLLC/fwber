@@ -372,3 +372,31 @@ DECISION: deliberately NOT deleted. Intended to remove it as dead code, but the 
 fwber API traffic is not captured in that log (the api vhost sets `access_log off`). We therefore cannot prove the
 endpoint is unused in production, and removing a live payment endpoint on a false "0 hits" signal is unacceptable.
 If Robert wants it gone: confirm no external client calls it, or enable API access logging and observe for a week.
+
+## 2026-12-09 — Audit finding: mutation catch-all returns fake success (P1)
+
+**Location:** `fwber-backend-ts/src/index.ts` ~line 335, the `app.use("/api", ...)` catch-all.
+
+**Behaviour (verified live):**
+| request | response |
+|---|---|
+| `POST /api/definitely-not-a-real-endpoint` body `{"amount":100}` | `200 {"success":true}` |
+| `DELETE /api/another/fake/thing` | `200 {"success":true}` |
+| `GET /api/thisdoesnotexist` | `200 []` |
+| `GET /api/.env` (scanner probe) | `404 {"error":"Not found"}` (correct) |
+
+**The design is deliberate** — the code comment says defaults are returned "for benign unmounted feature stubs so
+experimental UI widgets do not crash", and the scanner-probe branch correctly 404s. Returning `[]` for unknown GETs
+is defensible (read-only, empty result).
+
+**But the mutation branch is a data-integrity hazard.** Any POST/PUT/PATCH/DELETE to a typo'd or removed endpoint
+returns `{"success":true}` with HTTP 200. A client that calls a wrong path for a refund, subscription cancel,
+delete-account, redeem, or token transfer will show "Success!" to the user while nothing occurred — a silent write
+failure with no signal anywhere in logs, metrics, or monitoring (it is indistinguishable from a real 200).
+
+This is also why static orphaned-endpoint analysis of this repo is unreliable: a mistyped call looks like it works.
+
+**Recommended fix (minimal, preserves the stated goal):** keep `[]` for unknown GETs, but return `404` with a clear
+error body for unknown *mutations*. A widget that renders empty data still works; a widget that silently fakes a
+successful write is the thing that actually breaks users. If some experimental UI genuinely depends on the fake
+mutation success, mount those stubs explicitly instead of defaulting every unknown write to success.

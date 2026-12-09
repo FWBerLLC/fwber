@@ -1564,3 +1564,35 @@ No form defects found. Earlier session findings stand: `/test-auth` (P1 credenti
 `/dev-auth` (NOT an exploitable bypass — verified 403 with controls), `/api-test`, `/sentry-test`, `/tier-demo`
 (dev cruft, P2), and geolocation-denied console errors on /events /marketplace /proximity instead of an in-app
 fallback (P2).
+
+### 2026-12-09 — authenticated surface verified + a P1 silent-write hazard
+
+**QA account created** (per the directive's `[QA-AUDIT-TEST]` safety gate): `[QA-AUDIT-TEST] Route Auditor`, id 318,
+role `user`, registered through the public API (HTTP 201). Its token was used transiently for this audit and was NOT
+logged or stored in memory. Account needs including in the planned QA-account cleanup (users -> 215).
+
+**Authenticated API surface: all 21 protected endpoints return HTTP 200 with sane payloads** —
+/profile 2105B, /matches 12036B, /marketplace 6124B, /achievements 6866B, /leaderboard 3441B, /events 4272B,
+/groups 2943B, /wallet 322B, /settings 287B, /trust-score 289B, /physical-profile 277B, /premium/status 66B,
+/photos 36B, /users/me 1341B; empty collections correctly return `[]` (2B). **No defects.** This closes the
+"28 protected routes unverified" gap at the API level.
+
+**Security headers: excellent.** Frontend: HSTS max-age=63072000 includeSubDomains preload, full CSP with
+frame-ancestors/base-uri/form-action/object-src none, X-Frame-Options SAMEORIGIN, nosniff,
+Referrer-Policy strict-origin-when-cross-origin, Permissions-Policy camera/microphone/geolocation=(self).
+API: HSTS, CSP including `script-src-attr 'none'`, nosniff, SAMEORIGIN.
+Known debt (not new): frontend CSP carries `'unsafe-inline'` + `'unsafe-eval'`, which largely negates its XSS
+protection — that is the nonce-migration item already in IDEAS.md.
+
+**P1 FINDING — mutation catch-all fakes success.** `fwber-backend-ts/src/index.ts` ~line 335 returns
+`200 {"success":true}` for ANY POST/PUT/PATCH/DELETE to an unmounted path, and `200 []` for unknown GETs. Verified
+live. The scanner-probe branch correctly 404s (`/api/.env` -> 404), so that protection is fine. But a typo'd write
+path (refund, cancel, delete, redeem, transfer) reports success to the user while doing nothing — silent write
+failure, invisible in logs and monitoring. Full detail + recommended fix in TODO.md. Recommend: keep `[]` for GET,
+return 404 for unknown mutations.
+
+**Second methodology failure of the day (same root cause):** a `python -c "open('/tmp/reg.json')"` inside bash failed
+with FileNotFoundError, so the auth token came back empty and every "authenticated" request was actually sent
+WITHOUT auth — producing 21 x HTTP 401 that looked like a broken API but were just correct behaviour for no token.
+Git Bash `/tmp` maps to `%TEMP%`; Python does not inherit that mapping. Always resolve temp paths via
+`tempfile.gettempdir()`, never a literal `/tmp/...`. This is the SECOND time this exact bug bit this session.
