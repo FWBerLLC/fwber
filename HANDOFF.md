@@ -1529,3 +1529,38 @@ that failure mode rather than fall for it.
 functionality (28 protected routes verified only as redirecting), form submission, WebSocket/real-time, merchant or
 payment flows, or the mobile surface. Those need a test account. The Muse.ai coordination step was NOT executed —
 see the note to Robert about third-party disclosure.
+
+### 2026-12-09 — Phase 3 interactive testing + a methodology discovery that matters
+
+**THE SHARED BROWSER IS CONTENDED.** The Edge on CDP :9222 is being driven by multiple automation clients at once.
+Proof: two `agent-browser get url` calls seconds apart returned
+`excellegacyrealtygroup.site/dashboard/marketing?tab=text-codes` then `.../marketing-studio`, with no input from me.
+This silently corrupted an interactive test: `agent-browser open https://fwber.online/login` reported success, then
+`snapshot` returned the Excel Legacy Realty "Canva Designs" page. My URL-check guardrail caught it ("REFUSING: active
+tab is not fwber") but only because I added that check after an earlier silent failure.
+
+Also: `agent-browser open` creates NEW tabs instead of navigating the active one (tab count 52 -> 67 during this
+work). Never trust a snapshot/`get text` on the shared instance without re-verifying `get url` first.
+
+**FIX that works:** run QA in an isolated session (`agent-browser --session fwberqa`), then verify `get url` returns
+the expected URL AND is unchanged across two checks before reading. That session proved stable and is where all the
+form results below were obtained. Cleanup: the extra tabs I created on the shared instance (t52, t62, t64, ...) can
+be closed; I deliberately did NOT close anything, since the instance is shared and I cannot tell mine from another
+client's with certainty.
+
+**SECURITY ADVISORY (user action):** `agent-browser` reports Chrome 158.0.8127.107 is behind stable 159.0.8154.58,
+which fixes **273 CVEs** (CVE-2026-147852, CVE-2026-147853, CVE-2026-147854, +270 more). Run `agent-browser install`
+and/or update Edge. Unpatched browser on a machine holding production credentials.
+
+**Phase 3 form validation — all verified correct (via DOM `validity` inspection, not text scraping, because native
+HTML5 validation bubbles do NOT appear in `get text body` and gave a false "no validation" reading on the first try):**
+- `/login`: `email` type=email required, `password` type=password required, both return "Please fill out this field."
+  when empty. Empty submit correctly blocked.
+- `/register`: name (text, required), email (email, required), avatar (file, optional), referralCode (text, optional),
+  password (required), passwordConfirmation (required). Proper field types + password confirmation present.
+- `/forgot-password`: email (email, required, validity.valid=false when empty). Correct.
+
+No form defects found. Earlier session findings stand: `/test-auth` (P1 credential-soliciting page in prod),
+`/dev-auth` (NOT an exploitable bypass — verified 403 with controls), `/api-test`, `/sentry-test`, `/tier-demo`
+(dev cruft, P2), and geolocation-denied console errors on /events /marketplace /proximity instead of an in-app
+fallback (P2).
