@@ -1462,3 +1462,21 @@ export CYPRESS_baseUrl=https://fwber.online
 npx cypress run --spec cypress/e2e/<file>.cy.js --browser electron --config video=false
 ```
 All specs stub every API via `cy.intercept`, so runs are read-only against production. `npx cypress install` may be needed if the binary cache goes stale.
+
+### 2026-12-09 — production deploy to 2.3.132 + disk/deploy-path findings
+
+**Deployed and verified.** Production now serves **2.3.132** (was 2.3.130, a bundle built 2026-12-06). `tools/prod_checklist.py`: **11 passed / 0 failed / 0 warnings** — WebSocket, Geo, Ollama all green.
+
+**DEPLOY PATH (critical, saved to L2 memory too):** the ONLY correct frontend deploy is `/usr/local/bin/deploy-fwber-frontend.sh` (mirrored at `ops/hetzner/scripts/deploy-frontend.sh`). It does `git reset --hard origin/main`, then `cp -rn $BUILD_STATIC/* /var/www/fwber/static-persistent/` BOTH before and after `npm run build`, then `pm2 delete` + `pm2 start`.
+
+Two DECOYS in the repo must never be used:
+- `fwber-frontend/deploy.sh` — bare `npm run build`, NO static-chunk preservation. Running it would wipe accumulated chunks and re-trigger the historical chunk-404 incident.
+- `tools/deployment/deploy-production.sh` — uses `docker-compose`, which is not how fwber runs at all. Generic template.
+
+I checked which script was real BEFORE building. That is the only reason this didn't end in an incident.
+
+**CORRECTION 1 — PM2 restarts.** I told Robert the 945 restarts on `fwber-frontend` were "most plausibly deploy churn". **Wrong.** The real deploy does `pm2 delete` + `pm2 start`, which RESETS the counter — so deploys cannot explain them. Cause remains undetermined: no cron, `disk-watchdog.sh` does not restart PM2, `watch` off, no crash signatures, error log only 5.7K. Post-deploy it held at 0 restarts over 5 minutes, so no active loop. Do not let anyone "explain" this without evidence.
+
+**CORRECTION 2 — disk.** I told Robert that gitlab-runner cache volumes were holding "several GB" and were pending his ratification to prune. **Wrong — there are ZERO `runner-*` volumes on this box.** That advice was stale (the watchdog script references them, but they do not exist here). Retract it; no ratification is needed.
+
+**Actual disk state:** 75G root, **88% used, 8.8G free**. Safely reclaimed 230M by clearing `fwber-frontend/.next/cache` (a rebuildable accelerator the watchdog itself clears at 95%). The large consumers are all OTHER co-located projects and were deliberately left alone: `/tmp/bobsgameweb-dist.tar.gz` 730M (bobsgame), `/tmp/ercm-backup-*` 416M (managed by their own cron), `/root/.rustup` 1.5G (required by fwber-geo), `/root/.local` 2.1G. This box runs ~15 apps; disk pressure is shared-infrastructure, not an fwber leak. Any real reclamation needs Robert's call on other projects' data.
