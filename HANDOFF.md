@@ -1497,3 +1497,35 @@ Earlier in this same sweep I produced FIVE successive false-positive gap lists b
 static grep across this repo defeats itself (two api helpers `api.*`/`apiClient.*`, relative paths with `/api`
 prepended at runtime, template-literal paths, deliberate mount aliases). Details stored in L2 as a gotcha. Do not
 report an orphaned endpoint from this repo without reading the actual call site.
+
+### 2026-12-09 — dual-browser E2E audit via Edge CDP :9222 (partial, honest scope)
+
+**Method.** Attached to the live Edge on :9222 (Edge 158) with `agent-browser connect 9222`. The browser holds 55
+tabs belonging to OTHER projects (excellegacyrealtygroup, unitedbeats, HyperNexus, Omnifeed); opened a dedicated tab
+**t52** and worked only there so nothing of the user's was disturbed. Route manifest built from the filesystem
+(181 `page.tsx` routes), not guessed.
+
+**Sweep result (unauthenticated): 153 x HTTP 200, 28 x HTTP 307 -> /login, ZERO 4xx or 5xx.** The 28 are the
+auth-gated routes and the redirect is correct behaviour.
+
+**Dev/test routes shipped to production** (`app/`):
+- `/test-auth` — prompts the visitor for "a real production account email and password". Posts to the legitimate
+  `/api/auth/login`, so it is not an exfiltration path, but it IS a credential-soliciting page on the live domain
+  with a valid TLS cert: a ready-made social-engineering surface. Recommend removal or hard auth-gating. **P1.**
+- `/dev-auth` — writes `localStorage.auth_token = "dev"` and redirects to /profile. TESTED WITH CONTROLS:
+  `Authorization: Bearer dev` -> 403 "Invalid or expired token", identical to a garbage token; no token -> 401.
+  **Not an exploitable auth bypass.** Cruft only, but should not ship.
+- `/api-test`, `/sentry-test`, `/tier-demo` — dev/demo cruft. `/api-test` discloses internal API structure;
+  `/sentry-test` pollutes Sentry with deliberate events. P2.
+
+**Also committed:** `tools/route_sweep.py` — the sweep, written as a Python file on purpose (see its docstring).
+Two shell attempts failed on sed backreferences and the first one silently measured NOTHING: a `while read` loop let
+`agent-browser` consume stdin and eat the routes file, so all 181 rows were blank-named "HTTP 200" = the homepage
+fetched 181x. The script refuses to run on an empty manifest and prints the URL it actually fetched per row so that
+failure cannot be silent again. It also hashes response bodies; the "identical body" cluster is now used to CATCH
+that failure mode rather than fall for it.
+
+**Coverage honesty:** this covers unauthenticated rendering + HTTP status. It does NOT cover authenticated
+functionality (28 protected routes verified only as redirecting), form submission, WebSocket/real-time, merchant or
+payment flows, or the mobile surface. Those need a test account. The Muse.ai coordination step was NOT executed —
+see the note to Robert about third-party disclosure.
