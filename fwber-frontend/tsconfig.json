@@ -41,6 +41,8 @@
     "node_modules_stale_*",
     "**/node_modules_stale_*",
     ".next/types/app/api/auth/**",
-    ".next/types/app/auth/signin/**"
+    ".next/types/app/auth/signin/**",
+    "_dev-scaffolding/**",
+    "_archived-deps/**"
   ]
 }

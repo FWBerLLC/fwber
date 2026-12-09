@@ -1647,3 +1647,36 @@ This is the P1 flagged earlier; it is now fixed.
 local typechecking is therefore UNAVAILABLE until `npm i -D typescript` (or a clean reinstall). The backend
 install is fine (`tsc --noEmit` exits 0, no output). **Anyone who reports "frontend tsc clean" from this
 workspace before that reinstall is reporting a lie — the command errors, it does not pass.**
+
+### 2026-12-09 — restored frontend typechecking (it was silently broken)
+
+**`npx tsc` in `fwber-frontend` could not run at all.** Root cause: `node_modules/typescript/lib/tsc.js` is a
+shim whose final line is `module.exports = require("./_tsc.js")`, and `_tsc.js` was absent from the install.
+Every invocation died at load with `Cannot find module './_tsc.js'`. Fixed by archiving the broken install to
+`fwber-frontend/_archived-deps/typescript-broken-20261209/` and reinstalling typescript 5.9.3 (`_tsc.js` now
+present, 125 files, `tsc --version` works).
+
+**IMPORTANT CORRECTION TO MY OWN EARLIER REPORT.** I previously said the install was corrupt because
+`typescript/lib/` "contains only tsc.js and typescript.d.ts, versus dozens of files in a healthy install".
+That was WRONG - the directory has 122 files. My grep filter (`^_?tsc|typescript`) could only ever match two
+name patterns, and I read "2 matches" as "2 files". The real defect (missing `_tsc.js`) was true; the evidence
+I gave for it was not. Same failure mode as the fake route sweep and the invented test filenames: **a filtered
+query reported as if it were a complete measurement.** When asserting "only N things exist", use a full listing
+(`ls | wc -l`), never a grep count.
+
+**With a working compiler the frontend typechecks CLEAN: `tsc --noEmit` exits 0, 0 errors.** (The first run
+showed 10 errors, all in `.next/types/` generated declarations for the dev-scaffold pages moved earlier that
+same session - stale artifacts, not source problems. Real source had 0.)
+
+**Also fixed: tsconfig was typechecking disabled code.** `include: ["**/*.ts","**/*.tsx"]` swept in every
+directory on disk, so the 10 stale errors merely MOVED to `_archived-deps/` when I archived them. That meant
+`_dev-scaffolding/` was being typechecked too and would poison any future verification. Added to
+`tsconfig.json` `exclude`: `_dev-scaffolding/**`, `_archived-deps/**`. The pre-existing
+`node_modules_stale_*` excludes show this trap had been hit before.
+
+**NOTES for whoever picks this up:**
+- Recursive directory deletion is blocked by policy in this workspace. Archive to `_archived-deps/` instead -
+  which also matches the nondestructive-cleanup rule.
+- Beware `cmd | tail -N; echo $?` - that reports the tailer's exit status, NOT the command's. I read a masked
+  failure as "tsc-exit=0" earlier. Capture the real code with `cmd > out 2>&1; echo $?`.
+- Frontend typechecking is now a real gate again; use it before claiming a frontend change is clean.
