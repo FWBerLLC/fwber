@@ -1,3 +1,29 @@
+## Session 2026-12-10 (MiMo) — CSP nonce last mile CLOSED: static prerender was the real root cause (v2.3.142)
+
+**What shipped (v2.3.142)**
+- **Root cause of `script[nonce] = 0`:** Next only extracts the nonce from the incoming CSP **request** header during SSR. 95 routes were statically prerendered at build time (`.next/server/app/**/*.html`), so their scripts were baked with no nonce. The middleware/proxy request-header hop was a red herring — the CSP response header was already correct, and the extraction regex matches our base64 nonces.
+- **`export const dynamic = 'force-dynamic'`** in `app/layout.tsx`. Staging after rebuild: static HTML 95 → 1 (sitemap only). Per-route nonce counts `/` 28, `/login` 29, `/dashboard` 32, `/messages` 35. Same-request CSP header nonce == HTML nonces.
+- **`middleware.ts` deleted → `proxy.ts`** (Next 16 deprecation; official docs title "Adding a nonce with Proxy"). Proxy sets `x-nonce` + CSP on the forwarded request AND CSP on the response. Auth cookie gate + `E2E_TEST_MODE` preserved.
+- **`next-themes` inline FOUC script nonced** via async RootLayout + `headers()` → `ThemeProvider nonce={…}`. It was the only *executable* script without a nonce; the two `application/ld+json` tags do not execute and need none.
+
+**Staging state (`127.0.0.1:3001`, standalone, NOT pm2)**
+- Rebuild command: `cd /var/www/fwber/staging/frontend && npm run build`, then copy `.next/static` + `public/` into `.next/standalone/staging/frontend/`, kill the old `:3001` PID from `ss -ltnp` (exact PID only), `PORT=3001 HOSTNAME=127.0.0.1 setsid node server.js`.
+- Staging `proxy.ts` already runs the strict policy: `script-src 'self' 'nonce-…' 'strict-dynamic' blob: https://js.stripe.com` (no `unsafe-inline`, no `unsafe-eval`).
+- `scripts/copy-standalone-assets.mjs` is absent on the staging copy; postbuild fails harmlessly and the manual copy covers it.
+
+**Still open / next**
+1. **Production deploy of v2.3.142** via `ops/hetzner/scripts/deploy-frontend.sh` only (never hand-roll build+pm2). Prod `proxy.ts` keeps `'unsafe-eval' 'unsafe-inline'` WITHOUT `strict-dynamic`.
+2. **Edge CDP `:9222` real-browser check** on prod: `document.querySelectorAll('script[nonce]').length > 0` and the only unnonced tags are `application/ld+json`. Only then flip prod `proxy.ts` `buildCspWithNonce` to `'strict-dynamic'` and drop `unsafe-inline`/`unsafe-eval`.
+3. **Muse.ai dual-agent verify** of v2.3.141 + v2.3.142 via `tools/muse-dispatch.mjs --url-match` using `tools/muse-verify-141-prompt.txt` (extend it with the nonce/dynamic findings).
+4. Parity next slices (COMPETITIVE_ELEMENT_AUDIT.md §7.4–7.6), recommendations stubs, `/api/cats` public-read policy, 6-route manifest drift (needs Robert).
+5. `staging.fwber.online` DNS still NXDOMAIN (Robert: A record → `5.161.250.43` + certbot).
+
+**Operational notes**
+- Do **not** reintroduce static generation while nonce CSP is on (PPR is also incompatible with nonces).
+- Do **not** reintroduce a static CSP in `next.config.js` (it overrides middleware/proxy and cannot carry a nonce).
+- `tools/prod_checklist.py` fail-closes on `strict-dynamic` without nonced scripts — keep that gate.
+- Uncommitted other-lane files this session: `fwber-frontend/components/AppHeader.tsx` (format-only of already-committed `isAuthenticated` gates) — hands-off.
+
 ## Session 2026-12-09 — Parity program + P0 stale-chunk discovery (v2.3.133→2.3.135)
 
 ### What Shipped

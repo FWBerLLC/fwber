@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { headers } from 'next/headers'
 import { Inter } from 'next/font/google'
 import { Suspense } from 'react'
 import './globals.css'
@@ -25,6 +26,15 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import GlobalSubpageNav from '@/components/GlobalSubpageNav'
 import NativeForegroundNotificationBridge from '@/components/NativeForegroundNotificationBridge'
 import NativeExpoPushTokenBridge from '@/components/NativeExpoPushTokenBridge'
+
+// Nonce-based CSP requires request-time rendering. Next only extracts the nonce from the
+// incoming Content-Security-Policy request header during SSR; statically prerendered HTML
+// is baked at build time with no headers, so its <script> tags can never carry the nonce.
+// Without this, middleware/proxy can set the response CSP correctly and every page still
+// serves 0 nonced scripts (the gap we chased across 2.3.132–2.3.141).
+// Cost: no full-route static HTML cache. Acceptable — the app is auth-heavy and the
+// landing/marketing surfaces still get CDN/HTML compression, just not build-time HTML.
+export const dynamic = 'force-dynamic'
 
 const inter = Inter({
   variable: '--font-inter',
@@ -111,7 +121,13 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // x-nonce is set on the request by proxy/middleware alongside the CSP header.
+  // next-themes emits a pre-hydration inline script that must carry the same nonce
+  // or strict-dynamic CSP will block it (theme flash + no FOUC guard).
+  const requestHeaders = await headers()
+  const nonce = requestHeaders.get('x-nonce') ?? undefined
+
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <head>
@@ -130,6 +146,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
+          nonce={nonce}
         >
           <ParityProvider>
           <QueryProvider>

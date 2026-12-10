@@ -179,8 +179,8 @@ function persistStoredAuth(user: User, token: string): void {
   setSessionCookie()
 }
 
-// --- Session cookie for Next.js middleware ---
-// middleware.ts gates /dashboard, /messages, /settings, /achievements on the
+// --- Session cookie for Next.js proxy ---
+// proxy.ts gates /dashboard, /messages, /settings, /achievements on the
 // presence of a `token` or `fwber_auth` cookie. Middleware runs server-side
 // and cannot read localStorage, so auth state must also be mirrored into a
 // cookie or every logged-in user is bounced back to /login. The cookie is a

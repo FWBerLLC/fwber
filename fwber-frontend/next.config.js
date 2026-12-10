@@ -174,7 +174,7 @@ const nextConfig = {
           // defeating the nonce entirely. This was the hidden reason every nonce attempt in this repo
           // appeared to work in isolation but never reached the served HTML.
           //
-          // The policy is now built per request in middleware.ts (buildCspWithNonce), which forwards
+          // The policy is now built per request in proxy.ts (buildCspWithNonce), which forwards
           // it on the request so Next stamps its <script> tags AND sets it on the response the browser
           // enforces. Do not reintroduce a static CSP here.
 

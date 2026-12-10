@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.3.142] - 2026-12-10
+
+### Fixed (CSP nonce last mile — the 0-`script[nonce]` root cause, closed)
+- **Root cause: static prerender, not the header hop.** Next only extracts the nonce from the incoming `Content-Security-Policy` request header during SSR. 95 pages were baked as static HTML at build time with no request headers, so their `<script>` tags could never carry a nonce — even while middleware/proxy correctly set a fresh nonce on the response. This is why 2.3.132–2.3.141 saw 29 scripts / 0 nonces.
+- **`app/layout.tsx` now `export const dynamic = 'force-dynamic'`** — every page renders at request time so the nonce can be stamped. Staging proof: static HTML count 95 → 1 (sitemap only); `/` 28 nonced scripts, `/login` 29, `/dashboard` 32, `/messages` 35; same-request check shows CSP header nonce == every HTML `nonce=` value.
+- **`middleware.ts` → `proxy.ts`** (Next 16 deprecates the `middleware` file convention; official nonce docs are "Adding a nonce with Proxy"). Proxy mints the per-request nonce, sets `x-nonce` + CSP on the **request** (so Next/`next-themes` can read it) and CSP on the **response** (what the browser enforces), and keeps the `/dashboard` `/achievements` `/messages` `/settings` auth cookie gate + `E2E_TEST_MODE` bypass.
+- **`next-themes` FOUC script now nonced** — it was the only executable inline script without a `nonce` attribute (the two `application/ld+json` blocks are data, not scripts, and do not need one). Root layout is async and reads `x-nonce` via `headers()`, then passes `nonce` to `ThemeProvider`.
+- **`strict-dynamic` deliberately NOT flipped on production yet.** Staging already runs `script-src 'self' 'nonce-…' 'strict-dynamic'` with no `unsafe-inline`/`unsafe-eval`. Production keeps the permissive policy until Edge CDP `:9222` on a real browser confirms `document.querySelectorAll('script[nonce]').length > 0`. curl cannot catch this class of bug.
+
 ## [2.3.141] - 2026-12-10
 
 ### Fixed (deploy pipeline — production was silently stuck)
