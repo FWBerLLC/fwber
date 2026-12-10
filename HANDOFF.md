@@ -2010,3 +2010,45 @@ deploy path is used, and the CSP safety gate in `tools/prod_checklist.py` is sti
 BUILD_ID mismatch -> verify both) is correct and useful even though the "no script exists" conclusion was not.
 Successors should see the mistake and the correction together, so they learn the check without inheriting the
 false belief that the deploy tooling is missing.
+
+## 2026-12-10 — CSP nonce LAST MILE: the full chain is now traced end-to-end; gap isolated to ONE hop
+
+Follow-up to the nonce work. I traced the entire Next.js (v16) nonce pipeline in the deployed
+`node_modules/next` source. Every link is now known, which means the remaining unknown is small.
+
+**THE COMPLETE CHAIN (verified in source):**
+1. `middleware.ts` builds a per-request nonce and sets `Content-Security-Policy` on BOTH the forwarded
+   request and the response. **Verified working**: the live response header carries a fresh nonce each
+   request (e.g. `script-src 'self' 'nonce-1lfPQAq2pXoaeJ+Ro0tS3w==' ...`).
+2. Middleware matcher **verified to match `/` and `/login`** and correctly skip static assets (tested the
+   compiled regex directly). So the middleware does run on the pages that matter.
+3. `next/dist/server/route-modules/app-page/parse-request-headers.js:30` reads
+   `headers['content-security-policy']` from the REQUEST and extracts the nonce via
+   `getScriptNonceFromHeader` (regex `^'nonce-([A-Za-z0-9+/_-]+={0,2})'$`). I unit-tested that regex
+   against our nonce format: **it matches correctly.**
+4. `app-render.js:1554` / `:1935` destructure `nonce` from `parsedRequestHeaders`.
+5. `app-render.js:1931` passes `nonce` into `getRequiredScripts(buildManifest, assetPrefix, crossOrigin,
+   subresourceIntegrityManifest, qs, nonce, page)` -- i.e. **the emit function DOES accept and use a nonce**
+   (`required-scripts.js:18` signature, used at `:45` and `:60`).
+
+**WHERE IT BREAKS:** between step 2 and step 3. The response header is present (proof the middleware ran and
+built the nonce) but `document.querySelectorAll('script[nonce]')` is still 0 in the served HTML. So the nonce
+is **not surviving the middleware -> parse-request-headers request-header hop**, OR `parse-request-headers`
+sees a request snapshot taken before the middleware's forwarded headers land.
+
+**THE NEXT EXPERIMENT (do this, it is cheap and decisive):** in `middleware.ts`, ALSO set a distinctive
+marker header on the forwarded request (e.g. `requestHeaders.set('x-nonce-debug', nonce)`), then read it in
+`app-render.js` (or log `parsedRequestHeaders`) to see whether ANY forwarded request header reaches
+`parse-request-headers`. Two outcomes:
+   - Marker missing too  -> `NextResponse.next({ request: { headers } })` is not propagating in this
+     standalone/Next-16 setup; fix the forwarding mechanism (or set the nonce another way).
+   - Marker present but nonce undefined -> `getScriptNonceFromHeader` is failing on our exact CSP string at
+     runtime; diff our CSP against the regex assumptions (watch for the leading `'` and `=` padding).
+
+**DO NOT flip `'strict-dynamic'` on until `script[nonce]` count is > 0 in a REAL BROWSER.** Under
+`strict-dynamic` the browser ignores `'self'` and blocks every non-nonced script. curl returns 200 for chunks
+regardless (no JS execution), so curl cannot verify this. Use Edge CDP `:9222` and assert
+`document.querySelectorAll('script[nonce]').length > 0` before touching the policy.
+
+**Safety state is unchanged and verified:** active policy keeps `'unsafe-inline'`, `strict-dynamic` is OFF,
+`tools/prod_checklist.py` CSP safety gate passes, production 11/11 green.
