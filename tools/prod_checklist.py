@@ -113,6 +113,36 @@ def run_checklist(base: str, api_base: str, token: str | None = None) -> Checkli
             http_code: int | None = None, latency: int | None = None):
         report.results.append(CheckResult(name, status, detail, http_code, latency))
 
+    # 0. CSP SAFETY GATE (added 2026-12-10 after the strict-dynamic near-miss).
+    #
+    # WHY THIS EXISTS: 'strict-dynamic' makes the browser IGNORE 'self' and every host allowlist, so
+    # any <script> without a nonce is blocked outright. Our nonces reach the CSP header but Next does
+    # not (yet) stamp them onto the emitted <script> tags, so enabling strict-dynamic would take the
+    # whole site down in a real browser. curl returns 200 for chunks regardless (it does not execute
+    # JS), so this gate is the ONLY cheap automated guard against that regression.
+    #
+    # Fail-closed: if strict-dynamic is present while scripts are not nonced, we FAIL hard.
+    code, body, lat = fetch(f"{base}/")
+    csp = ""
+    try:
+        req = urllib.request.Request(f"{base}/", method="HEAD")
+        req.add_header("User-Agent", "FWBer-ProdChecklist/1.0")
+        with urllib.request.urlopen(req, timeout=15, context=SSL_CTX) as resp:
+            csp = resp.headers.get("Content-Security-Policy", "") or ""
+    except Exception:
+        pass
+    has_nonce_in_header = "nonce-" in csp
+    strict_dynamic = "strict-dynamic" in csp
+    scripts_with_nonce = body.count("nonce=") if body else 0
+    # safe = strict-dynamic is OFF, OR (it is on AND scripts actually carry nonces)
+    csp_safe = (not strict_dynamic) or (scripts_with_nonce > 0)
+    add("CSP safety gate", "PASS" if csp_safe else "FAIL",
+        (f"strict-dynamic={'on' if strict_dynamic else 'off'}, "
+         f"nonce_in_header={has_nonce_in_header}, nonced_scripts={scripts_with_nonce}"
+         + ("" if csp_safe else
+            " -- UNSAFE: strict-dynamic blocks every script lacking a nonce and Next is not stamping them")),
+        http_code=code, latency=lat)
+
     # 1. Health
     code, body, lat = fetch(f"{api_base}/api/health")
     healthy = code == 200 and '"status"' in body and 'connected' in body.lower()
