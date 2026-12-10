@@ -1980,3 +1980,33 @@ emitted `<script>` tags (see `next/dist/server/app-render/required-scripts.js` a
 Once `script[nonce]` is non-zero in a real browser, flip `buildCspWithNonce` to
 `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-eval' blob: https://js.stripe.com` and remove
 `'unsafe-inline'`. Do not flip it before that measurement.
+
+## 2026-12-10 — CORRECTION to my own "CRITICAL deploy gap" entry above: I WAS WRONG, the tooling is fine
+
+**The entry above this one is inaccurate and I am retracting its central claim.** It says nothing copies
+`.next/standalone/` into `.standalone-live/` and calls that a "GAP". That is FALSE.
+
+`ops/hetzner/scripts/deploy-frontend.sh` **already does this correctly**, and `DEPLOY.md:24` already documents
+it. The script builds with `nice -n 10` while `.standalone-live` keeps serving, copies `.next/standalone` into
+a `.standalone-next` staging dir, then atomically `mv`-swaps it into `.standalone-live` (`<5ms`) before
+`pm2 restart fwber-frontend`. It even seeds `.standalone-live` on first migration. That is a well-designed
+zero-downtime deploy — better than the manual `cp -a` I used.
+
+**What actually happened:** I ran raw `npm run build` + `pm2 restart` BY HAND instead of calling the
+sanctioned `deploy-frontend.sh`, so production kept serving the old build. The tooling was never broken;
+**I bypassed it.** The two BUILD_IDs disagreed because I never ran the step that reconciles them.
+
+**Lesson for successors — this is the real one:**
+1. **READ `DEPLOY.md` BEFORE REINVENTING A DEPLOY.** The mechanism was documented in the repo's own canonical
+   deploy doc the entire time. I wrote a "root cause" post-mortem while the answer sat in `DEPLOY.md:24`.
+2. `ops/hetzner/scripts/deploy-frontend.sh` is THE way to deploy the frontend. Do not hand-roll `npm run build`.
+3. If you find yourself documenting a "gap" in infrastructure this mature, **look for the script first.** A
+   real gap in a long-deployed system is far less likely than you not having found the existing tooling.
+
+**The BUILD_ID comparison advice still stands** — it is a cheap, correct verification regardless of which
+deploy path is used, and the CSP safety gate in `tools/prod_checklist.py` is still valid and in force.
+
+**Why I am leaving both entries rather than deleting the wrong one:** the reasoning chain (stale build ->
+BUILD_ID mismatch -> verify both) is correct and useful even though the "no script exists" conclusion was not.
+Successors should see the mistake and the correction together, so they learn the check without inheriting the
+false belief that the deploy tooling is missing.
