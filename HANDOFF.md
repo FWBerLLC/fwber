@@ -1916,3 +1916,67 @@ the real `window.location.href` sinks (L240, L249) receive only string literals 
 `id:` values in the file are all unique. pi-lens `lens_diagnostics` returns `inconclusive=1 (timed out)` on this
 file and can never retire its own finding. **Read the actual bytes before churning code to satisfy a stale
 finding** — `tsc` is the reliable oracle here.
+
+## 2026-12-10 — CRITICAL: production serves `.standalone-live/`, which NO build script updates
+
+**Root cause of every "I changed X but production did not change" symptom in this repo.**
+
+The running server is `pm2: fwber-frontend -> /var/www/fwber/repo/fwber-frontend/.standalone-live/fwber-frontend/server.js`.
+That directory is a **standalone build copy** and it is NOT what `npm run build` writes to.
+
+The actual build path is:
+  1. `npm run build`  -> `next build` writes `.next/`
+  2. `postbuild` (`scripts/copy-standalone-assets.mjs`) -> copies assets into **`.next/standalone/`**
+  3. **GAP:** nothing copies `.next/standalone/` -> `.standalone-live/`  <-- this is manual / unscripted
+
+`deploy.sh` only runs `npm run build` (line 195) and never touches `.standalone-live`. So a normal build +
+`pm2 restart` leaves production serving the OLD build. Evidence: `.next/BUILD_ID` and
+`.standalone-live/fwber-frontend/.next/BUILD_ID` disagreed (`mW-zT0MAsDcg6XS-lQ-8N` vs `rGYIHmJv02IyxhyKCBpZA`)
+and the standalone `routes-manifest.json` still contained the old CSP while the fresh one did not.
+
+**THE DEPLOY CHECKLIST THAT ACTUALLY WORKS (use this, not the old one):**
+```
+git reset --hard origin/main
+cd fwber-frontend && npm run build
+cp -a .next/standalone/. .standalone-live/      # <-- THE MISSING STEP
+pm2 restart fwber-frontend --update-env
+# VERIFY by comparing BUILD_IDs:
+cat .next/BUILD_ID
+cat .standalone-live/fwber-frontend/.next/BUILD_ID   # must match
+```
+**Always diff the two BUILD_IDs before believing a deploy took effect.** Until they match, you are
+looking at stale code no matter how clean the build looked. Add this to `tools/prod_checklist.py`.
+
+## 2026-12-10 — CSP nonce: root cause found, infra in place, last mile NOT done
+
+**Why the nonce never worked (two independent causes, both now fixed):**
+1. **The policy was a static string in `next.config.js:171`.** A static `headers()` policy is identical
+   for every request, so it can never carry a nonce. Worse, it **overrides** whatever middleware sets.
+   Next.js reads the nonce from the *REQUEST* header (`parse-request-headers.js:30` ->
+   `getScriptNonceFromHeader`, regex `^'nonce-([A-Za-z0-9+/_-]+={0,2})'$`) and stamps it onto the inline
+   `<script>` tags. Static config made that impossible. **The static CSP block has been REMOVED** and
+   replaced with a comment saying not to reintroduce it.
+2. **`middleware.ts` matched only 4 protected routes**, so it never ran on the pages that emit scripts.
+   Now it matches all non-static routes.
+
+**What now works:** `middleware.ts` generates a per-request nonce and sets `Content-Security-Policy` on
+BOTH the forwarded request (so Next can extract it) and the response (what the browser enforces).
+Verified live: the served header carries a fresh nonce per request, e.g.
+`script-src 'self' 'nonce-1lfPQAq2pXoaeJ+Ro0tS3w==' 'strict-dynamic' ...`.
+
+**THE LAST MILE IS NOT DONE — do NOT "finish" this blindly.** The nonce reaches the CSP header but Next
+does **NOT** stamp it onto the emitted `<script src>` tags (0 of 29 scripts carry a nonce). Consequently
+`'strict-dynamic'` is **currently disabled on purpose** and the policy keeps `'unsafe-inline'`, because
+under `strict-dynamic` the browser IGNORES `'self'` and host allowlists and **blocks every script without
+a nonce** — that would take the whole site down in a real browser.
+
+**CRITICAL VERIFICATION TRAP:** `curl` returns 200 for pages and chunks regardless of CSP, because curl
+does not execute JavaScript. A green curl check does NOT mean the site works. The nonce/stamp question
+**must** be answered in a real browser (Edge CDP `:9222`) by checking that scripts actually execute and
+`document.querySelectorAll('script[nonce]').length > 0`.
+
+**Next step to finish it:** find why the app-router render path does not apply `renderOpts.nonce` to the
+emitted `<script>` tags (see `next/dist/server/app-render/required-scripts.js` and `use-flight-response.js`).
+Once `script[nonce]` is non-zero in a real browser, flip `buildCspWithNonce` to
+`script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-eval' blob: https://js.stripe.com` and remove
+`'unsafe-inline'`. Do not flip it before that measurement.
