@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.3.140] - 2026-12-09
+
+### Fixed (dual-agent audit P2 batch)
+- **Gated routes' "blank flash" eliminated** (`components/ProtectedRoute.tsx`): the auth-check spinner now carries "Checking your session…" copy and the unauthenticated branch (previously a silent `return null` between auth-check and redirect) shows "Redirecting to sign-in…" — every gated route gets an explainable state instead of a white flash.
+- **`/rate-my-pussy` empty state**: the feed rendered nothing at all when both grids were empty (Muse: "loads but shows no content when signed out") — now shows a clear empty card pointing at Upload / Refresh Feed.
+
 ## [2.3.139] - 2026-12-09
 
 ### Fixed (dual-agent audit P1 — the fake-auth chip, root cause closed)

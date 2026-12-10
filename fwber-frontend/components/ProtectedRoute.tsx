@@ -37,18 +37,25 @@ export default function ProtectedRoute({
     }
   }, [isAuthenticated, isLoading, router, redirectTo, requireOnboarding, user, isBanned])
 
-  // Show loading while checking authentication
+  // Show loading while checking authentication. Copy instead of a bare spinner: the audit's
+  // "blank flash" finding was this gate resolving to a silent null between auth-check and redirect.
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3">
         <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+        <p className="text-sm text-muted-foreground">Checking your session…</p>
       </div>
     )
   }
 
-  // Don't render children if not authenticated
+  // Not authenticated: the router.replace above is in flight — say so instead of flashing empty.
   if (!isAuthenticated) {
-    return null
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+        <p className="text-sm text-muted-foreground">Redirecting to sign-in…</p>
+      </div>
+    )
   }
 
   return <>{children}</>

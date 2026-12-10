@@ -167,6 +167,18 @@ export default function RateMyPussyPage() {
             Top Rated Pussies
           </h2>
           <div className="grid md:grid-cols-3 gap-8">
+            {/* Empty state — the dual-agent audit (2026-12-09) found the feed rendered
+                nothing at all when both grids were empty (anonymous visitors saw a blank
+                page). Say what is happening and give one obvious next action. */}
+            {topCats.length === 0 && otherCats.length === 0 && !loading && (
+              <div className="mx-auto max-w-md rounded-3xl border border-zinc-800 bg-zinc-900 p-10 text-center">
+                <p className="text-lg font-bold text-white">Nothing in the feed yet</p>
+                <p className="mt-2 text-sm text-zinc-400">
+                  No entries to show right now. Be the first to upload, or hit
+                  <span className="font-semibold text-white"> Refresh Feed</span> if you just got here.
+                </p>
+              </div>
+            )}
             {topCats.map((cat, i) => (
               <div key={cat.id} className="relative group">
                 <div className={`absolute -inset-1 bg-gradient-to-r ${
