@@ -32,13 +32,16 @@ function mintNonce(): string {
 function buildCspWithNonce(nonce: string): string {
   return [
     "default-src 'self'",
-    // 'strict-dynamic' stays OFF until a real browser (Edge CDP :9222) shows
-    // document.querySelectorAll('script[nonce]').length > 0 AND the only
-    // unnonced executable script is gone. curl cannot catch this — it never
-    // executes JS. After that measurement, flip to:
-    //   script-src 'self' 'nonce-${nonce}' 'strict-dynamic' blob: https://js.stripe.com
-    // and drop 'unsafe-inline'/'unsafe-eval'.
-    `script-src 'self' 'nonce-${nonce}' 'unsafe-eval' 'unsafe-inline' blob: https://js.stripe.com`,
+    // 'strict-dynamic': browser IGNORES 'self' and host allowlists in this directive.
+    // Scripts the nonced bootstrap inserts at runtime are allowed as descendants.
+    // Gate that unlocked this (2026-12-10 Edge/Playwright on prod after v2.3.142):
+    //   document.querySelectorAll('script[nonce]').length === 27
+    //   unnonced executable tags = 0 in SSR HTML (only application/ld+json remains)
+    //   0 CSP violations in console
+    // 'unsafe-eval' is dropped: Next docs state it is not required in production
+    // (React/Next do not use eval in prod). 'unsafe-inline' is dropped because a
+    // nonce causes the browser to ignore it in script-src anyway.
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' blob: https://js.stripe.com`,
     "worker-src 'self' blob:",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "img-src 'self' data: blob: https://api.fwber.online https://*.amazonaws.com https://*.cloudfront.net https://oaidalleapiprodscus.blob.core.windows.net https://*.googleapis.com https://api.dicebear.com https://*.dicebear.com",

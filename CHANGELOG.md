@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.143] - 2026-12-10
+
+### Security (CSP end-state — `strict-dynamic` live)
+- **Production `script-src` is now** `script-src 'self' 'nonce-…' 'strict-dynamic' blob: https://js.stripe.com`. Dropped `'unsafe-inline'` (a nonce already made it a no-op in this directive) and `'unsafe-eval'` (Next docs: not required in production).
+- **Flip gate (required by HANDOFF) was met first**, measured in a real browser on prod after v2.3.142: `document.querySelectorAll('script[nonce]').length === 27`, zero unnonced executable tags in SSR HTML (only `application/ld+json` remains), zero CSP console errors. Runtime-inserted `/_next/static/chunks/*` tags are descendants of the nonced bootstrap and are allowed by `strict-dynamic`.
+- Staging has run this exact policy since the v2.3.142 rebuild (`script-src 'self' 'nonce-…' 'strict-dynamic' blob: https://js.stripe.com`).
+
 ## [2.3.142] - 2026-12-10
 
 ### Fixed (CSP nonce last mile — the 0-`script[nonce]` root cause, closed)

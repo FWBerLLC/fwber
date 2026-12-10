@@ -1,3 +1,20 @@
+## Session 2026-12-10 (MiMo, cont.) — `strict-dynamic` flipped live (v2.3.143)
+
+**What shipped**
+- Prod CSP is now `script-src 'self' 'nonce-…' 'strict-dynamic' blob: https://js.stripe.com` (no `unsafe-inline`, no `unsafe-eval`).
+- Flip gate measured on prod first (Playwright real browser after v2.3.142 deploy): `script[nonce]` count **27**, SSR unnonced executable tags **0** (JSON-LD only), console CSP errors **0**. Runtime `/_next/static/chunks/*` tags without a nonce attribute are inserted by the nonced Next bootstrap and are allowed as `strict-dynamic` descendants.
+- `tools/prod_checklist.py` after v2.3.142: **12/12 PASS**, CSP safety gate `nonce_in_header=True, nonced_scripts=31`. Keep that gate — it fail-closes if `strict-dynamic` is ever set without nonced scripts.
+
+**If something breaks after this flip**
+1. Revert `fwber-frontend/proxy.ts` `buildCspWithNonce` to `script-src 'self' 'nonce-${nonce}' 'unsafe-eval' 'unsafe-inline' blob: https://js.stripe.com` and redeploy via `ops/hetzner/scripts/deploy-frontend.sh`.
+2. Look for a **parser-inserted** executable script without `nonce` (not runtime-injected, not `application/ld+json`). Common suspects: third-party tags added outside `<Script>` / next-themes, or a new inline snippet in a layout/head.
+3. `'unsafe-eval'` is only needed if a dependency really evals in prod — prefer scoping it to that source rather than reopening the directive.
+
+**Still open (carried forward)**
+- Muse.ai dual-agent verify (`tools/muse-dispatch.mjs` + `tools/muse-verify-141-prompt.txt`) for v2.3.141–143.
+- Parity slices (COMPETITIVE_ELEMENT_AUDIT.md §7.4–7.6); recommendations `/feedback` `/analytics` stubs; `/api/cats` public-read policy; 6-route manifest drift (Robert).
+- `staging.fwber.online` DNS (Robert: A → `5.161.250.43` + certbot).
+
 ## Session 2026-12-10 (MiMo) — CSP nonce last mile CLOSED: static prerender was the real root cause (v2.3.142)
 
 **What shipped (v2.3.142)**
