@@ -1,8 +1,15 @@
 # MEMORY.md — fwber Internal Architectural Observations
 
-## Current Version: 2.3.128 "Trust Score widget"
+## Current Version: 2.3.144 "Muse verify + public chrome"
 
-**Last Updated:** 2026-11-15
+**Last Updated:** 2026-12-10
+
+### Observations (2026-12-10 session, v2.3.141–144)
+
+- **CSP nonce root cause was static prerender**: Next extracts the nonce from the incoming CSP *request* header during SSR only. `export const dynamic = 'force-dynamic'` on `app/layout.tsx` is mandatory while nonce CSP is on; PPR/static generation will silently drop every nonce. `middleware.ts` → `proxy.ts` on Next 16. `next-themes` needs `nonce` on `ThemeProvider` or it emits an unnonced FOUC script.
+- **`script[nonce]` oracle**: browsers clear `getAttribute('nonce')` after load. Count `document.querySelectorAll('script[nonce]').length` (prod measured 27).
+- **Muse.ai side chats do not open on click**: `[data-testid="hatch-thread-row"]` is a Radix `context-menu-trigger` — left-click opens Unpin/Rename/Archive. **`row.focus()` + keydown `Enter`** fires the row `onClick` and navigates. Thread id is fiber `actionAnalyticsMetadata.thread_id`, not the transient tab URL.
+- **Public pages must not mount `AppHeader` chrome signed-out**: the chip/Log out gates (v2.3.139) are not enough — ProfileSearch, accountLinks, NotificationBell and the sidebar render unconditionally. `/rate-my-pussy` now swaps a public header until `!isLoading && isAuthenticated`.
 
 ### Observations (2026-11-15 session, v2.3.98)
 
