@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.3.139] - 2026-12-09
+
+### Fixed (dual-agent audit P1 — the fake-auth chip, root cause closed)
+- **`AppHeader` account surfaces now gated on `isAuthenticated`** — all four surfaces (desktop Log-out button, desktop avatar pill, mobile-menu account block with its links + Log-out, sidebar "glass" card) rendered unconditionally, producing the fake **"User / Signed in"** shell Muse quoted verbatim on 8 anonymous routes. `{user?.email || 'Signed in'}` and the `'User'`/`'U'` fallbacks can no longer render signed out.
+- Root cause confirmed at `components/AppHeader.tsx:209` (`userDisplayName = ... || 'User'`); the lane's landed CSP/nonce commit (`4e358494d`) left the chip ungated, and with their file no longer holding uncommitted work the fix landed here.
+
 ## [2.3.138] - 2026-12-09
 
 ### Fixed (dual-agent audit P1 batch, part 1)

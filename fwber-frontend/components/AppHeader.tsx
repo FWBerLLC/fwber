@@ -187,7 +187,7 @@ function getUtilityLinkClasses(isActive: boolean) {
 }
 
 export default function AppHeader({ title = 'FWBer', showNav = true }: AppHeaderProps) {
-  const { user, logout } = useAuth()
+  const { user, logout, isAuthenticated } = useAuth()
   const pathname = usePathname()
   const router = useRouter()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -367,6 +367,7 @@ export default function AppHeader({ title = 'FWBer', showNav = true }: AppHeader
                 )
               })}
 
+{isAuthenticated && (
               <button
                 type="button"
                 onClick={handleLogout}
@@ -376,8 +377,10 @@ export default function AppHeader({ title = 'FWBer', showNav = true }: AppHeader
                 <LogOut className="h-4 w-4" />
                 <span>Log out</span>
               </button>
+)}
             </div>
 
+{isAuthenticated && (
             <div className="hidden items-center gap-2 rounded-full border border-border bg-card px-2 py-1 sm:flex dark:border-border dark:bg-background">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-pink-500 to-orange-500 text-sm font-bold text-white">
                 {userInitial}
@@ -386,6 +389,7 @@ export default function AppHeader({ title = 'FWBer', showNav = true }: AppHeader
                 {userDisplayName}
               </span>
             </div>
+)}
 
             {showNav && (
               <button
@@ -434,6 +438,7 @@ export default function AppHeader({ title = 'FWBer', showNav = true }: AppHeader
               </div>
             </div>
 
+{isAuthenticated && (
             <div className="mt-4 border-t border-border pt-4 dark:border-border">
               <div className="mb-3 flex items-center gap-3 px-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-pink-500 to-orange-500 text-base font-bold text-white">
@@ -489,6 +494,7 @@ export default function AppHeader({ title = 'FWBer', showNav = true }: AppHeader
                 </button>
               </div>
             </div>
+)}
           </div>
         )}
       </header>
@@ -496,6 +502,7 @@ export default function AppHeader({ title = 'FWBer', showNav = true }: AppHeader
       {showNav && (
         <aside className="fixed bottom-0 left-0 top-[4.625rem] z-30 hidden w-72 border-r border-border bg-card/95 backdrop-blur lg:flex lg:flex-col dark:border-border dark:dark:border-border dark:dark:bg-background/95">
           <div className="flex-1 overflow-y-auto px-4 py-6">
+{isAuthenticated && (
             <div className="glass shadow-premium mb-6 rounded-2xl border border-white/20 p-4 dark:border-white/5">
               <div className="mb-3 flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-pink-500 to-orange-500 text-base font-bold text-white">
@@ -511,6 +518,7 @@ export default function AppHeader({ title = 'FWBer', showNav = true }: AppHeader
                 </div>
               </div>
             </div>
+)}
 
             <nav className="space-y-1" aria-label="Primary navigation">
               {navLinks.map((link) => {
