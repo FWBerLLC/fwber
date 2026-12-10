@@ -1,0 +1,19 @@
+Verification sweep request (non-destructive, signed-out) — fwber.online is live at v2.3.143.
+
+Please verify these items with your internal browser and report PASS/FAIL per item with verbatim observations:
+
+A. GATED REDIRECTS (from v2.3.141)
+1. /photos, /wallet and /events/create must redirect signed-out visitors to /login (no fake "User / Signed in" header shell, no stuck "Loading..." spinner).
+2. The header must show NO account chip and NO "Log out" control when signed out.
+3. No "Realtime off" badge on public pages.
+4. /rate-my-pussy must show a clear empty-state card ("Nothing in the feed yet" with Upload / Refresh Feed pointers) when the feed is empty.
+5. /marketplace signed-out render status and any console/network errors.
+
+B. CSP NONCE + STRICT-DYNAMIC (from v2.3.142–143)
+6. View-source / DOM check: the page HTML must contain multiple <script ... nonce="..."> tags. Count them and report the count. (Note: after load, script.getAttribute('nonce') returns "" — use querySelectorAll('script[nonce]').length as the oracle.)
+7. The Content-Security-Policy response header must contain BOTH a nonce- value AND 'strict-dynamic' in script-src. Report the full script-src directive verbatim.
+8. Every nonce= value in the HTML must match the nonce- value in the CSP header of the SAME response.
+9. Pages must fully hydrate (no frozen "Loading..." shell, theme toggle / interactive UI responds). Report document.readyState and whether clicking a nav link works.
+10. Console: report any Content-Security-Policy violation messages verbatim (there should be ZERO). Non-CSP console noise (e.g. "Analytics error: TypeError: Failed to fetch") can be noted separately and is not a CSP fail.
+
+Same rules as before: non-destructive only, no account creation, no destructive payloads. Report each item as PASS or FAIL with the exact text / numbers you observe.

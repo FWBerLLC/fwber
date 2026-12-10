@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.3.144] - 2026-12-10
+
+### Fixed (Muse dual-agent verify of v2.3.141–143 — the one FAIL)
+- **`/rate-my-pussy` signed-out app chrome removed**: the public feed rendered the full authenticated shell (sidebar Dashboard…Safety + PRODUCT MAP, `Search profiles…`, Settings / Notifications / Travel Mode / Account) to anonymous visitors. Auth chip and Log out were already gated (v2.3.139); the surrounding chrome was not. The page now shows a compact public header (Logo, ThemeToggle, Log in, Sign up) until auth resolves as a real session, then swaps in `AppHeader`. `AppHeader.tsx` itself untouched (other-lane dirty file).
+
+### Verified (Muse.ai dual-agent, non-destructive signed-out sweep at v2.3.143)
+- **Score 8 PASS / 1 FAIL / 1 not-verifiable.** Gated redirects `/photos` `/wallet` `/events/create` → `/login` PASS; Realtime badge absent PASS; `/rate-my-pussy` empty-state copy exact PASS; `/marketplace` gates PASS.
+- **CSP confirmed by independent agent:** `script-src 'self' 'nonce-…' 'strict-dynamic' blob: https://js.stripe.com` verbatim; HTML nonces match header nonce per response (rotation verified on `/` and `/login`); 27/29 `<script>` tags nonced (31 nonce attrs incl. preload/stylesheet); homepage hydrates, theme toggle + nav work.
+- Item 10 (console CSP violations) not readable from Muse's browser (no DevTools) — covered by this lane's CDP sweep: 0 violations, `script[nonce]` count 27.
+
 ## [2.3.143] - 2026-12-10
 
 ### Security (CSP end-state — `strict-dynamic` live)

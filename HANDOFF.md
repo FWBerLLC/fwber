@@ -1,3 +1,27 @@
+## Session 2026-12-10 (MiMo, cont. 2) — Muse dual-agent verify returned + `/rate-my-pussy` shell fix (v2.3.144)
+
+**Muse.ai verify result (v2.3.141–143, prompt `tools/muse-verify-143-prompt.txt`)**
+- Dispatched into the FWBer side chat (`thread_id` `22216ffa-4e24-4dda-ab53-f4e48b320549`) via `tools/muse-dispatch.mjs send --url-match 22216ffa`.
+- **Score: 8 PASS / 1 FAIL / 1 not-verifiable.**
+  - A1 gated redirects PASS (`/photos` `/wallet` `/events/create` → `/login`, no fake shell, no stuck spinner).
+  - A2 header chip/Log out: homepage + `/login` clean; **FAIL only on `/rate-my-pussy`** — full app chrome (Search profiles, Settings, Notifications, Travel Mode, Account, complete sidebar) still shown signed-out. Fixed in v2.3.144.
+  - A3 no "Realtime off" badge PASS. A4 empty-state copy exact PASS. A5 `/marketplace` gates PASS.
+  - B6–B9 CSP PASS (nonce + `strict-dynamic` in header, HTML/header nonce match with per-response rotation, hydration + theme + nav).
+  - B10 console CSP: Muse browser has no DevTools (honest NOT VERIFIABLE). Lane CDP already measured 0 violations / `script[nonce]` 27.
+
+**How to open a Muse side chat (the click trap)**
+- Side-chat rows are `[data-testid="hatch-thread-row"]` and the whole row is a Radix `context-menu-trigger` — left-click opens **thread options** (Unpin/Rename/Archive/Delete), not the conversation. `data-pel-click="chat_thread_options_open"` is analytics, not the navigate handler.
+- **Open the thread with keyboard: `row.focus()` + `KeyboardEvent('keydown', {key:'Enter'})`.** That fires the row's `onClick` and navigates to `/thread/<id>`.
+- Authoritative id is React fiber `actionAnalyticsMetadata.thread_id` on the row (e.g. FWBer = `22216ffa-…`). Do not trust earlier tab-URL labels; the SPA rewrites URLs constantly. Always re-list `http://127.0.0.1:9222/json/list`.
+
+**What shipped (v2.3.144)**
+- `fwber-frontend/app/rate-my-pussy/page.tsx`: public header strip (Logo / ThemeToggle / Log in / Sign up) until `!isLoading && isAuthenticated`, then `AppHeader`. No flash of app chrome. `AppHeader.tsx` left alone (other-lane dirty).
+
+**Still open (carried forward)**
+- Parity slices (COMPETITIVE_ELEMENT_AUDIT.md §7.4–7.6); recommendations `/feedback` `/analytics` stubs; `/api/cats` public-read policy; 6-route manifest drift (Robert).
+- `/help` + `/contact` same logged-in-shell family (old audit) — not in this verify FAIL; optional follow-up with the same public-header pattern.
+- `staging.fwber.online` DNS (Robert: A → `5.161.250.43` + certbot).
+
 ## Session 2026-12-10 (MiMo, cont.) — `strict-dynamic` flipped live (v2.3.143)
 
 **What shipped**
