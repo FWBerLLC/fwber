@@ -1,5 +1,6 @@
 'use client'
 
+import ProtectedRoute from '@/components/ProtectedRoute';
 import { useState, useEffect } from 'react'
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, rectSortingStrategy } from '@dnd-kit/sortable'
@@ -373,7 +374,7 @@ function SortablePhotoItem({
   )
 }
 
-export default function PhotoManagementPage() {
+function PhotoManagementPageContent() {
   const { user } = useAuth()
   const { photos, loading, error, uploadPhotos, deletePhoto, setPrimaryPhoto, reorderPhotos, setPhotos, fetchPhotos } = usePhotos()
   const { settings } = usePhotoSettings()
@@ -800,5 +801,13 @@ export default function PhotoManagementPage() {
       )}
     </div>
     </TooltipProvider>
+  )
+}
+
+export default function PhotoManagementPage() {
+  return (
+    <ProtectedRoute>
+      <PhotoManagementPageContent />
+    </ProtectedRoute>
   )
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import ProtectedRoute from '@/components/ProtectedRoute';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useCreateEvent } from '@/lib/hooks/use-events';
@@ -10,7 +11,7 @@ import { MapPin, Users } from 'lucide-react';
 // import { Label } from "@/components/ui/label"
 // import { Card, CardContent } from "@/components/ui/card"
 
-export default function CreateEventPage() {
+function CreateEventPageContent() {
   const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm();
   const createEvent = useCreateEvent();
   const router = useRouter();
@@ -286,4 +287,12 @@ export default function CreateEventPage() {
       </form>
     </div>
   );
+}
+
+export default function CreateEventPage() {
+  return (
+    <ProtectedRoute>
+      <CreateEventPageContent />
+    </ProtectedRoute>
+  )
 }

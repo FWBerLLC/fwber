@@ -1,7 +1,8 @@
+import ProtectedRoute from '@/components/ProtectedRoute';
 import WalletDashboard from '@/components/wallet/WalletDashboard';
 import AppHeader from '@/components/AppHeader';
 
-export default function WalletPage() {
+function WalletPageContent() {
   return (
     <div className="min-h-screen bg-muted dark:bg-background pb-20">
       <AppHeader />
@@ -10,4 +11,12 @@ export default function WalletPage() {
       </div>
     </div>
   );
+}
+
+export default function WalletPage() {
+  return (
+    <ProtectedRoute>
+      <WalletPageContent />
+    </ProtectedRoute>
+  )
 }

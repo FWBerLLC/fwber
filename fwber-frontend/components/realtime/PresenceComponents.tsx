@@ -1,5 +1,7 @@
 'use client';
 
+import { useAuth } from '@/lib/auth-context';
+
 import { useEffect, useMemo, useState } from 'react';
 import { 
   usePresenceContext, 
@@ -199,6 +201,10 @@ export function ConnectionStatusBadge({
 }: ConnectionStatusBadgeProps) {
   const context = usePresenceContext();
   const [isOnline, setIsOnline] = useState(true);
+  // The realtime socket is ACCOUNT state — anonymous visitors have no presence layer to
+  // report on, and the old unconfigured->"Realtime off" render showed a scary broken-
+  // feature badge on every public page (dual-agent audit 2026-12-09, P1). Hide signed out.
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -219,6 +225,12 @@ export function ConnectionStatusBadge({
 
   const { connected, connecting, configured = true, reconnectAttempts } = context?.connectionStatus || { connected: false, connecting: false, configured: false, reconnectAttempts: 0 };
   const isReconnecting = !connected && reconnectAttempts > 0;
+
+  // (guard moved below all hooks — an early return above useEffect is a rules-of-hooks
+  // violation that crashes on re-render; tsc cannot catch it)
+  if (!authLoading && !isAuthenticated) {
+    return null;
+  }
 
   if (!isOnline) {
     return (

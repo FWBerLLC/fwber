@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.3.138] - 2026-12-09
+
+### Fixed (dual-agent audit P1 batch, part 1)
+- **`/photos` + `/wallet` gated** (account surfaces): the audit's "route-inconsistent gating" — 8 routes rendered a fake "User / Signed in" shell to anonymous visitors while 24 siblings redirected cleanly. `/photos` also had a stuck "Loading..." for anonymous (verified live via CDP). Both now follow the sibling pattern: ProtectedRoute content-split, clean redirect, fetches below the gate.
+- **`/events/create` authz gap closed** (Muse's finding: "serves its full creation form to anonymous users") — gated via the same content-split.
+- **`ConnectionStatusBadge` hides when signed out** (the "Realtime off" badge on every public page — the realtime socket is ACCOUNT state; anonymous visitors have no presence layer). Guard placed below all hooks (early return above `useEffect` is a rules-of-hooks crash — caught pre-ship and repositioned).
+
+### Handed to the other lane (their dirty files)
+- **AppHeader fake-auth chip (P1, root-caused here):** `components/AppHeader.tsx:209` `userDisplayName = ... || 'User'` + chip blocks at 383/386, 440/444, 502/506 render **without an `isAuthenticated` gate** — `{user?.email || 'Signed in'}` shows "User / Signed in" for anonymous. Fix = wrap the three account blocks in `{isAuthenticated && (...)}`. Also `userInitial`/`userDisplayName` fallbacks should not render at all signed out. File held uncommitted changes in the other lane — hands-off per the live-lane guardrail.
+- **Header profile search silent no-op** (audit P1) — same file, same hands-off.
+
 ## [2.3.137] - 2026-12-09
 
 ### Fixed (P2 — anonymous-401 WARN tail, data-hook guards)
