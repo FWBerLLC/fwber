@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.141] - 2026-12-10
+
+### Fixed (deploy pipeline — production was silently stuck)
+- **`HETZNER_HOST` secret repaired**: both `Deploy Frontend (Hetzner)` and `Deploy Backend (Hetzner)` had failed every run since 2.3.137 with `dial tcp: lookup *** no such host` — the secret held an unresolvable hostname while the box resolves fine at `5.161.250.43`. Set to the bare IP (DNS-immune). Effect: **2.3.138–2.3.140 were merged but never reached production** until now (pm2 confirmed the live frontend was still 2.3.137 and `fwber-backend-ts` still 2.3.132).
+- **`deploy-backend.sh` legacy PHP abort fixed**: the script still ran composer/artisan for the retired `fwber-backend` (deleted from git) and aborted there under `set -e`, silently skipping the geo build, service restarts, and smoke checks below. Those steps now run; the PHP block is skipped gracefully when the dir is absent.
+- Note: the "v2.3.136" seen in browser probes was the stale `fwber_frontend_version` localStorage marker (AssetRecovery's key), not the live build — pm2's version column is the source of truth.
+
 ## [2.3.140] - 2026-12-09
 
 ### Fixed (dual-agent audit P2 batch)

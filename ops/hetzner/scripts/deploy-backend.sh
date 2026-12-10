@@ -35,12 +35,22 @@ fi
 cd "$REPO_ROOT"
 git pull origin main
 
-cd "$BACKEND_DIR"
-composer install --no-dev --optimize-autoloader
-php artisan migrate --force
-php artisan optimize:clear
-php artisan optimize
-php artisan deploy:verify
+# The PHP/Laravel backend (`fwber-backend`) was retired in favor of `fwber-backend-ts`
+# (the dir no longer exists in git). Keep the legacy deploy steps for any environment that
+# still carries the PHP tree, but skip them gracefully instead of aborting the whole deploy
+# at `composer install` — that abort is what silently skipped the geo build + service
+# restarts + smoke checks below (deploy-backend-ts is deployed by deploy-backend.yml /
+# deploy-backend-ts.sh, not here).
+if [ -f "$BACKEND_DIR/composer.json" ]; then
+  cd "$BACKEND_DIR"
+  composer install --no-dev --optimize-autoloader
+  php artisan migrate --force
+  php artisan optimize:clear
+  php artisan optimize
+  php artisan deploy:verify
+else
+  echo "fwber-backend (PHP) not present — skipping legacy composer/artisan deploy steps."
+fi
 
 # Daily log files can be created by the web runtime between deploys. Make a best-effort
 # attempt to keep existing log files group-writable so deploy-user artisan commands do not
