@@ -167,11 +167,17 @@ const nextConfig = {
             key: 'Strict-Transport-Security',
             value: 'max-age=63072000; includeSubDomains; preload',
           },
-          {
-            key: 'Content-Security-Policy',
-            value:
-              "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' blob: https://js.stripe.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://api.fwber.online https://*.amazonaws.com https://*.cloudfront.net https://oaidalleapiprodscus.blob.core.windows.net https://*.googleapis.com https://api.dicebear.com https://*.dicebear.com; font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com; connect-src 'self' https://api.fwber.online wss://ws.fwber.online wss://ws.fwber.online/socket.io/ https://*.sentry.io https://www.fwber.online https://api.stripe.com https://nominatim.openstreetmap.org; frame-src 'self' https://js.stripe.com https://hooks.stripe.com; frame-ancestors 'self' https://fwber.online https://www.fwber.online; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';",
-          },
+          // CSP IS INTENTIONALLY NOT SET HERE.
+          //
+          // next.config.js `headers()` emits a STATIC policy identical for every request, so it can
+          // never carry a per-request nonce -- and it OVERRIDES whatever middleware sets, silently
+          // defeating the nonce entirely. This was the hidden reason every nonce attempt in this repo
+          // appeared to work in isolation but never reached the served HTML.
+          //
+          // The policy is now built per request in middleware.ts (buildCspWithNonce), which forwards
+          // it on the request so Next stamps its <script> tags AND sets it on the response the browser
+          // enforces. Do not reintroduce a static CSP here.
+
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
