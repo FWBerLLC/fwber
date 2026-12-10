@@ -18,9 +18,17 @@ import type { NextRequest } from 'next/server';
 function buildCspWithNonce(nonce: string): string {
   return [
     "default-src 'self'",
-    // 'strict-dynamic' lets the nonced bootstrap scripts load their children without a host
-    // allowlist. 'unsafe-eval' is retained because removing it broke chunk hydration in testing.
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-eval' blob: https://js.stripe.com`,
+    // SAFETY: 'strict-dynamic' is deliberately NOT set yet.
+    //
+    // With 'strict-dynamic' the browser IGNORES 'self' and every host allowlist, so any <script>
+    // lacking a nonce is blocked outright. We verified the nonce reaches the CSP header but Next has
+    // NOT yet stamped it onto the 29 emitted <script src> tags, so enabling strict-dynamic now would
+    // block all of them and break the app in a real browser (curl returns 200 regardless -- it does
+    // not execute JS, so it cannot catch this). Keep the permissive policy until script stamping is
+    // confirmed working, THEN flip to: script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ...
+    //
+    // 'unsafe-eval' is retained because removing it broke chunk hydration in testing.
+    `script-src 'self' 'nonce-${nonce}' 'unsafe-eval' 'unsafe-inline' blob: https://js.stripe.com`,
     "worker-src 'self' blob:",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "img-src 'self' data: blob: https://api.fwber.online https://*.amazonaws.com https://*.cloudfront.net https://oaidalleapiprodscus.blob.core.windows.net https://*.googleapis.com https://api.dicebear.com https://*.dicebear.com",
