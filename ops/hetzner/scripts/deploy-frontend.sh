@@ -71,6 +71,32 @@ if missing:
 print(f"  ✅ all {total} referenced static assets present in .next/static")
 PYVERIFY
 
+# PRE-SWAP STATIC PUBLISH + VERIFY (added 2026-12-09): the chunk merge into static-persistent used to
+# run AFTER the atomic swap + PM2 restart, so the freshly-live app could reference chunks that were
+# not yet published (brief 404 window) — and dynamically-imported chunks (e.g. 32hgqn_gnxy3g.js,
+# referenced by client JS at runtime, absent from every prerendered HTML) could slip the HTML-only
+# pre-swap gate and NEVER publish => permanent 404. So publish AND verify BEFORE the swap: the site
+# must never serve HTML whose assets aren't already in static-persistent. `cp -rn` returns 0 even when
+# it silently skips, so the per-file verify below is what actually guarantees the publish. On any gap
+# we abort BEFORE the swap — a loud failed deploy is strictly better than a live site missing a script.
+echo "📦 Publishing build chunks to static-persistent (pre-swap, old+new merge)..."
+mkdir -p /var/www/fwber/static-persistent/chunks /var/www/fwber/static-persistent/media
+for _sub in chunks media; do
+  [ -d "$FRONTEND_DIR/.next/static/$_sub" ] || continue
+  cp -rn "$FRONTEND_DIR/.next/static/$_sub/"* "/var/www/fwber/static-persistent/$_sub/" || {
+    echo "❌ pre-swap $_sub merge into static-persistent failed — aborting before swap" >&2
+    exit 1
+  }
+  for _f in "$FRONTEND_DIR/.next/static/$_sub/"*; do
+    [ -e "$_f" ] || continue
+    [ -e "/var/www/fwber/static-persistent/$_sub/$(basename "$_f")" ] || {
+      echo "❌ publish-miss: static-persistent/$_sub/$(basename "$_f") absent after merge — aborting before swap" >&2
+      exit 1
+    }
+  done
+done
+echo "  ✅ static-persistent publish verified (every build chunk/media file present)"
+
 echo "⚡ Staging standalone bundle and performing atomic directory swap..."
 rm -rf "$NEXT_STAGE_DIR" "$PREV_DIR"
 cp -a "$FRONTEND_DIR/.next/standalone" "$NEXT_STAGE_DIR"
