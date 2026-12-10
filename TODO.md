@@ -18,6 +18,30 @@
 
 ### High Priority
 
+- **P1 DOCUMENTATION/ROUTE DRIFT (2026-12-10): 6 routes in the frontend manifest do not exist in code.**
+  `docs/SUBMODULE_DASHBOARD.md` (section "Frontend — Next.js App Router") lists routes that are NOT present
+  anywhere under `fwber-frontend/app/`, including inside route groups. Verified by `find app -type d -name <r>`
+  and by live HTTP 404 on production:
+
+  | Manifest route        | HTTP | `app/` dir |
+  |-----------------------|------|------------|
+  | `/about`              | 404  | missing    |
+  | `/blog`               | 404  | missing    |
+  | `/match`              | 404  | missing    |
+  | `/relationship-quiz`  | 404  | missing    |
+  | `/assessment`         | 404  | missing    |
+  | `/diary`              | 404  | missing    |
+
+  NOTE `/social/share` also 404s, but that one is LEGITIMATE — the real route is `/social/share/:token`,
+  so a bare `/social/share` has no match. Do not "fix" that one.
+
+  **Open question for Robert:** are these (a) pages that were lost in a refactor, (b) planned-but-never-built
+  features, or (c) an aspirational manifest that drifted? The answer decides whether we build the pages or
+  fix the manifest. I did NOT delete the manifest entries, since if they are planned features that would
+  destroy the spec. Nothing else in TODO/ROADMAP mentions them.
+
+
+
 - [x] **`POST /analytics/failed-jobs/retry-all` and `/:uuid/retry` DELETE instead of retrying (FIXED 2026-12-08, v2.3.132)**: both handlers in `src/routes/analytics.ts` call `deleteMany({})` / `delete()` and return `{ success: true, retried: n }`. Nothing is ever re-enqueued. An operator pressing "retry all" after a job failure silently destroys every failed-job payload while being told it succeeded — the payloads are unrecoverable. `retry-all` must re-publish `job.payload` to its queue and only delete on success. Pinned by `tests/AnalyticsRoutes.test.ts`.
 
 - [x] **`POST /analytics/events` verifies tokens against a hardcoded `secret` fallback (FIXED 2026-12-08, v2.3.132)**: the unauthenticated beacon does `jwt.verify(token, process.env.JWT_SECRET || 'secret')`. If `JWT_SECRET` is ever unset, any token signed with the literal `secret` forges a `last_seen_at` heartbeat for an arbitrary user id. Fail closed when the env var is missing. Pinned by `tests/AnalyticsRoutes.test.ts`.
