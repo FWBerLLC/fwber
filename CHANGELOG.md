@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.3.145] - 2026-12-10
+
+### Fixed (public chrome family closed)
+- **`/help` and `/contact` signed-out app chrome removed** — same leak Muse found on `/rate-my-pussy` (v2.3.144 A2): both surfaces mounted full `AppHeader` (sidebar, account links, profile search) for anonymous visitors. They now use a shared `components/PublicAwareHeader.tsx` (public strip: Logo / ThemeToggle / Log in / Sign up) until auth resolves as a real session, then swap in `AppHeader`.
+- **`/rate-my-pussy` refactored onto the shared header** — one source of truth for the public strip; page behavior unchanged (verified pattern from v2.3.144). `AppHeader.tsx` still untouched (other-lane dirty file).
+
 ## [2.3.144] - 2026-12-10
 
 ### Fixed (Muse dual-agent verify of v2.3.141–143 — the one FAIL)

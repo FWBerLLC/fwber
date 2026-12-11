@@ -11,6 +11,7 @@
 - [ ] **P2 UX: soften geolocation-denial messaging on `/pulse`** — the CDP audit's FAIL on /pulse is `GeolocationPositionError` (permission denied), handled as a raw console error today; show an explanatory empty-state instead.
 - [ ] **Parity program next slices** (COMPETITIVE_ELEMENT_AUDIT.md §7.4–7.6): deck/messages/likes surfaces + identity-hub per-card split (photo-verify parity vs ZK advanced).
 - [x] **Dual-agent QA (Muse.ai verify of v2.3.141–144, DONE 2026-12-10)**: dispatched via `tools/muse-dispatch.mjs send --url-match 22216ffa` into the FWBer side chat; score **8 PASS / 1 FAIL / 1 not-verifiable** at v2.3.143. The one FAIL (`/rate-my-pussy` signed-out app chrome) fixed in **v2.3.144** (public header strip until real session). Open a Muse side chat with **keyboard Enter on the row** — click only opens the context menu. Console CSP item is covered by the lane's CDP sweep (0 violations).
+- [x] **Public chrome family (`/help` `/contact` `/rate-my-pussy`, DONE v2.3.145)**: shared `components/PublicAwareHeader.tsx` — public strip until real session, then `AppHeader`. Same leak family as Muse A2.
 
 ---
 

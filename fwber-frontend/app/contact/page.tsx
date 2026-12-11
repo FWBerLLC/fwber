@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import AppHeader from '@/components/AppHeader'
+import PublicAwareHeader from '@/components/PublicAwareHeader'
 import { Mail, MessageSquare, ShieldAlert, BookOpen, Clock, Info } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 
@@ -9,7 +9,7 @@ export default function ContactPage() {
   return (
     <TooltipProvider delayDuration={200}>
       <div className="min-h-screen bg-muted dark:bg-background">
-        <AppHeader title="Contact & Support" />
+        <PublicAwareHeader title="Contact & Support" />
         <main className="mx-auto max-w-4xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
           <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
             <h1 className="text-3xl font-bold text-foreground">Contact FWBer Support</h1>

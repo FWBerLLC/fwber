@@ -1,3 +1,17 @@
+## Session 2026-12-10 (MiMo, cont. 3) — public chrome family closed (v2.3.145)
+
+**What shipped**
+- `fwber-frontend/components/PublicAwareHeader.tsx` (new): shared signed-out public strip (Logo / ThemeToggle / Log in / Sign up) that swaps to `AppHeader` only after `!isLoading && isAuthenticated`. One source of truth.
+- `app/help/layout.tsx` + `app/contact/page.tsx`: swapped bare `AppHeader` for `PublicAwareHeader` — these were the remaining members of the family Muse audited (A2).
+- `app/rate-my-pussy/page.tsx`: refactored onto the shared component; inline strip + `useAuth` header gate removed. Behavior unchanged.
+- `AppHeader.tsx` still untouched (other-lane dirty).
+- Version 2.3.145 across the 9 manifests. Frontend `next build` green (all routes ƒ, force-dynamic intact). `tools/verify_no_bom.py` OK.
+
+**Next**
+- Focused CDP/prod re-verify of `/help` `/contact` `/rate-my-pussy` signed-out (no Search profiles / Travel Mode / PRODUCT MAP; has Log in + Sign up).
+- Deploy via `ssh hetzner "/bin/bash /var/www/fwber/repo/ops/hetzner/scripts/deploy-frontend.sh"` after push; expect 12/12 checklist + CSP nonce gate.
+- Parity program §7.4–7.6 (deck/messages/likes) is the next Tier 1 slice if chrome stays clean.
+
 ## Session 2026-12-10 (MiMo, cont. 2) — Muse dual-agent verify returned + `/rate-my-pussy` shell fix (v2.3.144)
 
 **Muse.ai verify result (v2.3.141–143, prompt `tools/muse-verify-143-prompt.txt`)**
