@@ -7,10 +7,18 @@
 - `AppHeader.tsx` still untouched (other-lane dirty).
 - Version 2.3.145 across the 9 manifests. Frontend `next build` green (all routes ƒ, force-dynamic intact). `tools/verify_no_bom.py` OK.
 
+**Ops notes (v2.3.145 deploy)**
+- **`deploy-frontend.sh` does NOT `git pull`.** First run rebuilt stale 2.3.144 from the box's checkout. Always `ssh hetzner "cd /var/www/fwber/repo && git pull --ff-only origin main"` BEFORE the deploy script.
+- **Post-deploy checklist can race the PM2 restart** and report `strict-dynamic=off, nonce_in_header=False, nonced_scripts=0` while the live header is already correct. Re-run `python3 /var/www/fwber/repo/tools/prod_checklist.py` after a few seconds; do not treat the first CSP line as gospel immediately after swap.
+
+**Verified live at v2.3.145 (signed-out, 127.0.0.1:3000 on the box)**
+- `/help` `/contact` `/rate-my-pussy`: 0 hits for `Search profiles` / `Travel Mode` / `PRODUCT MAP` / `Signed in` / `Log out`; `Log in` + `Sign up` present (public strip).
+- `/help` HTML: 34 `<script>` tags, 32 nonced (2 `application/ld+json`). CSP header: `script-src 'self' 'nonce-…' 'strict-dynamic' blob: https://js.stripe.com`.
+- Checklist after settle: **11 passed, 0 failed** (Ollama SKIP expected), CSP gate `strict-dynamic=on, nonce_in_header=True, nonced_scripts=31`.
+
 **Next**
-- Focused CDP/prod re-verify of `/help` `/contact` `/rate-my-pussy` signed-out (no Search profiles / Travel Mode / PRODUCT MAP; has Log in + Sign up).
-- Deploy via `ssh hetzner "/bin/bash /var/www/fwber/repo/ops/hetzner/scripts/deploy-frontend.sh"` after push; expect 12/12 checklist + CSP nonce gate.
-- Parity program §7.4–7.6 (deck/messages/likes) is the next Tier 1 slice if chrome stays clean.
+- Parity program §7.4–7.6 (deck/messages/likes) is the next Tier 1 slice.
+- Optional Muse re-verify of the chrome family on `/help` `/contact` if desired; lane evidence above is already signed-out prod HTML.
 
 ## Session 2026-12-10 (MiMo, cont. 2) — Muse dual-agent verify returned + `/rate-my-pussy` shell fix (v2.3.144)
 
